@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#000000">
 <title>Υποστήριξη</title><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="lib/leaflet.css"><link rel="icon" href="icon.svg?v=2"><link rel="apple-touch-icon" href="icon-180.png?v=2">
 <style>
@@ -196,9 +196,13 @@ pre#out{white-space:pre-wrap;word-break:break-word;background:#0d0d0d;border:1px
 .calc b{color:#fff}.calc .x{color:#8a94a0;font-size:11px}
 .autot{color:#5aa469;text-transform:none;letter-spacing:0;margin-left:4px}
 .leaflet-container{font:inherit}
+html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
+#sheet input,#sheet select,#sheet textarea{font-size:16px!important}
+body:not(.atmenu) #ttl:before{content:'‹ ';color:#7fd08a;font-weight:800}
+#top #home .ic{width:22px;height:22px}
 </style></head>
 <body>
-<div id="top"><button class="b" id="home">☰</button><div class="ttl" style="white-space:nowrap">Υποστήριξη</div><span class="chip" id="gps">📍 GPS…</span></div>
+<div id="top"><button class="b" id="home" aria-label="Ρυθμίσεις">⚙</button><div class="ttl" id="ttl" style="white-space:nowrap;cursor:pointer">Υποστήριξη</div><span class="chip" id="gps">📍 GPS…</span></div>
 <div id="sheet"><div id="sheetBody"></div></div>
 <div id="toast"></div>
 <div id="mapv"><div id="lmap"></div><div id="mcross"></div><div id="mtop"><div class="t" id="mT">Επιλογή σημείου</div><div class="g" id="mG">—</div><div class="s" id="mS"></div></div>
@@ -311,7 +315,7 @@ const me = { get callsign() { return store.get('cs', ''); } };
 let cur = null, briefPick = null;
 const closeSheet = () => menu(), setMode = () => {};
 let tt; function toast(t, ms = 2600) { const e = $('toast'); e.textContent = '📍 ' + t; e.style.display = 'block'; clearTimeout(tt); tt = setTimeout(() => e.style.display = 'none', ms); }
-function sheet(h) { const sb = $('sheetBody'); sb.onchange = sb.oninput = null; sb.innerHTML = h; window.scrollTo(0, 0); }
+function sheet(h) { document.body.classList.remove('atmenu'); const sb = $('sheetBody'); sb.onchange = sb.oninput = null; sb.innerHTML = h; window.scrollTo(0, 0); }
 const savedPts = () => store.get('pts', []);
 
 // GPS
@@ -549,8 +553,9 @@ function menu(cat) {
   };
   const root = b('mOl', '🧭 Observer line-up', 'Προς JTAC: θέση, στάση, σήμανση, εξοπλισμός')
     + b('c_art', SUBCAT.art, 'Call for Fire, διορθώσεις, end of mission') + b('c_air', SUBCAT.air, 'CAS 9-line, abort') + b('c_heli', SUBCAT.heli, 'RW CAS 5-line, CCA NATO, check-in, attack') + b('c_med', SUBCAT.med, 'MEDEVAC 9-line')
-    + '<div class="grp" style="margin:14px 0 6px">Εργαλεία</div>' + b('mH', '⏱ Ιστορικό', 'Τα μηνύματα που έχεις ετοιμάσει') + b('mP', '📌 Σημεία', 'IP/BP και γνωστά σημεία για τις φόρμες') + b('mS', '⚙ Ρυθμίσεις', 'Callsign: ' + (me.callsign || '—'));
+    + '<div class="grp" style="margin:14px 0 6px">Εργαλεία</div>' + b('mH', '⏱ Ιστορικό', 'Τα μηνύματα που έχεις ετοιμάσει') + b('mP', '📌 Σημεία', 'IP/BP και γνωστά σημεία για τις φόρμες');
   sheet(`<div class="menu"><h3>${cat ? 'Υποστήριξη › ' + SUBCAT[cat] : '🎯 Υποστήριξη'}</h3>${cat ? SUB[cat]() + '<button class="b" id="mBack">← Πίσω</button>' : root}</div>`);
+  if (!cat) document.body.classList.add('atmenu');
   const on = (id, f) => { if ($(id)) $(id).onclick = f; };
   Object.keys(SUBCAT).forEach(k => on('c_' + k, () => menu(k)));
   on('mBack', () => menu());
@@ -849,7 +854,10 @@ function casevacSheet() {
   };
 }
 
-$('home').onclick = () => menu();
+$('home').onclick = () => settings(); $('ttl').onclick = () => menu();
+// no zoom (pinch / double-tap) outside the map
+['gesturestart', 'gesturechange'].forEach(ev => document.addEventListener(ev, e => { if (!e.target.closest || !e.target.closest('#mapv')) e.preventDefault(); }, { passive: false }));
+document.addEventListener('touchmove', e => { if (e.touches.length > 1 && !(e.target.closest && e.target.closest('#mapv'))) e.preventDefault(); }, { passive: false });
 menu(); gpsStart();
 let instEv = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); instEv = e; });
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
