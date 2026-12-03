@@ -1,0 +1,151 @@
+// Screen language (el / en). Messages stay as written; only what is shown on screen is translated.
+(function () {
+  let L = 'el';
+  try { L = JSON.parse(localStorage.getItem('fs_lang')) || 'el'; } catch (e) {}
+  window.LANG = L;
+  document.documentElement.lang = L;
+  if (L !== 'en') return;
+
+  const D = {
+    // top bar, map
+    'Ρυθμίσεις': 'Settings', 'Γλώσσα / Language': 'Language', 'Επιλογή σημείου': 'Pick a point', 'Άκυρο': 'Cancel', 'Εγώ': 'Me',
+    'Δορυφόρος': 'Satellite', 'Τοπογραφικός': 'Topographic', 'Επιλογή': 'Select', 'Χωρίς GPS': 'No GPS', 'GPS κλειστό': 'GPS off',
+    'Σύρε τον χάρτη — το σημείο είναι στο κόκκινο σταυρόνημα': 'Drag the map — the point is under the red crosshair',
+    'Ο χάρτης δεν φορτώθηκε': 'The map did not load', 'Κλείσιμο': 'Close',
+    'Δεν υπάρχει θέση GPS ακόμα': 'No GPS position yet', 'Δεν υπάρχει θέση GPS': 'No GPS position',
+    'Η περιοχή αποθηκεύτηκε για offline': 'Area saved for offline use',
+    'Κάνε zoom στην περιοχή και πάτα': 'Zoom to the area and tap',
+    // result
+    'Κείμενο όπως θα αντιγραφεί': 'Text as it will be copied', 'Αντιγραφή': 'Copy', 'Αποστολή': 'Send',
+    'Ως εικόνα': 'As image', 'Για Viber': 'For Viber', 'Διόρθωση': 'Edit', 'Μενού': 'Menu',
+    'Αντιγράφηκε': 'Copied', 'Κράτα πατημένο το κείμενο για αντιγραφή': 'Press and hold the text to copy',
+    'Αντιγράφηκε (μορφή για Viber)': 'Copied (Viber format)', 'Δεν έγινε αντιγραφή': 'Could not copy',
+    'Δεν φτιάχτηκε η εικόνα': 'Could not create the image', 'Η εικόνα αποθηκεύτηκε': 'Image saved',
+    // history, points
+    'Ιστορικό': 'History', 'Κανένα μήνυμα ακόμα.': 'No messages yet.', 'Διαγραφή όλων': 'Delete all', 'Πίσω': 'Back',
+    'Διαγραφή όλου του ιστορικού;': 'Delete the entire history?', 'Σημεία': 'Points',
+    'Αποθήκευσε IP/BP ή γνωστά σημεία. Εμφανίζονται στις λίστες των φορμών.': 'Save IP/BPs or known points. They appear in the form lists.',
+    'Όνομα': 'Name', 'Χάρτης': 'Map', 'Προσθήκη': 'Add', 'Νέο σημείο': 'New point', 'Βάλε όνομα': 'Enter a name', 'Λάθος MGRS': 'Invalid MGRS',
+    // share, install
+    'Μοιράσου την εφαρμογή': 'Share the app',
+    'Σκάναρε το QR με την κάμερα του κινητού. Ανοίγει το Support και μετά «Προσθήκη στην αρχική οθόνη».': 'Scan the QR code with the phone camera. It opens Support; then choose “Add to Home screen”.',
+    'Αντιγραφή link': 'Copy link', 'Το Support εγκαταστάθηκε': 'Support installed', 'Εγκατάσταση εφαρμογής': 'Install app',
+    '1. Πάτα το κουμπί Κοινοποίηση (τετράγωνο με βέλος)': '1. Tap the Share button (square with an arrow)',
+    '2. «Προσθήκη στην οθόνη Αφετηρίας»': '2. “Add to Home Screen”',
+    '3. «Προσθήκη» — εμφανίζεται ως Support': '3. “Add” — it appears as Support',
+    '1. Πάτα το μενού ⋮ πάνω δεξιά': '1. Tap the ⋮ menu at the top right',
+    '2. «Εγκατάσταση εφαρμογής» (ή «Προσθήκη στην αρχική οθόνη» → Εγκατάσταση)': '2. “Install app” (or “Add to Home screen” → Install)',
+    '3. Το Support μπαίνει στο συρτάρι εφαρμογών σαν κανονικό app': '3. Support is added to the app drawer like a regular app',
+    'Σε υπολογιστή: εικονίδιο εγκατάστασης στη γραμμή διευθύνσεων του Chrome/Edge.': 'On a computer: use the install icon in the Chrome/Edge address bar.',
+    // settings
+    'Callsign — μπαίνει αυτόματα στις φόρμες': 'Callsign — filled into the forms automatically',
+    'Μαγνητική απόκλιση (°, + = Ανατολική)': 'Magnetic declination (°, + = East)',
+    'Για Ελλάδα περίπου +5,5°. Χρησιμοποιείται στα headings (μαγνητικά).': 'About +5.5° for Greece. Used for magnetic headings.',
+    'Εγκατάσταση & offline': 'Install & offline', 'Εγκατάσταση': 'Install', 'Χάρτης / offline περιοχή': 'Map / offline area',
+    'Διαγραφή χαρτών': 'Delete maps', 'Αποθήκευση': 'Save', 'Αποθηκεύτηκε': 'Saved',
+    'Διαγραφή όλων των αποθηκευμένων χαρτών;': 'Delete all saved maps?',
+    'Εγκατεστημένη ως εφαρμογή.': 'Installed as an app.',
+    'Για εγκατάσταση στο iPhone: Safari → κουμπί Κοινοποίηση → «Προσθήκη στην οθόνη Αφετηρίας».': 'To install on iPhone: Safari → Share button → “Add to Home Screen”.',
+    'Πάτα «Εγκατάσταση» για να μπει σαν εφαρμογή.': 'Tap “Install” to add it as an app.',
+    'Για εγκατάσταση: μενού του browser → «Εγκατάσταση εφαρμογής» / «Προσθήκη στην αρχική οθόνη».': 'To install: browser menu → “Install app” / “Add to Home screen”.',
+    'Η εφαρμογή δουλεύει χωρίς σήμα.': 'The app works without signal.',
+    'Άνοιξέ την μία φορά με σήμα για να αποθηκευτεί για offline.': 'Open it once with signal so it is saved for offline use.',
+    'Χάρτες offline:': 'Offline maps:', 'πλακίδια.': 'tiles.',
+    // menu
+    'Πυροβολικό / Όλμοι': 'Artillery / Mortars', 'Αεροσκάφος': 'Aircraft', 'Ελικόπτερο': 'Helicopter', 'Ιατρική': 'Medical',
+    'Call for Fire — Πυροβολικό / Όλμοι': 'Call for Fire — Artillery / Mortars', 'Παρατηρητής → FDC': 'Observer → FDC',
+    'Διορθώσεις βολής': 'Fire adjustments', 'Τέλος αποστολής + BDA': 'End of mission + BDA',
+    'Διακοπή εμπλοκής αμέσως': 'Abort the attack immediately', 'Ελικόπτερο υπό JTAC': 'Helicopter under JTAC control',
+    'CCA — κάρτα NATO (παρατηρητής)': 'CCA — NATO card (observer)', '5 γραμμές': '5 lines',
+    'CCA check-in από ελικόπτερο': 'CCA check-in from helicopter', 'Συγκέντρωση πληροφοριών αεροσκάφους': 'Aircraft check-in information',
+    'Κλήση πυρός σε ελικόπτερο': 'Call for fire to attack helicopters',
+    'Ασθενείς, εξοπλισμός, ασφάλεια, σήμανση': 'Patients, equipment, security, marking',
+    'Προς JTAC: θέση, στάση, σήμανση, εξοπλισμός': 'To the JTAC: position, posture, marking, equipment',
+    'Call for Fire, διορθώσεις, end of mission': 'Call for Fire, adjustments, end of mission',
+    'Εργαλεία': 'Tools', 'Τα μηνύματα που έχεις ετοιμάσει': 'Messages you have prepared',
+    'IP/BP και γνωστά σημεία για τις φόρμες': 'IP/BPs and known points for the forms',
+    'QR code για να την ανοίξουν άλλοι': 'QR code so others can open it',
+    'Βάλε το Support στο κινητό σαν κανονική εφαρμογή': 'Put Support on your phone as a regular app',
+    // forms
+    'Μέθοδος εντοπισμού στόχου': 'Target location method', 'Target location (grid, ελάχ. 6 ψηφία)': 'Target location (grid, min. 6 digits)',
+    'Μέγεθος / δραστηριότητα / προστασία': 'Size / activity / degree of protection',
+    'HE (εκρηκτικό)': 'HE (high explosive)', '1 γύρος': '1 round', '2 γύροι': '2 rounds', '3 γύροι': '3 rounds', '4 γύροι': '4 rounds', '6 γύροι': '6 rounds',
+    'Όχι': 'No', 'Ναι': 'Yes', 'Ναι (στο άλλο)': 'Yes (in Other)',
+    'Left / Right (m από τη γραμμή παρατηρητή–στόχου)': 'Left / Right (m from the observer–target line)',
+    'Up / Down (m ύψος έκρηξης)': 'Up / Down (m, height of burst)',
+    'Καμία': 'None', 'Κανένας': 'None', 'Επιλογές': 'Options', 'Ενέργειες': 'Actions', 'Επιτυχής': 'Successful', 'Ανεπιτυχής': 'Unsuccessful',
+    'Άγνωστο': 'Unknown', 'Σχόλια / απώλειες': 'Remarks / casualties',
+    'Από χάρτη…': 'From map…', 'Σημείο χάρτη': 'Map point', '(αρκεί JTAC ή JFO)': '(JTAC or JFO is enough)',
+    'Έτοιμο μήνυμα': 'Create message', 'αυτόματο': 'auto', 'Καμία επιλογή': 'No selection',
+    'Διάλεξε στόχο (και θέση/IP) για αυτόματους υπολογισμούς': 'Choose a target (and position/IP) for automatic calculations',
+    'εμένα (GPS)': 'me (GPS)', 'παρατηρητή': 'observer',
+    // MEDEVAC
+    '1. Τοποθεσία παραλαβής (MGRS)': '1. Pickup site location (MGRS)', '2. Συχνότητα / Callsign': '2. Radio frequency / callsign',
+    'Συχνότητα (προαιρ.)': 'Frequency (optional)', '3. Ασθενείς κατά προτεραιότητα': '3. Number of patients by precedence',
+    'Urgent (≤ 1 ώρα)': 'Urgent (≤ 1 hour)', 'Priority (≤ 4 ώρες)': 'Priority (≤ 4 hours)', 'Routine (≤ 24 ώρες)': 'Routine (≤ 24 hours)',
+    '4. Ειδικός εξοπλισμός (ένα ή περισσότερα)': '4. Special equipment required (one or more)',
+    '5. Ασθενείς κατά τύπο': '5. Number of patients by type', 'Litter (φορείο)': 'Litter (stretcher)', 'Ambulatory (περπατούν)': 'Ambulatory (walking)',
+    '6. Ασφάλεια στο σημείο παραλαβής': '6. Security at pickup site', 'Καμία εχθρική δύναμη': 'No enemy troops in area',
+    'Πιθανός εχθρός': 'Possible enemy troops in area', 'Εχθρός — με προσοχή': 'Enemy troops — approach with caution',
+    'Εχθρός — απαιτείται συνοδεία': 'Enemy troops — armed escort required',
+    '7. Σήμανση σημείου': '7. Method of marking pickup site', 'Πυροτεχνικό': 'Pyrotechnic signal', 'Καπνός': 'Smoke signal', 'Άλλο': 'Other',
+    '8. Εθνικότητα / κατάσταση (ένα ή περισσότερα)': '8. Patient nationality and status (one or more)',
+    'Φίλιος στρατιωτικός': 'Friendly military', 'Φίλιος πολίτης': 'Friendly civilian', 'Μη φίλιος στρατιωτικός': 'Non-friendly military',
+    'Μη φίλιος πολίτης': 'Non-friendly civilian', 'Αιχμάλωτος (EPW)': 'Enemy prisoner of war (EPW)',
+    '9. NBC μόλυνση': '9. NBC contamination', 'Πυρηνική': 'Nuclear', 'Βιολογική': 'Biological', 'Χημική': 'Chemical',
+    'Προεπισκόπηση': 'Preview', 'Σημείο παραλαβής MEDEVAC': 'MEDEVAC pickup site',
+    'Λείπει η τοποθεσία (γραμμή 1)': 'Location missing (line 1)', 'Βάλε τουλάχιστον έναν ασθενή στη γραμμή 3': 'Add at least one patient in line 3',
+    'Περιγραφή σήμανσης (π.χ. IR strobe)': 'Marking description (e.g. IR strobe)',
+    'Έδαφος / εμπόδια (προαιρ., π.χ. καλώδια)': 'Terrain / obstacles (optional, e.g. wires)',
+    // examples
+    '4 ψηφία (mils)': '4 digits (mils)', '100×50 m, σε κίνηση, ακάλυπτοι': '100×50 m, moving, in the open',
+    '2 οχήματα καταστράφηκαν': '2 vehicles destroyed',
+  };
+  const R = [
+    [/^Από (.+?): ?$/, (m, a) => 'From ' + tr(a) + ': '],
+    [/^Από εμένα: (\d+)° μαγν\. · (.+)$/, (m, a, b) => `From me: ${a}° mag. · ${b}`],
+    [/^IP\/BP → στόχος: ?$/, () => 'IP/BP → target: '],
+    [/^Φίλιοι από στόχο: ?$/, () => 'Friendlies from target: '],
+    [/^Απόκλιση (.+)° \(Ρυθμίσεις\)$/, (m, a) => `Declination ${a}° (Settings)`],
+    [/^Σημείο: (.+)$/, (m, a) => 'Point: ' + a],
+    [/^π\.χ\. (.+)$/, (m, a) => 'e.g. ' + (D[a] || a)],
+    [/^ψηφία, π\.χ\. (.+)$/, (m, a) => 'digits, e.g. ' + a],
+    [/^Λάθος MGRS στο «(.+)»\. Γράψε ζυγό αριθμό ψηφίων \(π\.χ\. (.+)\)$/, (m, a, b) => `Invalid MGRS in “${tr(a)}”. Enter an even number of digits (e.g. ${b})`],
+    [/^Υποχρεωτικά \(★\) που λείπουν: (.+)$/, (m, a) => 'Missing mandatory fields (★): ' + a.split(' · ').map(tr).join(' · ')],
+    [/^Γραμμή 3 = (\d+) ασθενείς, γραμμή 5 = (\d+)\. Πρέπει να είναι ίδιοι\.$/, (m, a, b) => `Line 3 = ${a} patients, line 5 = ${b}. They must match.`],
+    [/^Πολύ μεγάλη περιοχή \((\d+) πλακίδια\)\. Κάνε zoom πιο κοντά\.$/, (m, a) => `Area too large (${a} tiles). Zoom in closer.`],
+    [/^Κατέβασμα (\d+) πλακιδίων \((.+)\) για χρήση χωρίς σήμα;$/, (m, a, b) => `Download ${a} tiles (${tr(b)}) for use without signal?`],
+    [/^Έτοιμο — (\d+) απέτυχαν$/, (m, a) => `Done — ${a} failed`],
+  ];
+  const GR = /[Α-Ωα-ωΆ-Ώά-ώϊϋΐΰ]/;
+  // Translate one string; keeps leading symbols/icons and surrounding spaces
+  function tr(s) {
+    if (!s || !GR.test(s)) return s;
+    const m = s.match(/^([^\p{L}\p{N}«(“"]*)([\s\S]*?)(\s*)$/u), pre = m[1], core = m[2], suf = m[3];
+    if (D[core]) return pre + D[core] + suf;
+    for (const [re, f] of R) { const x = core.match(re); if (x) return pre + f(...x) + suf; }
+    if (core.includes(' · ')) return pre + core.split(' · ').map(tr).join(' · ') + suf;
+    if (core.includes(' › ')) return pre + core.split(' › ').map(tr).join(' › ') + suf;
+    if (/μαγν\./.test(core)) return pre + core.replace(/μαγν\./g, 'mag.') + suf;
+    return s;
+  }
+  window.tr = tr;
+  const SKIP = '.fc,pre,#out,#cvp,script,style,textarea,[data-notr]';
+  const ATTR = ['placeholder', 'title', 'aria-label'];
+  function run(root) {
+    if (root.nodeType === 3) { const p = root.parentElement; if (p && !p.closest(SKIP)) { const t = tr(root.nodeValue); if (t !== root.nodeValue) root.nodeValue = t; } return; }
+    if (root.nodeType !== 1 || root.closest(SKIP)) return;
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const list = []; let n; while ((n = w.nextNode())) list.push(n);
+    list.forEach(n => { const p = n.parentElement; if (!p || p.closest(SKIP)) return; const t = tr(n.nodeValue); if (t !== n.nodeValue) n.nodeValue = t; });
+    [root, ...root.querySelectorAll('[placeholder],[title],[aria-label]')].forEach(e => ATTR.forEach(a => { const v = e.getAttribute && e.getAttribute(a); if (v && GR.test(v)) e.setAttribute(a, tr(v)); }));
+  }
+  const oc = window.confirm.bind(window); window.confirm = t => oc(tr(String(t)));
+  const oa = window.alert.bind(window); window.alert = t => oa(tr(String(t)));
+  function start() {
+    run(document.body);
+    new MutationObserver(ms => ms.forEach(m => { if (m.type === 'characterData') run(m.target); else m.addedNodes.forEach(run); }))
+      .observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+  if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+})();

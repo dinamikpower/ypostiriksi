@@ -558,12 +558,14 @@ async function installApp() {
 }
 function settings() {
   sheet(`<h3>⚙ Ρυθμίσεις</h3><label>Callsign — μπαίνει αυτόματα στις φόρμες</label><input id="cs" value="${esc(me.callsign)}" placeholder="π.χ. ALPHA-1" autocapitalize="characters" maxlength="20">
+  <label>Γλώσσα / Language</label><div class="row" data-notr><button class="b${window.LANG !== 'en' ? ' on' : ''}" data-lg="el">ΕΛΛΗΝΙΚΑ</button><button class="b${window.LANG === 'en' ? ' on' : ''}" data-lg="en">English</button></div>
   <label>Μαγνητική απόκλιση (°, + = Ανατολική)</label><input id="dc" inputmode="decimal" value="${esc(String(store.get('decl', 5.5)))}"><div class="muted" style="font-size:12px;margin-top:4px">Για Ελλάδα περίπου +5,5°. Χρησιμοποιείται στα headings (μαγνητικά).</div>
   <label>Εγκατάσταση & offline</label><div class="muted" style="font-size:13px;line-height:1.5" id="offInfo">…</div>
   <div class="row" style="margin-top:6px">${instEv ? '<button class="b" id="sInst">⬇ Εγκατάσταση</button>' : ''}<button class="b" id="sMap">🗺 Χάρτης / offline περιοχή</button><button class="b warn" id="sClr">🗑 Διαγραφή χαρτών</button></div>
   <div class="row"><button class="b on" id="sOk">Αποθήκευση</button><button class="b" id="sBack">← Πίσω</button></div>`);
   $('sOk').onclick = () => { store.set('cs', $('cs').value.trim().toUpperCase()); const d = parseFloat(($('dc').value || '').replace(',', '.')); if (!isNaN(d)) store.set('decl', d); toast('Αποθηκεύτηκε'); menu(); };
   $('sBack').onclick = () => menu();
+  document.querySelectorAll('[data-lg]').forEach(b => b.onclick = () => { if (b.dataset.lg === (window.LANG || 'el')) return; store.set('lang', b.dataset.lg); location.reload(); });
   if ($('sInst')) $('sInst').onclick = async () => { instEv.prompt(); await instEv.userChoice.catch(() => {}); instEv = null; settings(); };
   $('sMap').onclick = () => openMap('Κάνε zoom στην περιοχή και πάτα ⬇ Offline', null);
   $('sClr').onclick = async () => { if (confirm('Διαγραφή όλων των αποθηκευμένων χαρτών;')) { await caches.delete('ypo-tiles'); settings(); } };
@@ -893,7 +895,7 @@ $('home').onclick = () => settings(); $('ttl').onclick = () => menu();
 // Custom picker (same style as the app, with icons) instead of the phone's native list
 function pickIcon(v, t) {
   if (v === '') return '✕'; if (v === '__map') return '🗺'; if (v === '__mgrs') return '▦'; if (v === '__o') return '✎';
-  if (/^My position/.test(t)) return '📍'; if (/^Σημείο/.test(t) || / · \d{1,2}[C-X] /.test(t)) return '📌'; return '';
+  if (/^My position/.test(t)) return '📍'; if (/^(Σημείο|Point|Map point)/.test(t) || / · \d{1,2}[C-X] /.test(t)) return '📌'; return '';
 }
 function openPick(sel) {
   const lab = ((sel.closest('.selw') || sel).previousElementSibling || {}).textContent || '';
@@ -902,7 +904,7 @@ function openPick(sel) {
     const txt = o.value === '' ? 'Καμία επιλογή' : m && /\d{3,}/.test(m[2]) ? `${esc(m[1])}<small>${esc(m[2])}</small>` : esc(t);
     return `<button class="po${o.value === '' ? ' dim' : ''}${sel.selectedIndex === i && o.value !== '' ? ' sel' : ''}" data-i="${i}"><span class="pi">${ic}</span><span class="pt">${txt}</span>${sel.selectedIndex === i && o.value !== '' ? '<span class="ck">✔</span>' : ''}</button>`;
   }).join('');
-  $('pk').innerHTML = `<div class="ph">${esc(lab.replace(/\s*\(αρκεί.*$/, '').replace(/^[^·]*·\s*/, ''))}</div>${rows}`;
+  $('pk').innerHTML = `<div class="ph">${esc(lab.replace(/\s*\((αρκεί|JTAC or JFO).*$/, '').replace(/^[^·]*·\s*/, ''))}</div>${rows}`;
   $('pick').style.display = 'flex'; $('pk').scrollTop = 0;
   $('pk').querySelectorAll('.po').forEach(b => b.onclick = () => { $('pick').style.display = 'none'; const i = +b.dataset.i; if (sel.selectedIndex !== i || sel.value === '__map') { sel.selectedIndex = i; sel.dispatchEvent(new Event('change', { bubbles: true })); } });
 }
@@ -932,5 +934,5 @@ let instEv = null; addEventListener('beforeinstallprompt', e => { e.preventDefau
 addEventListener('appinstalled', () => { instEv = null; toast('Το Support εγκαταστάθηκε'); if (document.body.classList.contains('atmenu')) menu(); });
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
-<script src="icons.js"></script>
+<script src="i18n.js"></script><script src="icons.js"></script>
 </body></html>
