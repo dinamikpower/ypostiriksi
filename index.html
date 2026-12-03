@@ -167,6 +167,17 @@ pre#out{white-space:pre-wrap;word-break:break-word;background:#0d0d0d;border:1px
 .li{cursor:pointer}
 .ic{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em;flex:none}
 #top .b .ic{width:20px;height:20px}
+.fc{background:#111;border:1px solid #2a2a2a;border-left:4px solid var(--fc,#d9a400);border-radius:8px;padding:10px 12px}
+.fc.cas{--fc:#e0a800}.fc.cca{--fc:#3aa0ff}.fc.cff{--fc:#35c46a}.fc.med,.fc.abort{--fc:#ff3b30}
+.fhd{display:flex;align-items:center;gap:8px}
+.ftag{background:var(--fc);color:#000;font-weight:700;font-size:11px;letter-spacing:.6px;padding:2px 7px;border-radius:4px}
+.fwho{font-weight:600;flex:1;font-size:14px}.ftm{color:#8a94a0;font-size:12px}
+.fsub{color:#8a94a0;font-size:11px;margin:4px 0 2px}
+.fh{margin:10px 0 4px;font-size:11px;letter-spacing:.8px;color:var(--fc);font-weight:700;border-bottom:1px solid #262626;padding-bottom:3px}
+.fr{display:grid;grid-template-columns:44% 1fr;gap:8px;padding:4px 0;border-bottom:1px dashed #1f1f1f;font-size:13px}
+.fk{color:#8a94a0;font-size:12px}.fv{color:#f2f4f7;word-break:break-word}.fv.nil{color:#555}
+.ft{font-size:13px;padding:3px 0;color:#dfe3e8;white-space:pre-wrap}
+.fabort{margin-top:8px;font-size:16px;font-weight:700;color:#ff6b62;letter-spacing:.4px}
 </style></head>
 <body>
 <div id="top"><button class="b" id="home">☰</button><div class="ttl" style="white-space:nowrap">Υποστήριξη</div><span class="chip" id="gps">📍 GPS…</span></div>
@@ -292,14 +303,36 @@ function gpsStart() {
 }
 function gpsChip(t, ok) { const e = $('gps'); e.textContent = '📍 ' + t; e.className = 'chip' + (ok ? ' ok' : ''); }
 
+// Readable card (same layout as WebTAK Fires)
+function fireCard(text) {
+  const lines = String(text || '').split('\n'), title = lines[0] || '';
+  const kind = /OBSERVER LINE-UP/.test(title) ? ['cca', 'OBSERVER LINE-UP'] : /ABORT/.test(title) ? ['abort', 'ABORT'] : /MEDEVAC/.test(title) ? ['med', 'MEDEVAC'] : /RW CAS/.test(title) ? ['cas', 'RW CAS 5-LINE'] : /CAS 9/.test(title) ? ['cas', 'CAS 9-LINE'] : /CCA/.test(title) ? ['cca', 'CCA'] : /CALL FOR FIRE/.test(title) ? ['cff', 'CALL FOR FIRE'] : /ΔΙΟΡΘΩΣΕΙΣ/.test(title) ? ['cff', 'ADJUST'] : /END OF MISSION/.test(title) ? ['cff', 'END OF MISSION'] : ['cas', 'FIRES'];
+  const sub = (title.match(/\((.*)\)\s*$/) || [])[1] || '';
+  const MEDL = ['Pickup location', 'Frequency / callsign', 'Patients by precedence', 'Special equipment', 'Litter / ambulatory', 'Security at site', 'Marking method', 'Nationality / status', 'Terrain / obstacles'];
+  const row = (k, v) => `<div class="fr"><span class="fk">${esc(k)}</span><span class="fv ${v === '—' ? 'nil' : ''}">${esc(v)}</span></div>`;
+  let body = '';
+  if (kind[0] === 'abort') body = `<div class="fabort">${esc(text)}</div>`;
+  else lines.slice(1).forEach(l => {
+    l = l.trim(); if (!l) return;
+    let r;
+    if (kind[0] === 'med' && (r = l.match(/^(\d)\)\s*(.*)$/)) && MEDL[r[1] - 1]) { body += row(r[1] + ') ' + MEDL[r[1] - 1], r[2]); return; }
+    if (/^(LINE \d|EFFECT REQUIRED)/.test(l)) body += `<div class="fh">${esc(l)}</div>`;
+    else if ((r = l.match(/^((?:\d+|[A-Z]\d*)[a-z]?\))\s*(.*?):\s*(.*)$/))) body += row(r[1] + ' ' + r[2], r[3]);
+    else if ((r = l.match(/^([^:]{2,60}):\s+(.+)$/)) && !/^[“"]/.test(l)) body += row(r[1], r[2]);
+    else if ((r = l.match(/^(\d\))\s*(.*)$/))) body += row(r[1], r[2]);
+    else body += `<div class="ft">${esc(l)}</div>`;
+  });
+  const now = new Date(), hm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+  return `<div class="fc ${kind[0]}"><div class="fhd"><span class="ftag">${kind[1]}</span><span class="fwho">${esc(me.callsign || '')}</span><span class="ftm">${hm}</span></div>${sub ? `<div class="fsub">${esc(sub)}</div>` : ''}${body}</div>`;
+}
 // Result
 function showResult(title, text, edit) {
-  sheet(`<h3>${esc(title)}</h3><div class="muted" style="margin-bottom:6px">Έτοιμο. Αντέγραψέ το ή στείλ' το όπου θέλεις.</div><pre id="out">${esc(text)}</pre>
+  sheet(`<h3>${esc(title)}</h3>${fireCard(text)}<details id="raw" style="margin-top:8px"><summary class="muted" style="font-size:12px">Κείμενο όπως θα αντιγραφεί</summary><pre id="out">${esc(text)}</pre></details>
   <div class="row" style="margin:10px 0"><button class="b on" id="rCopy">📋 Αντιγραφή</button>${navigator.share ? '<button class="b" id="rShare">➤ Αποστολή</button>' : ''}</div>
   <div class="row">${edit ? '<button class="b" id="rEdit">✎ Διόρθωση</button>' : ''}<button class="b" id="rHome">☰ Μενού</button></div>`);
   $('rCopy').onclick = async () => {
     try { await navigator.clipboard.writeText(text); toast('Αντιγράφηκε'); }
-    catch (e) { const r = document.createRange(); r.selectNodeContents($('out')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); try { document.execCommand('copy'); toast('Αντιγράφηκε'); } catch (_) { toast('Κράτα πατημένο το κείμενο για αντιγραφή'); } }
+    catch (e) { $('raw').open = true; const r = document.createRange(); r.selectNodeContents($('out')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); try { document.execCommand('copy'); toast('Αντιγράφηκε'); } catch (_) { toast('Κράτα πατημένο το κείμενο για αντιγραφή'); } }
   };
   if ($('rShare')) $('rShare').onclick = () => navigator.share({ text }).catch(() => {});
   if (edit) $('rEdit').onclick = edit;
@@ -515,7 +548,7 @@ function briefSheet(key, draft, pickId, pickLL) {
   const mkList = () => savedPts().map(p => [p.n + ' · ' + p.g, p.n]);
   const sel = (id, list) => `<select id="${id}" data-o="1"><option value="">— select —</option>${list.map(o => { const [l, v] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(v)}">${esc(l)}</option>`; }).join('')}<option value="__o">Other…</option></select><input id="${id}_o" style="display:none" placeholder="type here">${list.some(o => Array.isArray(o) && o[1] === '__mgrs') ? `<div id="${id}_g" style="display:none"><div class="muted" style="font-size:11px;margin:6px 0 2px">Zone · Band · Column · Row (100 km)</div><div class="row mg"><select id="${id}_z">${Array.from({ length: 60 }, (_, i) => `<option>${i + 1}</option>`).join('')}</select><select id="${id}_b">${[...'CDEFGHJKLMNPQRSTUVWX'].map(c => `<option>${c}</option>`).join('')}</select><select id="${id}_c"></select><select id="${id}_r">${[...'ABCDEFGHJKLMNPQRSTUV'].map(c => `<option>${c}</option>`).join('')}</select></div><input id="${id}_d" inputmode="numeric" placeholder="ψηφία, π.χ. 39423 06158" style="margin-top:6px"></div>` : ''}`;
   const inp = ([t, l, o, ph], k) => {
-    const lab = `<label>${t.replace(/[*!~]/g, '')}${t.includes('*') ? ' ✱' : ''}${t.includes('!') ? ' ★' : ''}${t.includes('~') ? ' ★ <span class="muted">(JTAC ή JFO — αρκεί το ένα)</span>' : ''} · ${esc(l)}</label>`;
+    const lab = `<label>${t.replace(/[*!~]/g, '')}${t.includes('*') ? ' ✱' : ''}${t.includes('!') ? ' ★' : ''}${t.includes('~') ? ' ★' : ''} · ${esc(l)}${t.includes('~') ? ' <span style="color:#8a94a0;text-transform:none">(αρκεί JTAC ή JFO)</span>' : ''}</label>`;
     if (o === '@me') return lab + `<input id="bf${k}" value="${esc(me.callsign)}">`;
     if (o === 'pair') return lab + `<div class="row"><div style="flex:1">${sel('bf' + k + 'a', CARD)}</div><div style="flex:1">${sel('bf' + k + 'b', DISTM)}</div></div>`;
     if (typeof o === 'string' && o.startsWith('chk:')) return lab + `<div class="row" id="bf${k}" style="flex-wrap:wrap">${o.slice(4).split('|').map(x => `<label style="display:flex;gap:6px;align-items:center;margin:4px 12px 4px 0"><input type="checkbox" value="${esc(x)}" style="width:auto"> ${esc(x)}</label>`).join('')}</div>`;
