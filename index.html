@@ -308,37 +308,92 @@ function gpsStart() {
 function gpsChip(t, ok) { const e = $('gps'); e.textContent = '📍 ' + t; e.className = 'chip' + (ok ? ' ok' : ''); }
 
 // Readable card (same layout as WebTAK Fires)
-function fireCard(text) {
+const FC = { cas: '#e0a800', cca: '#3aa0ff', cff: '#35c46a', med: '#ff3b30', abort: '#ff3b30' };
+function fireParse(text) {
   const lines = String(text || '').split('\n'), title = lines[0] || '';
   const kind = /OBSERVER LINE-UP/.test(title) ? ['cca', 'OBSERVER LINE-UP'] : /ABORT/.test(title) ? ['abort', 'ABORT'] : /MEDEVAC/.test(title) ? ['med', 'MEDEVAC'] : /RW CAS/.test(title) ? ['cas', 'RW CAS 5-LINE'] : /CAS 9/.test(title) ? ['cas', 'CAS 9-LINE'] : /CCA/.test(title) ? ['cca', 'CCA'] : /CALL FOR FIRE/.test(title) ? ['cff', 'CALL FOR FIRE'] : /ΔΙΟΡΘΩΣΕΙΣ/.test(title) ? ['cff', 'ADJUST'] : /END OF MISSION/.test(title) ? ['cff', 'END OF MISSION'] : ['cas', 'FIRES'];
-  const sub = (title.match(/\((.*)\)\s*$/) || [])[1] || '';
+  const sub = title.replace(/^ABORT.*/, '');
   const MEDL = ['Pickup location', 'Frequency / callsign', 'Patients by precedence', 'Special equipment', 'Litter / ambulatory', 'Security at site', 'Marking method', 'Nationality / status', 'Terrain / obstacles'];
-  const row = (k, v) => `<div class="fr"><span class="fk">${esc(k)}</span><span class="fv ${v === '—' ? 'nil' : ''}">${esc(v)}</span></div>`;
-  let body = '';
-  if (kind[0] === 'abort') body = `<div class="fabort">${esc(text)}</div>`;
+  const rows = [];
+  if (kind[0] === 'abort') rows.push({ t: 'abort', v: text });
   else lines.slice(1).forEach(l => {
     l = l.trim(); if (!l) return;
     let r;
-    if (kind[0] === 'med' && (r = l.match(/^(\d)\)\s*(.*)$/)) && MEDL[r[1] - 1]) { body += row(r[1] + ') ' + MEDL[r[1] - 1], r[2]); return; }
-    if (/^(LINE \d|EFFECT REQUIRED)/.test(l)) body += `<div class="fh">${esc(l)}</div>`;
-    else if ((r = l.match(/^((?:\d+|[A-Z]\d*)[a-z]?\))\s*(.*?):\s*(.*)$/))) body += row(r[1] + ' ' + r[2], r[3]);
-    else if ((r = l.match(/^([^:]{2,60}):\s+(.+)$/)) && !/^[“"]/.test(l)) body += row(r[1], r[2]);
-    else if ((r = l.match(/^(\d\))\s*(.*)$/))) body += row(r[1], r[2]);
-    else body += `<div class="ft">${esc(l)}</div>`;
+    if (kind[0] === 'med' && (r = l.match(/^(\d)\)\s*(.*)$/)) && MEDL[r[1] - 1]) return rows.push({ t: 'r', k: r[1] + ') ' + MEDL[r[1] - 1], v: r[2] });
+    if (/^(LINE \d|EFFECT REQUIRED)/.test(l)) rows.push({ t: 'h', v: l });
+    else if ((r = l.match(/^((?:\d+|[A-Z]\d*)[a-z]?\))\s*(.*?):\s*(.*)$/))) rows.push({ t: 'r', k: r[1] + ' ' + r[2], v: r[3] });
+    else if ((r = l.match(/^([^:]{2,60}):\s+(.+)$/)) && !/^[“"]/.test(l)) rows.push({ t: 'r', k: r[1], v: r[2] });
+    else if ((r = l.match(/^(\d\))\s*(.*)$/))) rows.push({ t: 'r', k: r[1], v: r[2] });
+    else rows.push({ t: 't', v: l });
   });
   const now = new Date(), hm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
-  return `<div class="fc ${kind[0]}"><div class="fhd"><span class="ftag">${kind[1]}</span><span class="fwho">${esc(me.callsign || '')}</span><span class="ftm">${hm}</span></div>${sub ? `<div class="fsub">${esc(sub)}</div>` : ''}${body}</div>`;
+  return { kind, sub, rows, hm, who: me.callsign || '' };
+}
+function fireCard(text) {
+  const P = fireParse(text);
+  const body = P.rows.map(x => x.t === 'abort' ? `<div class="fabort">${esc(x.v)}</div>` : x.t === 'h' ? `<div class="fh">${esc(x.v)}</div>` : x.t === 't' ? `<div class="ft">${esc(x.v)}</div>` : `<div class="fr"><span class="fk">${esc(x.k)}</span><span class="fv ${x.v === '—' ? 'nil' : ''}">${esc(x.v)}</span></div>`).join('');
+  return `<div class="fc ${P.kind[0]}"><div class="fhd"><span class="ftag">${P.kind[1]}</span><span class="fwho">${esc(P.who)}</span><span class="ftm">${P.hm}</span></div>${body}</div>`;
+}
+// Same card drawn as a PNG, so it keeps its look in Viber/WhatsApp/Signal
+async function fireImage(text) {
+  const P = fireParse(text), W = 1080, pad = 48, col = Math.round((W - pad * 2 - 16) * 0.42), c = document.createElement('canvas'), x = c.getContext('2d');
+  const F = (w, z) => `${w} ${z}px -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`;
+  const wrap = (str, w, font) => { x.font = font; const out = []; String(str).split('\n').forEach(par => { let line = ''; par.split(/(\s+)/).forEach(word => { const t = line + word; if (x.measureText(t).width > w && line.trim()) { out.push(line.trim()); line = word.trimStart(); } else line = t; while (x.measureText(line).width > w && line.length > 1) { let k = line.length; while (k > 1 && x.measureText(line.slice(0, k)).width > w) k--; out.push(line.slice(0, k)); line = line.slice(k); } }); out.push(line.trim()); }); return out; };
+  const kF = F(500, 30), vF = F(600, 34), hF = F(800, 28), tF = F(500, 32), aF = F(800, 48), LH = 44;
+  const vx = pad + 16 + col + 24, vw = W - vx - pad, kw = col;
+  const lay = P.rows.map(r => r.t === 'r' ? { r, k: wrap(r.k, kw, kF), v: wrap(r.v, vw, vF) } : r.t === 'h' ? { r } : { r, v: wrap(r.v, W - pad * 2 - 16, r.t === 'abort' ? aF : tF) });
+  let H = pad + 70 + 20;
+  lay.forEach(l => H += l.r.t === 'r' ? Math.max(l.k.length, l.v.length) * LH + 22 : l.r.t === 'h' ? 76 : l.v.length * (l.r.t === 'abort' ? 64 : LH) + 14);
+  H += pad + 40;
+  c.width = W; c.height = H; const fc = FC[P.kind[0]];
+  x.fillStyle = '#0b0b0b'; x.fillRect(0, 0, W, H);
+  x.fillStyle = '#141414'; x.beginPath(); x.roundRect(16, 16, W - 32, H - 32, 20); x.fill();
+  x.fillStyle = fc; x.fillRect(16, 16, 12, H - 32);
+  let y = pad + 8; x.font = F(800, 30); const tw = x.measureText(P.kind[1]).width;
+  x.beginPath(); x.roundRect(pad + 16, y, tw + 32, 52, 10); x.fill();
+  x.fillStyle = '#000'; x.textBaseline = 'middle'; x.fillText(P.kind[1], pad + 32, y + 27);
+  x.fillStyle = '#f2f4f7'; x.font = F(700, 34); x.fillText(P.who, pad + 16 + tw + 56, y + 27);
+  x.fillStyle = '#8a94a0'; x.font = F(500, 30); x.textAlign = 'right'; x.fillText(P.hm, W - pad, y + 27); x.textAlign = 'left';
+  y += 70 + 20; x.textBaseline = 'top';
+  lay.forEach(l => {
+    if (l.r.t === 'h') { y += 18; x.fillStyle = fc; x.font = hF; x.fillText(l.r.v.toUpperCase(), pad + 16, y); y += 42; x.fillStyle = '#2a2a2a'; x.fillRect(pad + 16, y, W - pad * 2 - 16, 2); y += 16; return; }
+    if (l.r.t === 'r') {
+      const h = Math.max(l.k.length, l.v.length) * LH;
+      x.fillStyle = '#8a94a0'; x.font = kF; l.k.forEach((t, i) => x.fillText(t, pad + 16, y + 10 + i * LH + 3));
+      x.fillStyle = l.r.v === '—' ? '#555' : '#ffffff'; x.font = vF; l.v.forEach((t, i) => x.fillText(t, vx, y + 10 + i * LH));
+      y += h + 22; x.fillStyle = '#232323'; x.fillRect(pad + 16, y - 2, W - pad * 2 - 16, 2); return;
+    }
+    const big = l.r.t === 'abort'; x.fillStyle = big ? '#ff6b62' : '#dfe3e8'; x.font = big ? aF : tF;
+    l.v.forEach((t, i) => x.fillText(t, pad + 16, y + 6 + i * (big ? 64 : LH))); y += l.v.length * (big ? 64 : LH) + 14;
+  });
+  return new Promise(res => c.toBlob(res, 'image/png'));
+}
+// Text for chat apps: *bold* title (Viber/WhatsApp/Signal), aligned fields
+function chatText(text) {
+  const P = fireParse(text);
+  if (P.kind[0] === 'abort') return '*' + text + '*';
+  const out = ['*' + P.kind[1] + '*' + (P.who ? ' — ' + P.who : '') + ' · ' + P.hm];
+  P.rows.forEach(r => out.push(r.t === 'h' ? '\n*' + r.v + '*' : r.t === 'r' ? (r.v === "—" ? `▪ ${r.k}: —` : `▪ ${r.k}: *${r.v}*`) : r.v));
+  return out.join('\n');
 }
 // Result
 function showResult(title, text, edit) {
   sheet(`<h3>${esc(title)}</h3>${fireCard(text)}<details id="raw" style="margin-top:8px"><summary class="muted" style="font-size:12px">Κείμενο όπως θα αντιγραφεί</summary><pre id="out">${esc(text)}</pre></details>
   <div class="row" style="margin:10px 0"><button class="b on" id="rCopy">📋 Αντιγραφή</button>${navigator.share ? '<button class="b" id="rShare">➤ Αποστολή</button>' : ''}</div>
+  <div class="row" style="margin:0 0 10px"><button class="b" id="rImg">📷 Ως εικόνα</button><button class="b" id="rChat">💬 Για Viber</button></div>
   <div class="row">${edit ? '<button class="b" id="rEdit">✎ Διόρθωση</button>' : ''}<button class="b" id="rHome">☰ Μενού</button></div>`);
   $('rCopy').onclick = async () => {
     try { await navigator.clipboard.writeText(text); toast('Αντιγράφηκε'); }
     catch (e) { $('raw').open = true; const r = document.createRange(); r.selectNodeContents($('out')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); try { document.execCommand('copy'); toast('Αντιγράφηκε'); } catch (_) { toast('Κράτα πατημένο το κείμενο για αντιγραφή'); } }
   };
   if ($('rShare')) $('rShare').onclick = () => navigator.share({ text }).catch(() => {});
+  $('rChat').onclick = async () => { const t = chatText(text); if (navigator.share) return navigator.share({ text: t }).catch(() => {}); try { await navigator.clipboard.writeText(t); toast('Αντιγράφηκε (μορφή για Viber)'); } catch (_) { toast('Δεν έγινε αντιγραφή'); } };
+  $('rImg').onclick = async () => {
+    const blob = await fireImage(text); if (!blob) return toast('Δεν φτιάχτηκε η εικόνα');
+    const P = fireParse(text), f = new File([blob], P.kind[1].replace(/\W+/g, '-').toLowerCase() + '-' + P.hm.replace(':', '') + '.png', { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [f] })) return navigator.share({ files: [f] }).catch(() => {});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast('Η εικόνα αποθηκεύτηκε');
+  };
   if (edit) $('rEdit').onclick = edit;
   $('rHome').onclick = () => menu();
 }
