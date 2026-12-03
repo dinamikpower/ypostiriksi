@@ -203,11 +203,22 @@ body:not(.atmenu) #ttl:before{content:'‹ ';color:#7fd08a;font-weight:800}
 #ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 56px);z-index:2400;width:38px;height:38px;margin-left:-19px;border-radius:50%;background:#000;border:1px solid #3c3c3c;display:flex;align-items:center;justify-content:center;color:#7fd08a;opacity:0;transform:translateY(-40px);transition:opacity .15s;pointer-events:none}
 #ptr svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 #ptr.go svg{animation:spin .7s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.selw{position:relative}.selw select{pointer-events:none}
+.selw:after{content:'';position:absolute;right:16px;top:50%;width:8px;height:8px;margin-top:-8px;border-right:2px solid #8a94a0;border-bottom:2px solid #8a94a0;transform:rotate(45deg);pointer-events:none}
+#sheet select[data-o]{-webkit-appearance:none;appearance:none;padding-right:40px}
+#pick{position:fixed;inset:0;z-index:2600;background:#000a;display:none;align-items:flex-end;justify-content:center}
+#pick .pk{width:100%;max-width:560px;max-height:78vh;overflow:auto;background:#111;border:1px solid #333;border-bottom:none;border-radius:16px 16px 0 0;padding:6px 0 calc(env(safe-area-inset-bottom) + 8px)}
+#pick .ph{font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:#8a94a0;padding:12px 18px 8px;border-bottom:1px solid #222}
+#pick .po{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #1c1c1c;padding:14px 18px;font-size:16px;color:#e8eaed;min-height:54px}
+#pick .po .pi{width:24px;flex:none;display:flex;justify-content:center;color:#7fd08a}#pick .po .pi .ic{width:22px;height:22px}
+#pick .po.dim{color:#8a94a0}#pick .po.sel{background:#14231a}#pick .po .ck{margin-left:auto;color:#7fd08a;flex:none}
+#pick .po .pt{flex:1;line-height:1.3}#pick .po .pt small{display:block;color:#8a94a0;font:500 13px ui-monospace,Menlo,monospace;margin-top:2px}
 </style></head>
 <body>
 <div id="top"><button class="b" id="home" aria-label="Ρυθμίσεις">⚙</button><div class="ttl" id="ttl" style="white-space:nowrap;cursor:pointer">Support</div><span class="chip" id="gps">📍 GPS…</span></div>
 <div id="sheet"><div id="sheetBody"></div></div>
 <div id="toast"></div>
+<div id="pick"><div class="pk" id="pk"></div></div>
 <div id="ptr"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></div>
 <div id="mapv"><div id="lmap"></div><div id="mcross"></div><div id="mtop"><div class="t" id="mT">Επιλογή σημείου</div><div class="g" id="mG">—</div><div class="s" id="mS"></div></div>
 <div id="mbar"><button class="b" id="mX">✕ Άκυρο</button><button class="b" id="mMe">◎ Εγώ</button><button class="b" id="mL">🗺 Δορυφόρος</button><button class="b" id="mDl">⬇ Offline</button><button class="b on" id="mOk">✔ Επιλογή</button></div></div>
@@ -741,7 +752,7 @@ function briefSheet(key, draft, pickId, pickLL) {
     return out;
   };
   const mkList = () => savedPts().map(p => [p.n + ' · ' + p.g, p.n]).concat([['🗺 Από χάρτη…', '__map']]);
-  const sel = (id, list) => `<select id="${id}" data-o="1"><option value="">— select —</option>${list.map(o => { const [l, v] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(v)}">${esc(l)}</option>`; }).join('')}<option value="__o">Other…</option></select><input id="${id}_o" style="display:none" placeholder="type here">${list.some(o => Array.isArray(o) && o[1] === '__mgrs') ? `<div id="${id}_g" style="display:none"><div class="muted" style="font-size:11px;margin:6px 0 2px">Zone · Band · Column · Row (100 km)</div><div class="row mg"><select id="${id}_z">${Array.from({ length: 60 }, (_, i) => `<option>${i + 1}</option>`).join('')}</select><select id="${id}_b">${[...'CDEFGHJKLMNPQRSTUVWX'].map(c => `<option>${c}</option>`).join('')}</select><select id="${id}_c"></select><select id="${id}_r">${[...'ABCDEFGHJKLMNPQRSTUV'].map(c => `<option>${c}</option>`).join('')}</select></div><input id="${id}_d" inputmode="numeric" placeholder="ψηφία, π.χ. 39423 06158" style="margin-top:6px"></div>` : ''}`;
+  const sel = (id, list) => `<div class="selw"><select id="${id}" data-o="1"><option value="">— select —</option>${list.map(o => { const [l, v] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(v)}">${esc(l)}</option>`; }).join('')}<option value="__o">Other…</option></select></div><input id="${id}_o" style="display:none" placeholder="type here">${list.some(o => Array.isArray(o) && o[1] === '__mgrs') ? `<div id="${id}_g" style="display:none"><div class="muted" style="font-size:11px;margin:6px 0 2px">Zone · Band · Column · Row (100 km)</div><div class="row mg"><select id="${id}_z">${Array.from({ length: 60 }, (_, i) => `<option>${i + 1}</option>`).join('')}</select><select id="${id}_b">${[...'CDEFGHJKLMNPQRSTUVWX'].map(c => `<option>${c}</option>`).join('')}</select><select id="${id}_c"></select><select id="${id}_r">${[...'ABCDEFGHJKLMNPQRSTUV'].map(c => `<option>${c}</option>`).join('')}</select></div><input id="${id}_d" inputmode="numeric" placeholder="ψηφία, π.χ. 39423 06158" style="margin-top:6px"></div>` : ''}`;
   const inp = ([t, l, o, ph], k) => {
     const lab = `<label>${t.replace(/[*!~]/g, '')}${t.includes('*') ? ' ✱' : ''}${t.includes('!') ? ' ★' : ''}${t.includes('~') ? ' ★' : ''} · ${esc(l)}${t.includes('~') ? ' <span style="color:#8a94a0;text-transform:none">(αρκεί JTAC ή JFO)</span>' : ''}</label>`;
     if (o === '@me') return lab + `<input id="bf${k}" value="${esc(me.callsign)}">`;
@@ -761,7 +772,7 @@ function briefSheet(key, draft, pickId, pickLL) {
   const collect = () => { const d = {}; $('sheetBody').querySelectorAll('[id^="bf"]').forEach(e => { d[e.id] = e.tagName === 'DIV' ? [...e.querySelectorAll('input')].map(x => x.checked) : e.value; }); return d; };
   $('sheetBody').querySelectorAll('select[data-o]').forEach(e => e.onchange = () => {
     if (e.value === '__map') {
-      const prev = e.dataset.prev || '', lab = (e.previousElementSibling && e.previousElementSibling.textContent || '').replace(/^.*?·\s*/, '');
+      const prev = e.dataset.prev || '', lab = ((e.closest('.selw') || e).previousElementSibling && (e.closest('.selw') || e).previousElementSibling.textContent || '').replace(/^.*?·\s*/, '');
       openMap(lab || 'Επιλογή σημείου', ll => { const mg = Geo.toMGRS(ll[0], ll[1]), o = document.createElement('option'); o.value = mg; o.textContent = 'Σημείο χάρτη · ' + mg; e.insertBefore(o, e.options[1]); e.value = mg; e.dataset.prev = mg; e.dispatchEvent(new Event('change', { bubbles: true })); }, toLL(prev), () => { e.value = prev; });
       return;
     }
@@ -780,7 +791,7 @@ function briefSheet(key, draft, pickId, pickLL) {
   // ----- auto calculations -----
   const A = AUTO[key];
   const setSel = (id, txt) => { const e = $(id); if (!e) return; if (e.tagName !== 'SELECT') { e.value = txt; return; } const o = [...e.options].find(x => x.value === txt); if (o) { e.value = txt; if ($(id + '_o')) $(id + '_o').style.display = 'none'; } else { e.value = '__o'; const oi = $(id + '_o'); if (oi) { oi.value = txt; oi.style.display = 'block'; } } if ($(id + '_g')) $(id + '_g').style.display = 'none'; };
-  const markAuto = (k, on) => { const ids = B.f[k][2] === 'pair' ? ['bf' + k + 'a', 'bf' + k + 'b'] : ['bf' + k]; const lab = $(ids[0]) && $(ids[0]).closest('.row') && B.f[k][2] === 'pair' ? $(ids[0]).closest('.row').previousElementSibling : $(ids[0]) && $(ids[0]).previousElementSibling; if (!lab || lab.tagName !== 'LABEL') return; let t = lab.querySelector('.autot'); if (on && !t) { t = document.createElement('span'); t.className = 'autot'; t.textContent = '· αυτόματο'; lab.appendChild(t); } if (!on && t) t.remove(); };
+  const markAuto = (k, on) => { const ids = B.f[k][2] === 'pair' ? ['bf' + k + 'a', 'bf' + k + 'b'] : ['bf' + k]; const lab = $(ids[0]) && $(ids[0]).closest('.row') && B.f[k][2] === 'pair' ? $(ids[0]).closest('.row').previousElementSibling : $(ids[0]) && ($(ids[0]).closest('.selw') || $(ids[0])).previousElementSibling; if (!lab || lab.tagName !== 'LABEL') return; let t = lab.querySelector('.autot'); if (on && !t) { t = document.createElement('span'); t.className = 'autot'; t.textContent = '· αυτόματο'; lab.appendChild(t); } if (!on && t) t.remove(); };
   const isMan = k => (B.f[k][2] === 'pair' ? ['bf' + k + 'a', 'bf' + k + 'b'] : ['bf' + k]).some(id => $(id) && $(id).dataset.man);
   if (A && A.fill) Object.keys(A.fill).forEach(k => { const ids = B.f[k][2] === 'pair' ? ['bf' + k + 'a', 'bf' + k + 'b'] : ['bf' + k]; ids.forEach(id => { [$(id), $(id + '_o')].forEach(e => e && ['change', 'input'].forEach(ev => e.addEventListener(ev, x => { if (x.isTrusted) { $(id).dataset.man = '1'; markAuto(k, false); } }))); }); });
   const recalc = () => {
@@ -795,7 +806,7 @@ function briefSheet(key, draft, pickId, pickLL) {
     if (A.fill) Object.entries(A.fill).forEach(([k, what]) => { if (isMan(k) || C[what] == null) return; const v = C[what]; if (B.f[k][2] === 'pair') { setSel('bf' + k + 'a', v[0]); setSel('bf' + k + 'b', v[1]); } else setSel('bf' + k, v); markAuto(k, true); });
     // info box under the target field
     const tEl = A.tgt != null && ($('bf' + A.tgt + '_g') || $('bf' + A.tgt + '_o') || $('bf' + A.tgt)); if (!tEl) return;
-    let box = $('calcBox'); if (!box) { box = document.createElement('div'); box.id = 'calcBox'; box.className = 'calc'; tEl.after(box); }
+    let box = $('calcBox'); if (!box) { box = document.createElement('div'); box.id = 'calcBox'; box.className = 'calc'; (tEl.closest('.selw') || tEl).after(box); }
     const rows = [];
     if (O && T) rows.push(`Από ${oName}: <b>${pad3(magBrg(O, T))}° μαγν.</b> · <b>${gridMils(O, T)} mils</b> · <b>${fmtM(Geo.dist(O, T))}</b>`);
     if (I && T) rows.push(`IP/BP → στόχος: <b>${C.ipHdg}</b> μαγν. · <b>${fmtM(Geo.dist(I, T))}</b> (${(Geo.dist(I, T) / 1852).toFixed(1)} nm)`);
@@ -879,6 +890,24 @@ function casevacSheet() {
 }
 
 $('home').onclick = () => settings(); $('ttl').onclick = () => menu();
+// Custom picker (same style as the app, with icons) instead of the phone's native list
+function pickIcon(v, t) {
+  if (v === '') return '✕'; if (v === '__map') return '🗺'; if (v === '__mgrs') return '▦'; if (v === '__o') return '✎';
+  if (/^My position/.test(t)) return '📍'; if (/^Σημείο/.test(t) || / · \d{1,2}[C-X] /.test(t)) return '📌'; return '';
+}
+function openPick(sel) {
+  const lab = ((sel.closest('.selw') || sel).previousElementSibling || {}).textContent || '';
+  const rows = [...sel.options].map((o, i) => {
+    const t = o.textContent.replace(/^[^\wΑ-Ωα-ω—(]+/, '').trim(), ic = pickIcon(o.value, t), m = t.match(/^(.*?) · (.+)$/);
+    const txt = o.value === '' ? 'Καμία επιλογή' : m && /\d{3,}/.test(m[2]) ? `${esc(m[1])}<small>${esc(m[2])}</small>` : esc(t);
+    return `<button class="po${o.value === '' ? ' dim' : ''}${sel.selectedIndex === i && o.value !== '' ? ' sel' : ''}" data-i="${i}"><span class="pi">${ic}</span><span class="pt">${txt}</span>${sel.selectedIndex === i && o.value !== '' ? '<span class="ck">✔</span>' : ''}</button>`;
+  }).join('');
+  $('pk').innerHTML = `<div class="ph">${esc(lab.replace(/\s*\(αρκεί.*$/, '').replace(/^[^·]*·\s*/, ''))}</div>${rows}`;
+  $('pick').style.display = 'flex'; $('pk').scrollTop = 0;
+  $('pk').querySelectorAll('.po').forEach(b => b.onclick = () => { $('pick').style.display = 'none'; const i = +b.dataset.i; if (sel.selectedIndex !== i || sel.value === '__map') { sel.selectedIndex = i; sel.dispatchEvent(new Event('change', { bubbles: true })); } });
+}
+$('pick').onclick = e => { if (e.target.id === 'pick') $('pick').style.display = 'none'; };
+document.addEventListener('click', e => { const w = e.target.closest && e.target.closest('.selw'); if (w) { e.preventDefault(); openPick(w.querySelector('select')); } });
 // pull down from the top to refresh
 (() => {
   const P = $('ptr'), MAX = 90; let y0 = null, d = 0;
