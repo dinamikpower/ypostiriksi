@@ -402,8 +402,8 @@ const BRIEFS = {
     ['R*', 'Time on target / time to target', ['Immediately', 'Specify in Other']],
     ['R', 'Other remarks', ['None', 'Bad weather', 'Night', 'Terrain hazards', 'Civilians nearby']]] },
   olu: { title: '🧭 Observer line-up', head: 'OBSERVER LINE-UP (ATP 3-09.32 T35)', mk: '', noTag: 1, note: 'Pass the position only to the JTAC. Friendly grids should not go out on an unsecure net. Number of targets = number of CAS 9-lines.', f: [
-    ['L!', 'JTAC / FAC(A) callsign', null, 'e.g. Axeman 21'],
-    ['L!', 'JFO callsign', '@me'],
+    ['L~', 'JTAC / FAC(A) callsign', null, 'e.g. Axeman 21'],
+    ['L~', 'JFO callsign', '@me'],
     ['L!', 'My position (grid and reference point)', 'T'],
     ['L', 'I am in (posture)', ['Overwatch', 'Convoy', 'Defensive', 'Offensive', 'Static OP', 'Patrol', 'Assembly area']],
     ['L', 'Located from target area (direction and distance)', 'pair'],
@@ -515,7 +515,7 @@ function briefSheet(key, draft, pickId, pickLL) {
   const mkList = () => savedPts().map(p => [p.n + ' · ' + p.g, p.n]);
   const sel = (id, list) => `<select id="${id}" data-o="1"><option value="">— select —</option>${list.map(o => { const [l, v] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(v)}">${esc(l)}</option>`; }).join('')}<option value="__o">Other…</option></select><input id="${id}_o" style="display:none" placeholder="type here">${list.some(o => Array.isArray(o) && o[1] === '__mgrs') ? `<div id="${id}_g" style="display:none"><div class="muted" style="font-size:11px;margin:6px 0 2px">Zone · Band · Column · Row (100 km)</div><div class="row mg"><select id="${id}_z">${Array.from({ length: 60 }, (_, i) => `<option>${i + 1}</option>`).join('')}</select><select id="${id}_b">${[...'CDEFGHJKLMNPQRSTUVWX'].map(c => `<option>${c}</option>`).join('')}</select><select id="${id}_c"></select><select id="${id}_r">${[...'ABCDEFGHJKLMNPQRSTUV'].map(c => `<option>${c}</option>`).join('')}</select></div><input id="${id}_d" inputmode="numeric" placeholder="ψηφία, π.χ. 39423 06158" style="margin-top:6px"></div>` : ''}`;
   const inp = ([t, l, o, ph], k) => {
-    const lab = `<label>${t.replace(/[*!]/g, '')}${t.includes('*') ? ' ✱' : ''}${t.includes('!') ? ' ★' : ''} · ${esc(l)}</label>`;
+    const lab = `<label>${t.replace(/[*!~]/g, '')}${t.includes('*') ? ' ✱' : ''}${t.includes('!') ? ' ★' : ''}${t.includes('~') ? ' ★ <span class="muted">(JTAC ή JFO — αρκεί το ένα)</span>' : ''} · ${esc(l)}</label>`;
     if (o === '@me') return lab + `<input id="bf${k}" value="${esc(me.callsign)}">`;
     if (o === 'pair') return lab + `<div class="row"><div style="flex:1">${sel('bf' + k + 'a', CARD)}</div><div style="flex:1">${sel('bf' + k + 'b', DISTM)}</div></div>`;
     if (typeof o === 'string' && o.startsWith('chk:')) return lab + `<div class="row" id="bf${k}" style="flex-wrap:wrap">${o.slice(4).split('|').map(x => `<label style="display:flex;gap:6px;align-items:center;margin:4px 12px 4px 0"><input type="checkbox" value="${esc(x)}" style="width:auto"> ${esc(x)}</label>`).join('')}</div>`;
@@ -524,7 +524,7 @@ function briefSheet(key, draft, pickId, pickLL) {
     if (Array.isArray(o)) return lab + sel('bf' + k, o);
     return lab + `<input id="bf${k}" placeholder="${esc(ph || '')}">`;
   };
-  sheet(`<h3>${B.title}</h3>${B.note ? `<div class="muted" style="font-size:11px;color:#e0a800;margin-bottom:4px">${esc(B.note)}</div>` : ''}<div class="muted" style="font-size:11px">Choose from the list or “Other…” for free text · ✱ = restriction (readback) · = mandatory</div>${(() => { let last = ''; return B.f.map((f, k) => { const ln = f[0].replace(/[*!]/g, '')[0], hd = B.lines && ln !== last ? (last = ln, `<div class="grp" style="margin-top:14px">${B.lines[ln]}</div>`) : ''; return hd + inp(f, k); }).join(''); })()}<button class="b on" id="ok" style="width:100%">Έτοιμο μήνυμα ➜</button>`);
+  sheet(`<h3>${B.title}</h3>${B.note ? `<div class="muted" style="font-size:11px;color:#e0a800;margin-bottom:4px">${esc(B.note)}</div>` : ''}<div class="muted" style="font-size:11px">Choose from the list or “Other…” for free text · ✱ = restriction (readback) · = mandatory</div>${(() => { let last = ''; return B.f.map((f, k) => { const ln = f[0].replace(/[*!~]/g, '')[0], hd = B.lines && ln !== last ? (last = ln, `<div class="grp" style="margin-top:14px">${B.lines[ln]}</div>`) : ''; return hd + inp(f, k); }).join(''); })()}<button class="b on" id="ok" style="width:100%">Έτοιμο μήνυμα ➜</button>`);
   const mgrsVal = id => { const d = ($(id + '_d').value || '').replace(/\D/g, ''); if (!d || d.length % 2) return ''; const h = d.length / 2; return `${$(id + '_z').value}${$(id + '_b').value} ${$(id + '_c').value}${$(id + '_r').value} ${d.slice(0, h)} ${d.slice(h)}`; };
   const COLS = ['ABCDEFGH', 'JKLMNPQR', 'STUVWXYZ'];
   const fillCols = id => { const z = +$(id + '_z').value, c = $(id + '_c'), keep = c.value; c.innerHTML = [...COLS[(z - 1) % 3]].map(x => `<option>${x}</option>`).join(''); if (keep && c.querySelector(`option[value="${keep}"]`)) c.value = keep; };
@@ -545,11 +545,13 @@ function briefSheet(key, draft, pickId, pickLL) {
   const val = (k, o) => o === 'pair' ? [one('bf' + k + 'a'), one('bf' + k + 'b')].filter(Boolean).join(' ') : one('bf' + k);
   $('ok').onclick = () => {
     const miss = B.f.filter(([t, l, o], k) => t.includes('!') && !val(k, o)).map(([t, l]) => t.replace('!', '') + ' ' + l);
+    const any = B.f.map((f, k) => [f, k]).filter(([[t]]) => t.includes('~'));
+    if (any.length && !any.some(([[t, l, o], k]) => val(k, o))) miss.push(any.map(([[t, l]]) => l).join(' ή '));
     const badM = B.f.find(([t, l, o], k) => o === 'T' && $('bf' + k).value === '__mgrs' && !Geo.parseCoord(mgrsVal('bf' + k)));
     if (badM) { toast('Λάθος MGRS στο «' + badM[1] + '». Γράψε ζυγό αριθμό ψηφίων (π.χ. 39423 06158)', 5000); return; }
     if (miss.length) { toast('Υποχρεωτικά (★) που λείπουν: ' + miss.join(' · '), 5000); return; }
     let last = '';
-    const text = B.rt ? B.head + '\n\n' + B.rt(k => val(k, B.f[k][2])) : B.head + '\n' + B.f.map(([t, l, o], k) => { const tag = t.replace(/[*!]/g, ''), ln = tag[0], hd = B.lines && ln !== last ? (last = ln, '\n' + B.lines[ln] + '\n') : ''; return `${hd}${B.lines ? tag.slice(1) ? tag.slice(1) + ') ' : '' : B.noTag ? '' : tag + ') '}${l}: ${val(k, o) || '—'}`; }).join('\n');
+    const text = B.rt ? B.head + '\n\n' + B.rt(k => val(k, B.f[k][2])) : B.head + '\n' + B.f.map(([t, l, o], k) => { const tag = t.replace(/[*!~]/g, ''), ln = tag[0], hd = B.lines && ln !== last ? (last = ln, '\n' + B.lines[ln] + '\n') : ''; return `${hd}${B.lines ? tag.slice(1) ? tag.slice(1) + ') ' : '' : B.noTag ? '' : tag + ') '}${l}: ${val(k, o) || '—'}`; }).join('\n');
     const d = collect(); hSave(B.title, text); showResult(B.title, text, () => briefSheet(key, d));
   };
 }
