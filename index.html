@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#000000">
-<title>Υποστήριξη</title><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="lib/leaflet.css"><link rel="icon" href="icon.svg?v=2"><link rel="apple-touch-icon" href="icon-180.png?v=2">
+<title>Support</title><meta name="apple-mobile-web-app-title" content="Support"><meta name="application-name" content="Support"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="lib/leaflet.css"><link rel="icon" href="icon.svg?v=2"><link rel="apple-touch-icon" href="icon-180.png?v=2">
 <style>
 :root{--tp:30px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -205,13 +205,13 @@ body:not(.atmenu) #ttl:before{content:'‹ ';color:#7fd08a;font-weight:800}
 #ptr.go svg{animation:spin .7s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 </style></head>
 <body>
-<div id="top"><button class="b" id="home" aria-label="Ρυθμίσεις">⚙</button><div class="ttl" id="ttl" style="white-space:nowrap;cursor:pointer">Υποστήριξη</div><span class="chip" id="gps">📍 GPS…</span></div>
+<div id="top"><button class="b" id="home" aria-label="Ρυθμίσεις">⚙</button><div class="ttl" id="ttl" style="white-space:nowrap;cursor:pointer">Support</div><span class="chip" id="gps">📍 GPS…</span></div>
 <div id="sheet"><div id="sheetBody"></div></div>
 <div id="toast"></div>
 <div id="ptr"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></div>
 <div id="mapv"><div id="lmap"></div><div id="mcross"></div><div id="mtop"><div class="t" id="mT">Επιλογή σημείου</div><div class="g" id="mG">—</div><div class="s" id="mS"></div></div>
 <div id="mbar"><button class="b" id="mX">✕ Άκυρο</button><button class="b" id="mMe">◎ Εγώ</button><button class="b" id="mL">🗺 Δορυφόρος</button><button class="b" id="mDl">⬇ Offline</button><button class="b on" id="mOk">✔ Επιλογή</button></div></div>
-<script src="lib/leaflet.js"></script>
+<script src="lib/leaflet.js"></script><script src="qr.js"></script>
 <script>// Geo helpers (browser global `Geo`, also usable from Node for tests)
 (function (root) {
   const R = 6371008.8, rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
@@ -525,6 +525,18 @@ function ptsSheet() {
   $('pBack').onclick = () => menu();
 }
 
+const APP_URL = 'https://dinamikpower.github.io/ypostiriksi/';
+function shareApp() {
+  sheet(`<h3>🔗 Μοιράσου την εφαρμογή</h3><div class="muted" style="margin-bottom:10px">Σκάναρε το QR με την κάμερα του κινητού. Ανοίγει το Support και μετά «Προσθήκη στην αρχική οθόνη».</div>
+  <div style="background:#fff;padding:10px;border-radius:12px;max-width:320px;margin:0 auto"><canvas id="qrc" style="width:100%;display:block;image-rendering:pixelated"></canvas></div>
+  <div style="text-align:center;margin:10px 0;font:600 14px ui-monospace,Menlo,monospace;word-break:break-all">${APP_URL}</div>
+  <div class="row"><button class="b on" id="qCopy">📋 Αντιγραφή link</button>${navigator.share ? '<button class="b" id="qShare">➤ Αποστολή</button>' : ''}</div>
+  <div class="row"><button class="b" id="qBack">← Πίσω</button></div>`);
+  try { QR.draw($('qrc'), APP_URL, 480); } catch (e) { $('qrc').style.display = 'none'; }
+  $('qCopy').onclick = async () => { try { await navigator.clipboard.writeText(APP_URL); toast('Αντιγράφηκε'); } catch (e) { toast(APP_URL, 5000); } };
+  if ($('qShare')) $('qShare').onclick = () => navigator.share({ title: 'Support', text: 'Support — φόρμες υποστήριξης (CAS, CFF, MEDEVAC)', url: APP_URL }).catch(() => {});
+  $('qBack').onclick = () => menu();
+}
 function settings() {
   sheet(`<h3>⚙ Ρυθμίσεις</h3><label>Callsign — μπαίνει αυτόματα στις φόρμες</label><input id="cs" value="${esc(me.callsign)}" placeholder="π.χ. ALPHA-1" autocapitalize="characters" maxlength="20">
   <label>Μαγνητική απόκλιση (°, + = Ανατολική)</label><input id="dc" inputmode="decimal" value="${esc(String(store.get('decl', 5.5)))}"><div class="muted" style="font-size:12px;margin-top:4px">Για Ελλάδα περίπου +5,5°. Χρησιμοποιείται στα headings (μαγνητικά).</div>
@@ -557,13 +569,13 @@ function menu(cat) {
   };
   const root = b('mOl', '🧭 Observer line-up', 'Προς JTAC: θέση, στάση, σήμανση, εξοπλισμός')
     + b('c_art', SUBCAT.art, 'Call for Fire, διορθώσεις, end of mission') + b('c_air', SUBCAT.air, 'CAS 9-line, abort') + b('c_heli', SUBCAT.heli, 'RW CAS 5-line, CCA NATO, check-in, attack') + b('c_med', SUBCAT.med, 'MEDEVAC 9-line')
-    + '<div class="grp" style="margin:14px 0 6px">Εργαλεία</div>' + b('mH', '⏱ Ιστορικό', 'Τα μηνύματα που έχεις ετοιμάσει') + b('mP', '📌 Σημεία', 'IP/BP και γνωστά σημεία για τις φόρμες');
-  sheet(`<div class="menu"><h3>${cat ? 'Υποστήριξη › ' + SUBCAT[cat] : '🎯 Υποστήριξη'}</h3>${cat ? SUB[cat]() + '<button class="b" id="mBack">← Πίσω</button>' : root}</div>`);
+    + '<div class="grp" style="margin:14px 0 6px">Εργαλεία</div>' + b('mH', '⏱ Ιστορικό', 'Τα μηνύματα που έχεις ετοιμάσει') + b('mP', '📌 Σημεία', 'IP/BP και γνωστά σημεία για τις φόρμες') + b('mQ', '🔗 Μοιράσου την εφαρμογή', 'QR code για να την ανοίξουν άλλοι');
+  sheet(`<div class="menu"><h3>${cat ? 'Support › ' + SUBCAT[cat] : '🎯 Support'}</h3>${cat ? SUB[cat]() + '<button class="b" id="mBack">← Πίσω</button>' : root}</div>`);
   if (!cat) document.body.classList.add('atmenu');
   const on = (id, f) => { if ($(id)) $(id).onclick = f; };
   Object.keys(SUBCAT).forEach(k => on('c_' + k, () => menu(k)));
   on('mBack', () => menu());
-  on('mH', histSheet); on('mP', ptsSheet); on('mS', settings);
+  on('mH', histSheet); on('mP', ptsSheet); on('mQ', shareApp); on('mS', settings);
   on('mCv', casevacSheet);
   on('mCf', () => briefSheet('cff')); on('mAd', () => briefSheet('adj')); on('mEm', () => briefSheet('eom'));
   on('mCs', () => briefSheet('cas')); on('mOl', () => briefSheet('olu'));
