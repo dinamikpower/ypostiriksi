@@ -537,6 +537,14 @@ function shareApp() {
   if ($('qShare')) $('qShare').onclick = () => navigator.share({ title: 'Support', text: 'Support — φόρμες υποστήριξης (CAS, CFF, MEDEVAC)', url: APP_URL }).catch(() => {});
   $('qBack').onclick = () => menu();
 }
+const isApp = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+async function installApp() {
+  if (instEv) { instEv.prompt(); const r = await instEv.userChoice.catch(() => null); instEv = null; if (r && r.outcome === 'accepted') toast('Το Support εγκαταστάθηκε'); menu(); return; }
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent), android = /Android/.test(navigator.userAgent);
+  sheet(`<h3>⬇ Εγκατάσταση εφαρμογής</h3>${ios ? `<div class="li"><div class="grow"><div class="t">iPhone (Safari)</div><div class="s">1. Πάτα το κουμπί Κοινοποίηση (τετράγωνο με βέλος)<br>2. «Προσθήκη στην οθόνη Αφετηρίας»<br>3. «Προσθήκη» — εμφανίζεται ως Support</div></div></div>` : `<div class="li"><div class="grow"><div class="t">Android (Chrome)</div><div class="s">1. Πάτα το μενού ⋮ πάνω δεξιά<br>2. «Εγκατάσταση εφαρμογής» (ή «Προσθήκη στην αρχική οθόνη» → Εγκατάσταση)<br>3. Το Support μπαίνει στο συρτάρι εφαρμογών σαν κανονικό app</div></div></div>${android ? '' : '<div class="muted" style="margin-top:8px">Σε υπολογιστή: εικονίδιο εγκατάστασης στη γραμμή διευθύνσεων του Chrome/Edge.</div>'}`}
+  <div class="row" style="margin-top:12px"><button class="b" id="iBack">← Πίσω</button></div>`);
+  $('iBack').onclick = () => menu();
+}
 function settings() {
   sheet(`<h3>⚙ Ρυθμίσεις</h3><label>Callsign — μπαίνει αυτόματα στις φόρμες</label><input id="cs" value="${esc(me.callsign)}" placeholder="π.χ. ALPHA-1" autocapitalize="characters" maxlength="20">
   <label>Μαγνητική απόκλιση (°, + = Ανατολική)</label><input id="dc" inputmode="decimal" value="${esc(String(store.get('decl', 5.5)))}"><div class="muted" style="font-size:12px;margin-top:4px">Για Ελλάδα περίπου +5,5°. Χρησιμοποιείται στα headings (μαγνητικά).</div>
@@ -569,13 +577,13 @@ function menu(cat) {
   };
   const root = b('mOl', '🧭 Observer line-up', 'Προς JTAC: θέση, στάση, σήμανση, εξοπλισμός')
     + b('c_art', SUBCAT.art, 'Call for Fire, διορθώσεις, end of mission') + b('c_air', SUBCAT.air, 'CAS 9-line, abort') + b('c_heli', SUBCAT.heli, 'RW CAS 5-line, CCA NATO, check-in, attack') + b('c_med', SUBCAT.med, 'MEDEVAC 9-line')
-    + '<div class="grp" style="margin:14px 0 6px">Εργαλεία</div>' + b('mH', '⏱ Ιστορικό', 'Τα μηνύματα που έχεις ετοιμάσει') + b('mP', '📌 Σημεία', 'IP/BP και γνωστά σημεία για τις φόρμες') + b('mQ', '🔗 Μοιράσου την εφαρμογή', 'QR code για να την ανοίξουν άλλοι');
+    + '<div class="grp" style="margin:14px 0 6px">Εργαλεία</div>' + b('mH', '⏱ Ιστορικό', 'Τα μηνύματα που έχεις ετοιμάσει') + b('mP', '📌 Σημεία', 'IP/BP και γνωστά σημεία για τις φόρμες') + b('mQ', '🔗 Μοιράσου την εφαρμογή', 'QR code για να την ανοίξουν άλλοι') + (isApp() ? '' : b('mI', '⬇ Εγκατάσταση εφαρμογής', 'Βάλε το Support στο κινητό σαν κανονική εφαρμογή'));
   sheet(`<div class="menu"><h3>${cat ? 'Support › ' + SUBCAT[cat] : '🎯 Support'}</h3>${cat ? SUB[cat]() + '<button class="b" id="mBack">← Πίσω</button>' : root}</div>`);
   if (!cat) document.body.classList.add('atmenu');
   const on = (id, f) => { if ($(id)) $(id).onclick = f; };
   Object.keys(SUBCAT).forEach(k => on('c_' + k, () => menu(k)));
   on('mBack', () => menu());
-  on('mH', histSheet); on('mP', ptsSheet); on('mQ', shareApp); on('mS', settings);
+  on('mH', histSheet); on('mP', ptsSheet); on('mQ', shareApp); on('mI', installApp); on('mS', settings);
   on('mCv', casevacSheet);
   on('mCf', () => briefSheet('cff')); on('mAd', () => briefSheet('adj')); on('mEm', () => briefSheet('eom'));
   on('mCs', () => briefSheet('cas')); on('mOl', () => briefSheet('olu'));
@@ -892,6 +900,7 @@ $('home').onclick = () => settings(); $('ttl').onclick = () => menu();
 document.addEventListener('touchmove', e => { if (e.touches.length > 1 && !(e.target.closest && e.target.closest('#mapv'))) e.preventDefault(); }, { passive: false });
 menu(); gpsStart();
 let instEv = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); instEv = e; });
+addEventListener('appinstalled', () => { instEv = null; toast('Το Support εγκαταστάθηκε'); if (document.body.classList.contains('atmenu')) menu(); });
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 <script src="icons.js"></script>
