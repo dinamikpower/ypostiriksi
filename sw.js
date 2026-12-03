@@ -1,4 +1,4 @@
-const C = 'ypostiriksi-v12', TILES = 'ypo-tiles';
+const C = 'ypostiriksi-v13', TILES = 'ypo-tiles';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icons.js', './icon.svg', './icon-180.png', './icon-192.png', './icon-512.png', './lib/leaflet.js', './lib/leaflet.css'];
 const TILE_HOSTS = /arcgisonline\.com|opentopomap\.org/;
 
