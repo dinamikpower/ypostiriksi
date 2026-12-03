@@ -388,12 +388,12 @@ function menu(cat) {
   const b = (id, t, sub) => `<button class="b" id="${id}">${t}${sub ? `<div class="muted">${sub}</div>` : ''}</button>`;
   const SUBCAT = { art: '🎯 Πυροβολικό / Όλμοι', air: '✈ Αεροσκάφος', heli: '🚁 Ελικόπτερο', med: '🚑 Ιατρική' };
   const SUB = {
-    art: () => b('mCf', '🎯 Call for Fire — Πυροβολικό / Όλμοι', 'Παρατηρητής → FDC (ATP 3-09.32)') + b('mAd', '🎯 Διορθώσεις βολής', 'Left/Right, Add/Drop') + b('mEm', '🎯 End of mission', 'Τέλος αποστολής + BDA'),
-    air: () => b('mCs', '✈ CAS 9-line', 'Game plan + 9-line (T32)') + b('mAb', '✖ ABORT ABORT ABORT', 'Διακοπή εμπλοκής αμέσως'),
-    heli: () => b('mC5', '🚁 RW CAS 5-line', 'Ελικόπτερο υπό JTAC (T37)') + b('mCc', '🚁 CCA — κάρτα NATO (παρατηρητής)', 'TAM 14 · 5 γραμμές') + b('mCk', '🚁 CCA check-in από ελικόπτερο', 'Συγκέντρωση πληροφοριών αεροσκάφους') + b('mCl', '🚁 CCA — «Attack when ready»', 'That is your target…') + b('mCa', '🚁 Army attack aviation / SOF CFF', 'ATP 3-09.32 T38') + b('mAb', '✖ ABORT ABORT ABORT', 'Διακοπή εμπλοκής αμέσως'),
+    art: () => b('mCf', '🎯 Call for Fire — Πυροβολικό / Όλμοι', 'Παρατηρητής → FDC') + b('mAd', '🎯 Διορθώσεις βολής', 'Left/Right, Add/Drop') + b('mEm', '🎯 End of mission', 'Τέλος αποστολής + BDA'),
+    air: () => b('mCs', '✈ CAS 9-line', 'Game plan + 9-line') + b('mAb', '✖ ABORT ABORT ABORT', 'Διακοπή εμπλοκής αμέσως'),
+    heli: () => b('mC5', '🚁 RW CAS 5-line', 'Ελικόπτερο υπό JTAC') + b('mCc', '🚁 CCA — κάρτα NATO (παρατηρητής)', '5 γραμμές') + b('mCk', '🚁 CCA check-in από ελικόπτερο', 'Συγκέντρωση πληροφοριών αεροσκάφους') + b('mCl', '🚁 CCA — «Attack when ready»', 'That is your target…') + b('mCa', '🚁 Army attack aviation / SOF CFF', 'Κλήση πυρός σε ελικόπτερο') + b('mAb', '✖ ABORT ABORT ABORT', 'Διακοπή εμπλοκής αμέσως'),
     med: () => b('mCv', '🚑 MEDEVAC 9-line', 'Ασθενείς, εξοπλισμός, ασφάλεια, σήμανση'),
   };
-  const root = b('mOl', '🧭 Observer line-up', 'Προς JTAC: θέση, στάση, σήμανση, εξοπλισμός (T35)')
+  const root = b('mOl', '🧭 Observer line-up', 'Προς JTAC: θέση, στάση, σήμανση, εξοπλισμός')
     + b('c_art', SUBCAT.art, 'Call for Fire, διορθώσεις, end of mission') + b('c_air', SUBCAT.air, 'CAS 9-line, abort') + b('c_heli', SUBCAT.heli, 'RW CAS 5-line, CCA NATO, check-in, attack') + b('c_med', SUBCAT.med, 'MEDEVAC 9-line')
     + '<div class="grp" style="margin:14px 0 6px">Εργαλεία</div>' + b('mH', '⏱ Ιστορικό', 'Τα μηνύματα που έχεις ετοιμάσει') + b('mP', '📌 Σημεία', 'IP/BP και γνωστά σημεία για τις φόρμες') + b('mS', '⚙ Ρυθμίσεις', 'Callsign: ' + (me.callsign || '—'));
   sheet(`<div class="menu"><h3>${cat ? 'Υποστήριξη › ' + SUBCAT[cat] : '🎯 Υποστήριξη'}</h3>${cat ? SUB[cat]() + '<button class="b" id="mBack">← Πίσω</button>' : root}</div>`);
@@ -417,7 +417,7 @@ const TDESC = ['Infantry', 'Light vehicles', 'Armor', 'Artillery / mortar', 'Ant
 const LR = ['None', ...[10, 20, 30, 50, 100, 200].flatMap(n => ['Left ' + n, 'Right ' + n])], AD = ['None', ...[10, 20, 30, 50, 100, 200, 400].flatMap(n => ['Add ' + n, 'Drop ' + n])];
 const CTRL = ['Type 1', 'Type 2', 'Type 3'], ORD = ['Any available', 'Gun', 'Rockets', 'Missile (Hellfire/PGM)', 'Guided bomb', 'Unguided bomb'];
 const BRIEFS = {
-  cas: { title: '✈ CAS 9-line', head: 'CAS 9-LINE (ATP 3-09.32 T32)', mk: 'CAS TARGET', tgt: 8, f: [
+  cas: { title: '✈ CAS 9-line', head: 'CAS 9-LINE', mk: 'CAS TARGET', tgt: 8, f: [
     ['GP', 'Game plan — type of control', CTRL],
     ['GP', 'Method of attack / ordnance', ['BOT (bomb on target)', 'BOC (bomb on coordinate)', 'Gun run', 'Rockets', 'Missile'], ],
     ['1', 'IP / BP', 'M'],
@@ -438,7 +438,7 @@ const BRIEFS = {
     ['R*', 'DANGER CLOSE', ['No', 'Yes — initials of commander in Other']],
     ['R*', 'Time on target / time to target', ['Immediately', 'Specify in Other']],
     ['R', 'Other remarks', ['None', 'Bad weather', 'Night', 'Terrain hazards', 'Civilians nearby']]] },
-  olu: { title: '🧭 Observer line-up', head: 'OBSERVER LINE-UP (ATP 3-09.32 T35)', mk: '', noTag: 1, note: 'Pass the position only to the JTAC. Friendly grids should not go out on an unsecure net. Number of targets = number of CAS 9-lines.', f: [
+  olu: { title: '🧭 Observer line-up', head: 'OBSERVER LINE-UP', mk: '', noTag: 1, note: 'Pass the position only to the JTAC. Friendly grids should not go out on an unsecure net. Number of targets = number of CAS 9-lines.', f: [
     ['L~', 'JTAC / FAC(A) callsign', null, 'e.g. Axeman 21'],
     ['L~', 'JFO callsign', '@me'],
     ['L!', 'My position (grid and reference point)', 'T'],
@@ -447,7 +447,7 @@ const BRIEFS = {
     ['L', 'Friendly marked by', MARKS],
     ['L!', 'Number of targets for CAS', ['1', '2', '3', '4', '5', '6']],
     ['L', 'Specialized equipment', 'chk:TMO|LTD (JFO PRF code in Other)|LRF|GPS|IR pointer|Binoculars|Thermal']] },
-  ccn: { title: '🚁 CCA — NATO card (TAM 14)', head: 'NATO CCA CARD — OBSERVER (ATP-49(G) TAM 14)', mk: 'CCA TARGET', tgt: 7, f: [
+  ccn: { title: '🚁 CCA — NATO card', head: 'NATO CCA CARD — OBSERVER', mk: 'CCA TARGET', tgt: 7, f: [
     ['1!', 'Observer ID (callsign)', '@me'],
     ['1', 'Aircraft callsign (to)', null, 'e.g. Apache 12'],
     ['1!', 'I AM NOT A FAC', 'chk:I AM NOT A FAC'],
@@ -474,7 +474,7 @@ const BRIEFS = {
       `LINE 3 — TARGET LOCATION\n“Target location ${v(7) || '—'}. Elevation is ${v(8) || '—'}.”`,
       `LINE 4 — TARGET DESCRIPTION\n“Target is ${v(9) || '—'}, marked by ${v(10) || '—'}.”`,
       `LINE 5 — RESTRICTIONS\n“Engage with ${v(11) || '—'}. On attack heading ${v(12) || '—'}. Friendlies/civilians at ${v(13) || '—'}. Danger close: ${v(14) || '—'}. BM: ${v(15) || '—'}. Threats: ${v(16) || '—'}. ${v(17) || '—'}.”${v(18) ? '\nEffect required: ' + v(18) : ''}`].join('\n\n') },
-  cci: { title: '🚁 CCA check-in (from helicopter)', head: 'CCA CHECK-IN BRIEF (ATP-49(G) TAM 14)', mk: '', f: [
+  cci: { title: '🚁 CCA check-in (from helicopter)', head: 'CCA CHECK-IN BRIEF', mk: '', f: [
     ['C', 'Ground unit in contact (callsign)', '@me'],
     ['C', 'Aircraft callsign', null, 'e.g. Apache 12'],
     ['C', 'Aircraft team composition', null, 'e.g. 2 × AH-64'],
@@ -482,12 +482,12 @@ const BRIEFS = {
     ['C', 'Munitions available', 'chk:Rockets|Guns|Missiles'],
     ['C', 'Night vision capability / equipment', 'chk:NVG|IR camera|Laser spot tracker|Laser pointer'],
     ['C', 'Station time (minutes)', ['10', '15', '20', '30', '45', '60']]] },
-  ccl: { title: '🚁 CCA — “Attack when ready”', head: 'CCA — THAT IS YOUR TARGET (ATP-49(G) TAM 14)', mk: '', f: [
+  ccl: { title: '🚁 CCA — “Attack when ready”', head: 'CCA — THAT IS YOUR TARGET', mk: '', f: [
     ['A', 'Aircraft callsign', null, 'e.g. Apache 12'],
     ['A', 'Effect required', ['Destroy', 'Neutralise', 'Suppress', 'Demonstrate']],
     ['A', 'Time on target (if any)', null, 'e.g. 22:30:00 or blank'],
     ['A', 'Confirmation', 'chk:Readback correct|Target positively identified']] },
-  cca: { title: '🚁 Army attack aviation / SOF RW CFF', head: 'ARMY ATTACK AVIATION/SOF RW CFF (ATP 3-09.32 T38)', mk: 'CCA TARGET', tgt: 5, f: [
+  cca: { title: '🚁 Army attack aviation / SOF RW CFF', head: 'ARMY ATTACK AVIATION/SOF RW CFF', mk: 'CCA TARGET', tgt: 5, f: [
     ['1', 'Aircraft callsign', null, 'e.g. Apache 12'],
     ['1', 'Observer callsign', '@me'],
     ['1', 'Line 1 options', 'chk:Danger Close|At my command|Multi-target'],
@@ -497,7 +497,7 @@ const BRIEFS = {
     ['4', 'Target description', TDESC],
     ['4', 'Marked by', MARKS],
     ['5', 'Remarks', ['None', 'Cleared danger close', 'At my command', 'Threat in area', 'Civilians nearby', 'Fire restriction']]] },
-  cff: { title: '🎯 Call for Fire — Πυροβολικό / Όλμοι', head: 'CALL FOR FIRE (ATP 3-09.32 T1/T6)', mk: 'CFF ΣΤΟΧΟΣ', tgt: 4, f: [
+  cff: { title: '🎯 Call for Fire — Πυροβολικό / Όλμοι', head: 'CALL FOR FIRE', mk: 'CFF ΣΤΟΧΟΣ', tgt: 4, f: [
     ['1', 'FDC callsign', null],
     ['1', 'Observer callsign', '@me'],
     ['2', 'Warning order', ['Adjust fire', 'Fire for effect', 'Suppress', 'Immediate suppression', 'Immediate smoke', 'SEAD']],
@@ -515,18 +515,18 @@ const BRIEFS = {
     ['5', 'Danger close', ['Όχι', 'Ναι']],
     ['5', 'Mark', ['Όχι', 'Ναι (στο άλλο)']],
     ['6', 'Method of fire and control', ['When ready', 'At my command', 'Cannot observe', 'Time on target', 'Time to target', 'Coordinated illumination', 'Continuous illumination', 'Check firing', 'Cease fire', 'Continuous fire', 'Repeat', 'Request splash', 'Do not load', 'Cease loading', 'Duration']]] },
-  adj: { title: '🎯 Διορθώσεις βολής', head: 'ΔΙΟΡΘΩΣΕΙΣ (ATP 3-09.32 T4)', mk: '', f: [
+  adj: { title: '🎯 Διορθώσεις βολής', head: 'ΔΙΟΡΘΩΣΕΙΣ', mk: '', f: [
     ['A', 'Target number', null, 'π.χ. AB1001'],
     ['A', 'Left / Right (m από τη γραμμή παρατηρητή–στόχου)', LR],
     ['A', 'Add / Drop (m)', AD],
     ['A', 'Up / Down (m ύψος έκρηξης)', ['Καμία', 'Up 10', 'Up 20', 'Up 50', 'Down 10', 'Down 20']],
     ['A', 'Επιλογές', 'chk:Fire for effect']] },
-  eom: { title: '🎯 End of mission', head: 'END OF MISSION (ATP 3-09.32 T5)', mk: '', f: [
+  eom: { title: '🎯 End of mission', head: 'END OF MISSION', mk: '', f: [
     ['E', 'Target number', null, 'π.χ. AB1001'],
     ['E', 'Ενέργειες', 'chk:Refinement|Record as target|End of mission|Surveillance'],
     ['E', 'BDA', ['Επιτυχής', 'Ανεπιτυχής', 'Άγνωστο']],
     ['E', 'Σχόλια / απώλειες', null, 'π.χ. 2 οχήματα καταστράφηκαν']] },
-  rw5: { title: '🚁 RW CAS 5-line', head: 'RW CAS 5-LINE (ATP 3-09.32 T37)', mk: 'RW5 TARGET', tgt: 7, f: [
+  rw5: { title: '🚁 RW CAS 5-line', head: 'RW CAS 5-LINE', mk: 'RW5 TARGET', tgt: 7, f: [
     ['1', 'Aircraft callsign', null, 'e.g. Apache 12'],
     ['1', 'JTAC / FAC(A) callsign', null],
     ['1', 'Type of control', CTRL],
