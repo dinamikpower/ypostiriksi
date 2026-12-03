@@ -165,9 +165,11 @@ body{background:#000}
 #toast{top:calc(env(safe-area-inset-top) + 64px)}
 pre#out{white-space:pre-wrap;word-break:break-word;background:#0d0d0d;border:1px solid var(--ln);padding:12px;font-size:13.5px;line-height:1.5;margin:0;user-select:text;-webkit-user-select:text}
 .li{cursor:pointer}
+.ic{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em;flex:none}
+#top .b .ic{width:20px;height:20px}
 </style></head>
 <body>
-<div id="top"><button class="b" id="home">Μενού</button><div class="ttl" style="white-space:nowrap">Υποστήριξη</div><span class="chip" id="gps">GPS…</span></div>
+<div id="top"><button class="b" id="home">☰</button><div class="ttl" style="white-space:nowrap">Υποστήριξη</div><span class="chip" id="gps">📍 GPS…</span></div>
 <div id="sheet"><div id="sheetBody"></div></div>
 <div id="toast"></div>
 <script>// Geo helpers (browser global `Geo`, also usable from Node for tests)
@@ -276,7 +278,7 @@ const store = {
 const me = { get callsign() { return store.get('cs', ''); } };
 let cur = null, briefPick = null;
 const closeSheet = () => menu(), setMode = () => {};
-let tt; function toast(t, ms = 2600) { const e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(tt); tt = setTimeout(() => e.style.display = 'none', ms); }
+let tt; function toast(t, ms = 2600) { const e = $('toast'); e.textContent = '📍 ' + t; e.style.display = 'block'; clearTimeout(tt); tt = setTimeout(() => e.style.display = 'none', ms); }
 function sheet(h) { const sb = $('sheetBody'); sb.innerHTML = h; window.scrollTo(0, 0); }
 const savedPts = () => store.get('pts', []);
 
@@ -288,13 +290,13 @@ function gpsStart() {
       () => gpsChip('GPS κλειστό'), { enableHighAccuracy: true, maximumAge: 10000 });
   } catch (e) { gpsChip('Χωρίς GPS'); }
 }
-function gpsChip(t, ok) { const e = $('gps'); e.textContent = t; e.className = 'chip' + (ok ? ' ok' : ''); }
+function gpsChip(t, ok) { const e = $('gps'); e.textContent = '📍 ' + t; e.className = 'chip' + (ok ? ' ok' : ''); }
 
 // Result
 function showResult(title, text, edit) {
   sheet(`<h3>${esc(title)}</h3><div class="muted" style="margin-bottom:6px">Έτοιμο. Αντέγραψέ το ή στείλ' το όπου θέλεις.</div><pre id="out">${esc(text)}</pre>
-  <div class="row" style="margin:10px 0"><button class="b on" id="rCopy">Αντιγραφή</button>${navigator.share ? '<button class="b" id="rShare">Αποστολή</button>' : ''}</div>
-  <div class="row">${edit ? '<button class="b" id="rEdit">Διόρθωση</button>' : ''}<button class="b" id="rHome">Μενού</button></div>`);
+  <div class="row" style="margin:10px 0"><button class="b on" id="rCopy">📋 Αντιγραφή</button>${navigator.share ? '<button class="b" id="rShare">➤ Αποστολή</button>' : ''}</div>
+  <div class="row">${edit ? '<button class="b" id="rEdit">✎ Διόρθωση</button>' : ''}<button class="b" id="rHome">☰ Μενού</button></div>`);
   $('rCopy').onclick = async () => {
     try { await navigator.clipboard.writeText(text); toast('Αντιγράφηκε'); }
     catch (e) { const r = document.createRange(); r.selectNodeContents($('out')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); try { document.execCommand('copy'); toast('Αντιγράφηκε'); } catch (_) { toast('Κράτα πατημένο το κείμενο για αντιγραφή'); } }
@@ -309,7 +311,7 @@ function hSave(title, text) { const h = store.get('hist', []); h.unshift({ t: Da
 function histSheet() {
   const h = store.get('hist', []);
   const fmt = t => new Date(t).toLocaleString('el-GR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-  sheet(`<h3>Ιστορικό</h3>${h.length ? h.map((x, i) => `<div class="li" data-i="${i}"><div class="grow"><div class="t">${esc(x.title)}</div><div class="s">${fmt(x.t)} · ${esc(x.text.split('\n')[1] || '')}</div></div><button class="a" data-d="${i}">✕</button></div>`).join('') : '<div class="muted">Κανένα μήνυμα ακόμα.</div>'}
+  sheet(`<h3>⏱ Ιστορικό</h3>${h.length ? h.map((x, i) => `<div class="li" data-i="${i}"><div class="grow"><div class="t">${esc(x.title)}</div><div class="s">${fmt(x.t)} · ${esc(x.text.split('\n')[1] || '')}</div></div><button class="a" data-d="${i}">🗑</button></div>`).join('') : '<div class="muted">Κανένα μήνυμα ακόμα.</div>'}
   <div class="row" style="margin-top:12px">${h.length ? '<button class="b warn" id="hClr">Διαγραφή όλων</button>' : ''}<button class="b" id="hBack">← Πίσω</button></div>`);
   $('sheetBody').querySelectorAll('.li').forEach(e => e.onclick = ev => {
     const d = ev.target.closest('[data-d]'); const all = store.get('hist', []);
@@ -323,8 +325,8 @@ function histSheet() {
 // Saved points (IP/BP, known points) — used in the forms' lists
 function ptsSheet() {
   const p = savedPts();
-  sheet(`<h3>Σημεία</h3><div class="muted" style="margin-bottom:8px">Αποθήκευσε IP/BP ή γνωστά σημεία. Εμφανίζονται στις λίστες των φορμών.</div>
-  ${p.map((x, i) => `<div class="li"><div class="grow"><div class="t">${esc(x.n)}</div><div class="s">${esc(x.g)}</div></div><button class="a" data-d="${i}">✕</button></div>`).join('')}
+  sheet(`<h3>📌 Σημεία</h3><div class="muted" style="margin-bottom:8px">Αποθήκευσε IP/BP ή γνωστά σημεία. Εμφανίζονται στις λίστες των φορμών.</div>
+  ${p.map((x, i) => `<div class="li"><div class="grow"><div class="t">${esc(x.n)}</div><div class="s">${esc(x.g)}</div></div><button class="a" data-d="${i}">🗑</button></div>`).join('')}
   <label>Όνομα</label><input id="pn" placeholder="π.χ. IP ALPHA"><label>MGRS</label><div class="row"><input id="pg" placeholder="π.χ. 34S GH 38895 07087" style="flex:3"><button class="b" id="pHere" style="flex:1">Εγώ</button></div>
   <div class="row"><button class="b on" id="pAdd">+ Προσθήκη</button><button class="b" id="pBack">← Πίσω</button></div>`);
   $('sheetBody').querySelectorAll('[data-d]').forEach(b => b.onclick = () => { const a = savedPts(); a.splice(+b.dataset.d, 1); store.set('pts', a); ptsSheet(); });
@@ -339,7 +341,7 @@ function ptsSheet() {
 }
 
 function settings() {
-  sheet(`<h3>Ρυθμίσεις</h3><label>Callsign — μπαίνει αυτόματα στις φόρμες</label><input id="cs" value="${esc(me.callsign)}" placeholder="π.χ. ALPHA-1" autocapitalize="characters" maxlength="20">
+  sheet(`<h3>⚙ Ρυθμίσεις</h3><label>Callsign — μπαίνει αυτόματα στις φόρμες</label><input id="cs" value="${esc(me.callsign)}" placeholder="π.χ. ALPHA-1" autocapitalize="characters" maxlength="20">
   <div class="row"><button class="b on" id="sOk">Αποθήκευση</button><button class="b" id="sBack">← Πίσω</button></div>`);
   $('sOk').onclick = () => { store.set('cs', $('cs').value.trim().toUpperCase()); toast('Αποθηκεύτηκε'); menu(); };
   $('sBack').onclick = () => menu();
@@ -347,17 +349,17 @@ function settings() {
 
 function menu(cat) {
   const b = (id, t, sub) => `<button class="b" id="${id}">${t}${sub ? `<div class="muted">${sub}</div>` : ''}</button>`;
-  const SUBCAT = { art: 'Πυροβολικό / Όλμοι', air: 'Αεροσκάφος', heli: 'Ελικόπτερο', med: 'Ιατρική' };
+  const SUBCAT = { art: '🎯 Πυροβολικό / Όλμοι', air: '✈ Αεροσκάφος', heli: '🚁 Ελικόπτερο', med: '🚑 Ιατρική' };
   const SUB = {
-    art: () => b('mCf', 'Call for Fire — Πυροβολικό / Όλμοι', 'Παρατηρητής → FDC (ATP 3-09.32)') + b('mAd', 'Διορθώσεις βολής', 'Left/Right, Add/Drop') + b('mEm', 'End of mission', 'Τέλος αποστολής + BDA'),
-    air: () => b('mCs', 'CAS 9-line', 'Game plan + 9-line (T32)') + b('mAb', 'ABORT ABORT ABORT', 'Διακοπή εμπλοκής αμέσως'),
-    heli: () => b('mC5', 'RW CAS 5-line', 'Ελικόπτερο υπό JTAC (T37)') + b('mCc', 'CCA — κάρτα NATO (παρατηρητής)', 'TAM 14 · 5 γραμμές') + b('mCk', 'CCA check-in από ελικόπτερο', 'Συγκέντρωση πληροφοριών αεροσκάφους') + b('mCl', 'CCA — «Attack when ready»', 'That is your target…') + b('mCa', 'Army attack aviation / SOF CFF', 'ATP 3-09.32 T38') + b('mAb', 'ABORT ABORT ABORT', 'Διακοπή εμπλοκής αμέσως'),
-    med: () => b('mCv', 'MEDEVAC 9-line', 'Ασθενείς, εξοπλισμός, ασφάλεια, σήμανση'),
+    art: () => b('mCf', '🎯 Call for Fire — Πυροβολικό / Όλμοι', 'Παρατηρητής → FDC (ATP 3-09.32)') + b('mAd', '🎯 Διορθώσεις βολής', 'Left/Right, Add/Drop') + b('mEm', '🎯 End of mission', 'Τέλος αποστολής + BDA'),
+    air: () => b('mCs', '✈ CAS 9-line', 'Game plan + 9-line (T32)') + b('mAb', '✖ ABORT ABORT ABORT', 'Διακοπή εμπλοκής αμέσως'),
+    heli: () => b('mC5', '🚁 RW CAS 5-line', 'Ελικόπτερο υπό JTAC (T37)') + b('mCc', '🚁 CCA — κάρτα NATO (παρατηρητής)', 'TAM 14 · 5 γραμμές') + b('mCk', '🚁 CCA check-in από ελικόπτερο', 'Συγκέντρωση πληροφοριών αεροσκάφους') + b('mCl', '🚁 CCA — «Attack when ready»', 'That is your target…') + b('mCa', '🚁 Army attack aviation / SOF CFF', 'ATP 3-09.32 T38') + b('mAb', '✖ ABORT ABORT ABORT', 'Διακοπή εμπλοκής αμέσως'),
+    med: () => b('mCv', '🚑 MEDEVAC 9-line', 'Ασθενείς, εξοπλισμός, ασφάλεια, σήμανση'),
   };
   const root = b('c_art', SUBCAT.art, 'Call for Fire, διορθώσεις, end of mission') + b('c_air', SUBCAT.air, 'CAS 9-line, abort') + b('c_heli', SUBCAT.heli, 'RW CAS 5-line, CCA NATO, check-in, attack') + b('c_med', SUBCAT.med, 'MEDEVAC 9-line')
-    + '<div class="grp" style="margin:14px 0 6px">Γενικά</div>' + b('mOl', 'Observer line-up', 'Προς JTAC: θέση, στάση, σήμανση, εξοπλισμός (T35)')
-    + '<div class="grp" style="margin:14px 0 6px">Εργαλεία</div>' + b('mH', 'Ιστορικό', 'Τα μηνύματα που έχεις ετοιμάσει') + b('mP', 'Σημεία', 'IP/BP και γνωστά σημεία για τις φόρμες') + b('mS', 'Ρυθμίσεις', 'Callsign: ' + (me.callsign || '—'));
-  sheet(`<div class="menu"><h3>${cat ? 'Υποστήριξη › ' + SUBCAT[cat] : 'Υποστήριξη'}</h3>${cat ? SUB[cat]() + '<button class="b" id="mBack">← Πίσω</button>' : root}</div>`);
+    + '<div class="grp" style="margin:14px 0 6px">Γενικά</div>' + b('mOl', '🧭 Observer line-up', 'Προς JTAC: θέση, στάση, σήμανση, εξοπλισμός (T35)')
+    + '<div class="grp" style="margin:14px 0 6px">Εργαλεία</div>' + b('mH', '⏱ Ιστορικό', 'Τα μηνύματα που έχεις ετοιμάσει') + b('mP', '📌 Σημεία', 'IP/BP και γνωστά σημεία για τις φόρμες') + b('mS', '⚙ Ρυθμίσεις', 'Callsign: ' + (me.callsign || '—'));
+  sheet(`<div class="menu"><h3>${cat ? 'Υποστήριξη › ' + SUBCAT[cat] : '🎯 Υποστήριξη'}</h3>${cat ? SUB[cat]() + '<button class="b" id="mBack">← Πίσω</button>' : root}</div>`);
   const on = (id, f) => { if ($(id)) $(id).onclick = f; };
   Object.keys(SUBCAT).forEach(k => on('c_' + k, () => menu(k)));
   on('mBack', () => menu());
@@ -366,7 +368,7 @@ function menu(cat) {
   on('mCf', () => briefSheet('cff')); on('mAd', () => briefSheet('adj')); on('mEm', () => briefSheet('eom'));
   on('mCs', () => briefSheet('cas')); on('mOl', () => briefSheet('olu'));
   on('mCc', () => briefSheet('ccn')); on('mCk', () => briefSheet('cci')); on('mCl', () => briefSheet('ccl')); on('mCa', () => briefSheet('cca')); on('mC5', () => briefSheet('rw5'));
-  on('mAb', () => { const text = 'ABORT, ABORT, ABORT' + (me.callsign ? ' — ' + me.callsign : ''); hSave('ABORT', text); showResult('ABORT', text, null); });
+  on('mAb', () => { const text = 'ABORT, ABORT, ABORT' + (me.callsign ? ' — ' + me.callsign : ''); hSave('✖ ABORT', text); showResult('✖ ABORT', text, null); });
 }
 
 // Formats from ATP 3-09.32 (JFIRE, 29 Nov 2023): Table 32 (CAS 9-line), Table 38 (Army attack aviation / SOF RW CFF = CCA), Table 37 (RW CAS 5-line)
@@ -378,7 +380,7 @@ const TDESC = ['Infantry', 'Light vehicles', 'Armor', 'Artillery / mortar', 'Ant
 const LR = ['None', ...[10, 20, 30, 50, 100, 200].flatMap(n => ['Left ' + n, 'Right ' + n])], AD = ['None', ...[10, 20, 30, 50, 100, 200, 400].flatMap(n => ['Add ' + n, 'Drop ' + n])];
 const CTRL = ['Type 1', 'Type 2', 'Type 3'], ORD = ['Any available', 'Gun', 'Rockets', 'Missile (Hellfire/PGM)', 'Guided bomb', 'Unguided bomb'];
 const BRIEFS = {
-  cas: { title: 'CAS 9-line', head: 'CAS 9-LINE (ATP 3-09.32 T32)', mk: 'CAS TARGET', tgt: 8, f: [
+  cas: { title: '✈ CAS 9-line', head: 'CAS 9-LINE (ATP 3-09.32 T32)', mk: 'CAS TARGET', tgt: 8, f: [
     ['GP', 'Game plan — type of control', CTRL],
     ['GP', 'Method of attack / ordnance', ['BOT (bomb on target)', 'BOC (bomb on coordinate)', 'Gun run', 'Rockets', 'Missile'], ],
     ['1', 'IP / BP', 'M'],
@@ -399,7 +401,7 @@ const BRIEFS = {
     ['R*', 'DANGER CLOSE', ['No', 'Yes — initials of commander in Other']],
     ['R*', 'Time on target / time to target', ['Immediately', 'Specify in Other']],
     ['R', 'Other remarks', ['None', 'Bad weather', 'Night', 'Terrain hazards', 'Civilians nearby']]] },
-  olu: { title: 'Observer line-up', head: 'OBSERVER LINE-UP (ATP 3-09.32 T35)', mk: '', noTag: 1, note: 'Pass the position only to the JTAC. Friendly grids should not go out on an unsecure net. Number of targets = number of CAS 9-lines.', f: [
+  olu: { title: '🧭 Observer line-up', head: 'OBSERVER LINE-UP (ATP 3-09.32 T35)', mk: '', noTag: 1, note: 'Pass the position only to the JTAC. Friendly grids should not go out on an unsecure net. Number of targets = number of CAS 9-lines.', f: [
     ['L!', 'JTAC / FAC(A) callsign', null, 'e.g. Axeman 21'],
     ['L!', 'JFO callsign', '@me'],
     ['L!', 'My position (grid and reference point)', 'T'],
@@ -408,7 +410,7 @@ const BRIEFS = {
     ['L', 'Friendly marked by', MARKS],
     ['L!', 'Number of targets for CAS', ['1', '2', '3', '4', '5', '6']],
     ['L', 'Specialized equipment', 'chk:TMO|LTD (JFO PRF code in Other)|LRF|GPS|IR pointer|Binoculars|Thermal']] },
-  ccn: { title: 'CCA — NATO card (TAM 14)', head: 'NATO CCA CARD — OBSERVER (ATP-49(G) TAM 14)', mk: 'CCA TARGET', tgt: 7, f: [
+  ccn: { title: '🚁 CCA — NATO card (TAM 14)', head: 'NATO CCA CARD — OBSERVER (ATP-49(G) TAM 14)', mk: 'CCA TARGET', tgt: 7, f: [
     ['1!', 'Observer ID (callsign)', '@me'],
     ['1', 'Aircraft callsign (to)', null, 'e.g. Apache 12'],
     ['1!', 'I AM NOT A FAC', 'chk:I AM NOT A FAC'],
@@ -435,7 +437,7 @@ const BRIEFS = {
       `LINE 3 — TARGET LOCATION\n“Target location ${v(7) || '—'}. Elevation is ${v(8) || '—'}.”`,
       `LINE 4 — TARGET DESCRIPTION\n“Target is ${v(9) || '—'}, marked by ${v(10) || '—'}.”`,
       `LINE 5 — RESTRICTIONS\n“Engage with ${v(11) || '—'}. On attack heading ${v(12) || '—'}. Friendlies/civilians at ${v(13) || '—'}. Danger close: ${v(14) || '—'}. BM: ${v(15) || '—'}. Threats: ${v(16) || '—'}. ${v(17) || '—'}.”${v(18) ? '\nEffect required: ' + v(18) : ''}`].join('\n\n') },
-  cci: { title: 'CCA check-in (from helicopter)', head: 'CCA CHECK-IN BRIEF (ATP-49(G) TAM 14)', mk: '', f: [
+  cci: { title: '🚁 CCA check-in (from helicopter)', head: 'CCA CHECK-IN BRIEF (ATP-49(G) TAM 14)', mk: '', f: [
     ['C', 'Ground unit in contact (callsign)', '@me'],
     ['C', 'Aircraft callsign', null, 'e.g. Apache 12'],
     ['C', 'Aircraft team composition', null, 'e.g. 2 × AH-64'],
@@ -443,12 +445,12 @@ const BRIEFS = {
     ['C', 'Munitions available', 'chk:Rockets|Guns|Missiles'],
     ['C', 'Night vision capability / equipment', 'chk:NVG|IR camera|Laser spot tracker|Laser pointer'],
     ['C', 'Station time (minutes)', ['10', '15', '20', '30', '45', '60']]] },
-  ccl: { title: 'CCA — “Attack when ready”', head: 'CCA — THAT IS YOUR TARGET (ATP-49(G) TAM 14)', mk: '', f: [
+  ccl: { title: '🚁 CCA — “Attack when ready”', head: 'CCA — THAT IS YOUR TARGET (ATP-49(G) TAM 14)', mk: '', f: [
     ['A', 'Aircraft callsign', null, 'e.g. Apache 12'],
     ['A', 'Effect required', ['Destroy', 'Neutralise', 'Suppress', 'Demonstrate']],
     ['A', 'Time on target (if any)', null, 'e.g. 22:30:00 or blank'],
     ['A', 'Confirmation', 'chk:Readback correct|Target positively identified']] },
-  cca: { title: 'Army attack aviation / SOF RW CFF', head: 'ARMY ATTACK AVIATION/SOF RW CFF (ATP 3-09.32 T38)', mk: 'CCA TARGET', tgt: 5, f: [
+  cca: { title: '🚁 Army attack aviation / SOF RW CFF', head: 'ARMY ATTACK AVIATION/SOF RW CFF (ATP 3-09.32 T38)', mk: 'CCA TARGET', tgt: 5, f: [
     ['1', 'Aircraft callsign', null, 'e.g. Apache 12'],
     ['1', 'Observer callsign', '@me'],
     ['1', 'Line 1 options', 'chk:Danger Close|At my command|Multi-target'],
@@ -458,7 +460,7 @@ const BRIEFS = {
     ['4', 'Target description', TDESC],
     ['4', 'Marked by', MARKS],
     ['5', 'Remarks', ['None', 'Cleared danger close', 'At my command', 'Threat in area', 'Civilians nearby', 'Fire restriction']]] },
-  cff: { title: 'Call for Fire — Πυροβολικό / Όλμοι', head: 'CALL FOR FIRE (ATP 3-09.32 T1/T6)', mk: 'CFF ΣΤΟΧΟΣ', tgt: 4, f: [
+  cff: { title: '🎯 Call for Fire — Πυροβολικό / Όλμοι', head: 'CALL FOR FIRE (ATP 3-09.32 T1/T6)', mk: 'CFF ΣΤΟΧΟΣ', tgt: 4, f: [
     ['1', 'FDC callsign', null],
     ['1', 'Observer callsign', '@me'],
     ['2', 'Warning order', ['Adjust fire', 'Fire for effect', 'Suppress', 'Immediate suppression', 'Immediate smoke', 'SEAD']],
@@ -476,18 +478,18 @@ const BRIEFS = {
     ['5', 'Danger close', ['Όχι', 'Ναι']],
     ['5', 'Mark', ['Όχι', 'Ναι (στο άλλο)']],
     ['6', 'Method of fire and control', ['When ready', 'At my command', 'Cannot observe', 'Time on target', 'Time to target', 'Coordinated illumination', 'Continuous illumination', 'Check firing', 'Cease fire', 'Continuous fire', 'Repeat', 'Request splash', 'Do not load', 'Cease loading', 'Duration']]] },
-  adj: { title: 'Διορθώσεις βολής', head: 'ΔΙΟΡΘΩΣΕΙΣ (ATP 3-09.32 T4)', mk: '', f: [
+  adj: { title: '🎯 Διορθώσεις βολής', head: 'ΔΙΟΡΘΩΣΕΙΣ (ATP 3-09.32 T4)', mk: '', f: [
     ['A', 'Target number', null, 'π.χ. AB1001'],
     ['A', 'Left / Right (m από τη γραμμή παρατηρητή–στόχου)', LR],
     ['A', 'Add / Drop (m)', AD],
     ['A', 'Up / Down (m ύψος έκρηξης)', ['Καμία', 'Up 10', 'Up 20', 'Up 50', 'Down 10', 'Down 20']],
     ['A', 'Επιλογές', 'chk:Fire for effect']] },
-  eom: { title: 'End of mission', head: 'END OF MISSION (ATP 3-09.32 T5)', mk: '', f: [
+  eom: { title: '🎯 End of mission', head: 'END OF MISSION (ATP 3-09.32 T5)', mk: '', f: [
     ['E', 'Target number', null, 'π.χ. AB1001'],
     ['E', 'Ενέργειες', 'chk:Refinement|Record as target|End of mission|Surveillance'],
     ['E', 'BDA', ['Επιτυχής', 'Ανεπιτυχής', 'Άγνωστο']],
     ['E', 'Σχόλια / απώλειες', null, 'π.χ. 2 οχήματα καταστράφηκαν']] },
-  rw5: { title: 'RW CAS 5-line', head: 'RW CAS 5-LINE (ATP 3-09.32 T37)', mk: 'RW5 TARGET', tgt: 7, f: [
+  rw5: { title: '🚁 RW CAS 5-line', head: 'RW CAS 5-LINE (ATP 3-09.32 T37)', mk: 'RW5 TARGET', tgt: 7, f: [
     ['1', 'Aircraft callsign', null, 'e.g. Apache 12'],
     ['1', 'JTAC / FAC(A) callsign', null],
     ['1', 'Type of control', CTRL],
@@ -522,7 +524,7 @@ function briefSheet(key, draft, pickId, pickLL) {
     if (Array.isArray(o)) return lab + sel('bf' + k, o);
     return lab + `<input id="bf${k}" placeholder="${esc(ph || '')}">`;
   };
-  sheet(`<h3>${B.title}</h3>${B.note ? `<div class="muted" style="font-size:11px;color:#e0a800;margin-bottom:4px">${esc(B.note)}</div>` : ''}<div class="muted" style="font-size:11px">Choose from the list or “Other…” for free text · ✱ = restriction (readback) · = mandatory</div>${(() => { let last = ''; return B.f.map((f, k) => { const ln = f[0].replace(/[*!]/g, '')[0], hd = B.lines && ln !== last ? (last = ln, `<div class="grp" style="margin-top:14px">${B.lines[ln]}</div>`) : ''; return hd + inp(f, k); }).join(''); })()}<button class="b on" id="ok" style="width:100%">Έτοιμο μήνυμα →</button>`);
+  sheet(`<h3>${B.title}</h3>${B.note ? `<div class="muted" style="font-size:11px;color:#e0a800;margin-bottom:4px">${esc(B.note)}</div>` : ''}<div class="muted" style="font-size:11px">Choose from the list or “Other…” for free text · ✱ = restriction (readback) · = mandatory</div>${(() => { let last = ''; return B.f.map((f, k) => { const ln = f[0].replace(/[*!]/g, '')[0], hd = B.lines && ln !== last ? (last = ln, `<div class="grp" style="margin-top:14px">${B.lines[ln]}</div>`) : ''; return hd + inp(f, k); }).join(''); })()}<button class="b on" id="ok" style="width:100%">Έτοιμο μήνυμα ➜</button>`);
   const mgrsVal = id => { const d = ($(id + '_d').value || '').replace(/\D/g, ''); if (!d || d.length % 2) return ''; const h = d.length / 2; return `${$(id + '_z').value}${$(id + '_b').value} ${$(id + '_c').value}${$(id + '_r').value} ${d.slice(0, h)} ${d.slice(h)}`; };
   const COLS = ['ABCDEFGH', 'JKLMNPQR', 'STUVWXYZ'];
   const fillCols = id => { const z = +$(id + '_z').value, c = $(id + '_c'), keep = c.value; c.innerHTML = [...COLS[(z - 1) % 3]].map(x => `<option>${x}</option>`).join(''); if (keep && c.querySelector(`option[value="${keep}"]`)) c.value = keep; };
@@ -558,7 +560,7 @@ function casevacSheet() {
   const seg = (id, opts, multi, def) => `<div class="seg mv" id="${id}" data-m="${multi ? 1 : 0}">${opts.map(([c, t]) => `<button class="b ${c === def ? 'on' : ''}" data-v="${c}" data-t="${esc(t)}">${c === '-' ? '' : c + ' · '}${esc(t)}</button>`).join('')}</div>`;
   const step = (id, t) => `<div class="mvs"><span>${t}</span><button class="b" data-s="${id}" data-d="-1">−</button><b id="${id}">0</b><button class="b" data-s="${id}" data-d="1">+</button></div>`;
   sheet(`<style>.mv .b{flex:1 1 auto;text-align:left}.mvs{display:flex;align-items:center;gap:8px;margin:4px 0}.mvs span{flex:1;font-size:14px}.mvs .b{width:44px;min-height:40px;font-size:20px;padding:0}.mvs b{width:28px;text-align:center;font-size:18px}#cvw{color:#f5a623;font-size:12px;min-height:14px}</style>
-<h3>9-line MEDEVAC</h3>
+<h3>🚑 9-line MEDEVAC</h3>
 <label>1. Τοποθεσία παραλαβής (MGRS)</label><div class="row"><input id="cv1" value="${esc(here)}" style="flex:1"><button class="b" id="cvHere" style="flex:0 0 auto">Εγώ</button></div>
 <label>2. Συχνότητα / Callsign</label><div class="row"><input id="cv2f" placeholder="Συχνότητα (προαιρ.)" inputmode="decimal"><input id="cv2" value="${esc(me.callsign)}"></div>
 <label>3. Ασθενείς κατά προτεραιότητα</label>${step('cv3A', 'A · Urgent (≤ 1 ώρα)')}${step('cv3B', 'B · Urgent-Surgical')}${step('cv3C', 'C · Priority (≤ 4 ώρες)')}${step('cv3D', 'D · Routine (≤ 24 ώρες)')}${step('cv3E', 'E · Convenience')}
@@ -569,7 +571,7 @@ function casevacSheet() {
 <label>8. Εθνικότητα / κατάσταση (ένα ή περισσότερα)</label>${seg('cv8', [['A', 'Φίλιος στρατιωτικός'], ['B', 'Φίλιος πολίτης'], ['C', 'Μη φίλιος στρατιωτικός'], ['D', 'Μη φίλιος πολίτης'], ['E', 'Αιχμάλωτος (EPW)']], 1, 'A')}
 <label>9. NBC μόλυνση</label>${seg('cv9', [['-', 'Καμία'], ['N', 'Πυρηνική'], ['B', 'Βιολογική'], ['C', 'Χημική']], 1, '-')}<input id="cv9t" placeholder="Έδαφος / εμπόδια (προαιρ., π.χ. καλώδια)">
 <label>Προεπισκόπηση</label><pre id="cvp" style="white-space:pre-wrap;font-size:12px;background:#0008;padding:8px;margin:0 0 10px;border:1px solid var(--ln)"></pre>
-<button class="b on" id="ok" style="width:100%">Έτοιμο μήνυμα →</button>`);
+<button class="b on" id="ok" style="width:100%">Έτοιμο μήνυμα ➜</button>`);
   const cnt = {};
   const v = id => ($(id).value || '').trim();
   const picked = id => [...$(id).querySelectorAll('.b.on')];
@@ -608,7 +610,7 @@ function casevacSheet() {
     if (!v('cv1')) { toast('Λείπει η τοποθεσία (γραμμή 1)'); return; }
     if (!t3) { toast('Βάλε τουλάχιστον έναν ασθενή στη γραμμή 3'); return; }
     const text = build();
-    hSave('MEDEVAC 9-line', text); showResult('MEDEVAC 9-line', text, null);
+    hSave('🚑 MEDEVAC 9-line', text); showResult('🚑 MEDEVAC 9-line', text, null);
   };
 }
 
@@ -616,4 +618,5 @@ $('home').onclick = () => menu();
 menu(); gpsStart();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
+<script src="icons.js"></script>
 </body></html>
