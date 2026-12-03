@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#000000">
+<title>Υποστήριξη</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{--tp:30px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#1a1a1a;color:#e8eaed;font:16px system-ui,-apple-system,sans-serif;overscroll-behavior:none}
+html.night{filter:sepia(1) saturate(6) hue-rotate(-52deg) brightness(.72)}
+#map{position:fixed;inset:0}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.b{background:#2a2a2a;border:1px solid #3c3c3c;border-radius:12px;padding:10px 14px;min-height:44px}
+.b.on{background:#1e6b45;border-color:#3ddc84}
+.b.warn{background:#6b1e1e;border-color:#a33}
+
+/* top bar */
+#top{position:fixed;top:0;left:0;right:0;z-index:1000;padding:calc(env(safe-area-inset-top) + var(--tp) + 8px) 10px 8px;display:flex;gap:8px;align-items:center;background:linear-gradient(#1a1a1aee,#1a1a1a00);pointer-events:none}
+#top>*{pointer-events:auto}
+#bMe{display:flex;align-items:center;gap:8px;background:#1a1a1add;border:1px solid #3c3c3c;border-radius:22px;padding:6px 12px 6px 8px;min-height:40px;max-width:46vw}
+#bMe .dot{width:16px;height:16px;border-radius:50%;border:2px solid #fff;flex:none}
+#meName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.chip{font-size:12px;padding:6px 10px;border-radius:14px;background:#1a1a1add;white-space:nowrap}
+#bMe .cdot{width:9px;height:9px;border-radius:50%;flex:none;background:#ff6b6b;box-shadow:0 0 0 2px #0006}#bMe .cdot.on{background:#3ddc84;box-shadow:0 0 6px #3ddc84aa}
+#status.on{color:#3ddc84}#status.off{color:#ff6b6b}
+#bSos{background:#8b1a1a;border:2px solid #ff5a5a;font-weight:800;letter-spacing:.5px;user-select:none;-webkit-user-select:none;touch-action:none;min-width:64px;border-radius:22px;padding:8px 14px;min-height:40px}
+#bSos.on{background:#ff2a2a;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.5}}
+.spotp svg{animation:spotp 1.2s infinite}@keyframes spotp{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}
+.rx{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:12px;background:#ffffff14;border:1px solid #ffffff22;font-size:12px;cursor:pointer}.rx.me{background:#1e6b45;border-color:#3ddc84}
+.ref{color:#7fd0ff;text-decoration:underline;cursor:pointer}
+.nb{position:absolute;top:2px;right:18%;background:#ff3b30;color:#fff;font-size:11px;min-width:18px;height:18px;line-height:18px;border-radius:9px;text-align:center;display:none}
+.grp{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:#9aa4b0;margin:12px 0 2px}
+
+/* HUD */
+#hud{position:fixed;top:calc(env(safe-area-inset-top) + var(--tp) + 58px);left:10px;z-index:1000;background:#1a1a1acc;border-radius:12px;padding:6px 10px;font:12.5px/1.5 ui-monospace,Menlo,monospace;display:none;max-width:78vw}
+#hud div{white-space:nowrap}
+
+/* right rail */
+#rail{position:fixed;right:10px;top:calc(env(safe-area-inset-top) + var(--tp) + 64px);z-index:1000;display:flex;flex-direction:column;gap:8px}
+#rail .r{width:46px;height:46px;border-radius:50%;background:#1a1a1add;border:1px solid #3c3c3c;font-size:20px;display:flex;align-items:center;justify-content:center;padding:0}
+#rail .r.on{background:#1e6b45;border-color:#3ddc84}
+#rail .sep{height:6px}
+
+/* dock */
+#dock{position:fixed;left:0;right:0;bottom:0;z-index:1000;display:flex;background:#1a1a1af2;border-top:1px solid #2a2a2a;padding:4px 4px calc(env(safe-area-inset-bottom) + 4px)}
+#dock button{flex:1;background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 0;font-size:11px;color:#b8c0ca;position:relative;min-height:54px}
+#dock button i{font-style:normal;font-size:22px;line-height:26px}
+.badge{position:absolute;top:2px;left:calc(50% + 6px);background:#ff3b30;color:#fff;border-radius:10px;font-size:11px;padding:1px 6px;display:none}
+
+#hint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 74px);z-index:1001;background:#000d;padding:10px 14px;border-radius:14px;display:none;text-align:center;width:max-content;max-width:92vw}
+#hint .b{margin:6px 3px 0}
+#toast{position:fixed;top:calc(env(safe-area-inset-top) + var(--tp) + 58px);left:50%;transform:translateX(-50%);z-index:3000;background:#000e;padding:10px 16px;border-radius:12px;display:none;max-width:90vw;text-align:center}
+#alert{position:fixed;top:0;left:0;right:0;z-index:4000;background:#c4161c;padding:calc(env(safe-area-inset-top) + var(--tp) + 12px) 14px 12px;display:none;font-weight:600}
+.row{display:flex;gap:8px}.row>*{flex:1}
+
+/* sheet */
+#sheet{position:fixed;inset:0;z-index:2000;background:#0008;display:none;align-items:flex-end}
+#sheetBody{width:100%;background:#1a1f26;border-radius:18px 18px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom) + 18px);max-height:86vh;overflow:auto;position:relative}
+#sheetBody:before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:#3a4452;margin:-8px auto 12px}
+#sheetBody h3{margin:0 40px 10px 0;font-size:19px}
+#sx{position:absolute;top:10px;right:10px;width:38px;height:38px;border-radius:50%;background:#2a323c;border:0;font-size:16px}
+#sheet input,#sheet select{width:100%;background:#2a2a2a;border:1px solid #3c3c3c;border-radius:12px;padding:12px;margin:4px 0 12px;min-height:46px}
+#sheet input[type=color]{padding:3px}
+#sheet label{font-size:12px;color:#9aa4b0}
+.muted{color:#9aa4b0;font-size:13px;line-height:1.55}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tool{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 4px;background:#2a2a2a;border:1px solid #3c3c3c;border-radius:14px;font-size:13px;text-align:center}
+.tool i{font-style:normal;font-size:28px;line-height:30px}
+.tool.sel{border-color:#3ddc84;background:#1b3a2a}
+.tool svg{width:32px;height:32px}
+.li{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid #2a323c}
+.li .grow{flex:1;min-width:0}
+.li .t{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.li .s{color:#9aa4b0;font-size:12.5px}
+.li .a{background:#2a2a2a;border:1px solid #3c3c3c;border-radius:10px;width:40px;height:40px;padding:0;font-size:17px}
+.dotc{width:18px;height:18px;border-radius:50%;border:2px solid #fff;flex:none}
+.teams{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 14px}
+.teams span{width:34px;height:34px;border-radius:50%;border:3px solid transparent;box-shadow:0 0 0 1px #0008}
+.teams span.sel{border-color:#fff;box-shadow:0 0 0 2px #3ddc84}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.seg .b{padding:6px 12px;min-height:36px;font-size:14px}
+.menu button{width:100%;text-align:left;margin-bottom:8px}
+
+/* map labels */
+.pin{width:22px;height:22px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 4px #000a}
+.me{box-shadow:0 0 0 6px #3ddc8444,0 0 4px #000a}
+.lbl{position:absolute;left:50%;top:26px;transform:translateX(-50%);white-space:nowrap;font-size:11px;font-weight:600;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000}
+.stale{opacity:.45}
+.sos .pin,.pin.sos{background:#f00!important;animation:blink .6s infinite}
+.rbt{background:#000c;border:0;color:#fff;font-size:12px;box-shadow:none}
+.rbt:before{display:none}
+.ringl{color:#fff;font-size:11px;text-shadow:0 0 3px #000,0 0 3px #000;white-space:nowrap}
+#chatlist{height:40vh;overflow:auto;margin-bottom:8px}
+.msg{white-space:pre-wrap;max-width:84%;margin:4px 0;padding:7px 11px;border-radius:14px;background:#2a2a2a;font-size:15px;word-break:break-word}
+.msg.mine{margin-left:auto;background:#1e6b45}
+.msg small{display:block;color:#9aa4b0;font-size:11px}
+progress{width:100%}
+
+/* ---- TacSync-style skin ---- */
+:root{--g:#5aa05a;--gd:#2f5a2f;--ln:#4a4a4a}
+html,body{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;letter-spacing:.1px}
+h3{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:800;letter-spacing:-.3px}
+.b,.tool,.li .a,#sheet input,#sheet select,.chip,.msg,#bMe,#bSos,#hud,#hint,#toast,.rx{border-radius:3px!important}
+.b{background:transparent;border:1px solid var(--ln);text-transform:uppercase;font-size:13px;letter-spacing:.6px}
+.b.on{background:var(--g);border-color:var(--g);color:#0a0a0a;font-weight:700}
+.b.warn{background:#3a1010;border-color:#c33;color:#ff8c8c}
+#rail .r{border-radius:3px;width:44px;height:44px;background:#000d;border:1px solid var(--ln);font-size:19px}
+#rail .r.on{background:var(--g);border-color:var(--g)}
+#dock{background:#000;border-top:1px solid var(--ln)}
+#dock button{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:#aaa}
+#dock button:active{color:var(--g)}
+.chip,#bMe{background:#000c;border:1px solid var(--ln);font-size:11.5px;text-transform:uppercase;letter-spacing:.5px}
+#status.on{color:var(--g)}
+#bSos{background:#7a0f0f;border:1px solid #ff4a4a;border-radius:3px}
+#sheetBody{background:#000;border:1px solid var(--ln);border-bottom:0;border-radius:0}
+#sheetBody:before{border-radius:0;background:var(--ln)}
+#sx{border-radius:3px;background:transparent;border:1px solid var(--ln)}
+#sheet input,#sheet select{background:#000;border:1px solid var(--ln)}
+#sheet input:focus,#sheet select:focus{outline:0;border-color:var(--g)}
+#sheet label,.grp{text-transform:uppercase;letter-spacing:.8px;font-size:11px}
+.tool{background:#000;border:1px solid var(--ln);font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+.tool.sel{border-color:var(--g);background:#122412}
+.li{border-bottom:1px solid #2a2a2a}
+.li .a{background:transparent;border:1px solid var(--ln)}
+.msg{background:#141414;border:1px solid #2a2a2a}
+.msg.mine{background:#16301a;border-color:var(--gd)}
+.rx.me{background:var(--gd);border-color:var(--g)}
+#hint,#toast{background:#000e;border:1px solid var(--ln)}
+.lbl{font-family:ui-monospace,Menlo,monospace;text-transform:uppercase;font-size:10px;letter-spacing:.4px}
+.b .muted{text-transform:none;letter-spacing:0;font-size:12px;margin-top:2px}
+.ic{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em;flex:none}
+#rail .r .ic{width:22px;height:22px}
+#dock button i .ic{width:24px;height:24px}
+.tool i .ic{width:28px;height:28px}
+.sosb{display:inline-block;background:#d00;color:#fff;font:700 9px/1 ui-monospace,Menlo,monospace;padding:2px 3px;border-radius:2px;vertical-align:1px}
+.wp{width:20px;height:20px;border-radius:50%;background:#000;border:2px solid #3ddc84;color:#fff;font:700 11px/16px ui-monospace,Menlo,monospace;text-align:center}
+#sheet input[type=checkbox]{width:22px}
+#cmic.rec{background:#d32f2f;color:#fff;animation:pls 1s infinite}@keyframes pls{50%{opacity:.5}}
+.bh{background:#0b1d26;color:#00e5ff;border:1px solid #00e5ff;font-weight:700;font-size:12px;padding:1px 6px}
+.mg{gap:6px;justify-content:flex-start}.mg select{width:auto!important;flex:0 0 auto!important;min-width:0;padding:8px 4px!important;font-size:15px;text-align:center}.mg select:nth-child(1){width:62px!important}.mg select:nth-child(n+2){width:54px!important}
+
+#firelist{max-height:52vh;overflow:auto;margin-bottom:10px;display:flex;flex-direction:column;gap:10px}
+.fc{background:#111;border:1px solid #2a2a2a;border-left:4px solid var(--fc,#d9a400);border-radius:8px;padding:10px 12px}
+.fc.cas{--fc:#e0a800}.fc.cca{--fc:#3aa0ff}.fc.cff{--fc:#35c46a}.fc.med,.fc.abort{--fc:#ff3b30}
+.fhd{display:flex;align-items:center;gap:8px}
+.ftag{background:var(--fc);color:#000;font-weight:700;font-size:11px;letter-spacing:.6px;padding:2px 7px;border-radius:4px}
+.fwho{font-weight:600;flex:1;font-size:14px}.ftm{color:#8a94a0;font-size:12px}
+.fsub{color:#8a94a0;font-size:11px;margin:4px 0 2px}
+.fh{margin:10px 0 4px;font-size:11px;letter-spacing:.8px;color:var(--fc);font-weight:700;border-bottom:1px solid #262626;padding-bottom:3px}
+.fr{display:grid;grid-template-columns:44% 1fr;gap:8px;padding:4px 0;border-bottom:1px dashed #1f1f1f;font-size:13px}
+.fk{color:#8a94a0;font-size:12px}.fv{color:#f2f4f7;word-break:break-word}.fv.nil{color:#555}
+.ft{font-size:13px;padding:3px 0;color:#dfe3e8;white-space:pre-wrap}
+.fabort{margin-top:8px;font-size:16px;font-weight:700;color:#ff6b62;letter-spacing:.4px}
+.fft{display:flex;gap:8px;margin-top:10px}.fft .b{flex:1;margin:0;padding:8px 6px;font-size:13px}
+
+#top{position:sticky;top:0;z-index:10;display:flex;gap:8px;align-items:center;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;background:#000;border-bottom:1px solid var(--ln);pointer-events:auto}
+#top .ttl{font:800 16px system-ui,-apple-system,sans-serif;flex:1}
+#top .b{min-height:36px;padding:4px 10px}
+.chip{border:1px solid var(--ln);color:#ff8c8c}.chip.ok{color:var(--g)}
+#sheet{position:static;display:block;background:none}
+#sheetBody{max-height:none;border:0;padding:16px 14px calc(env(safe-area-inset-bottom) + 30px);max-width:640px;margin:0 auto;background:#000}
+#sheetBody:before{display:none}
+body{background:#000}
+#toast{top:calc(env(safe-area-inset-top) + 64px)}
+pre#out{white-space:pre-wrap;word-break:break-word;background:#0d0d0d;border:1px solid var(--ln);padding:12px;font-size:13.5px;line-height:1.5;margin:0;user-select:text;-webkit-user-select:text}
+.li{cursor:pointer}
+</style></head>
+<body>
+<div id="top"><button class="b" id="home">⌂</button><div class="ttl" style="white-space:nowrap">Υποστήριξη</div><span class="chip" id="gps">📍 GPS…</span></div>
+<div id="sheet"><div id="sheetBody"></div></div>
+<div id="toast"></div>
+<script>// Geo helpers (browser global `Geo`, also usable from Node for tests)
+(function (root) {
+  const R = 6371008.8, rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
+  const CARD = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+  const Geo = {
+    dist(a, b) { // [lat,lon] -> metres
+      const dLat = rad(b[0] - a[0]), dLon = rad(b[1] - a[1]);
+      const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a[0])) * Math.cos(rad(b[0])) * Math.sin(dLon / 2) ** 2;
+      return 2 * R * Math.asin(Math.sqrt(h));
+    },
+    bearing(a, b) { // true bearing 0..360
+      const y = Math.sin(rad(b[1] - a[1])) * Math.cos(rad(b[0]));
+      const x = Math.cos(rad(a[0])) * Math.sin(rad(b[0])) - Math.sin(rad(a[0])) * Math.cos(rad(b[0])) * Math.cos(rad(b[1] - a[1]));
+      return (deg(Math.atan2(y, x)) + 360) % 360;
+    },
+    card: d => CARD[Math.round(d / 45) % 8],
+    fmtDist: m => m < 1000 ? Math.round(m) + ' m' : (m / 1000).toFixed(m < 10000 ? 2 : 1) + ' km',
+    fmtBrg: d => String(Math.round(d) % 360).padStart(3, '0') + '° ' + CARD[Math.round(d / 45) % 8],
+    mils: d => Math.round(d * 6400 / 360) % 6400,
+    toUTM(lat, lon) {
+      const a = 6378137, f = 1 / 298.257223563, k0 = 0.9996, e2 = f * (2 - f), ep2 = e2 / (1 - e2);
+      let zone = Math.floor((lon + 180) / 6) + 1;
+      if (lat >= 56 && lat < 64 && lon >= 3 && lon < 12) zone = 32;
+      if (lat >= 72 && lat < 84) { if (lon >= 0 && lon < 9) zone = 31; else if (lon >= 9 && lon < 21) zone = 33; else if (lon >= 21 && lon < 33) zone = 35; else if (lon >= 33 && lon < 42) zone = 37; }
+      const lon0 = rad((zone - 1) * 6 - 180 + 3), p = rad(lat), l = rad(lon);
+      const N = a / Math.sqrt(1 - e2 * Math.sin(p) ** 2), T = Math.tan(p) ** 2, C = ep2 * Math.cos(p) ** 2, A = Math.cos(p) * (l - lon0);
+      const M = a * ((1 - e2 / 4 - 3 * e2 ** 2 / 64 - 5 * e2 ** 3 / 256) * p - (3 * e2 / 8 + 3 * e2 ** 2 / 32 + 45 * e2 ** 3 / 1024) * Math.sin(2 * p) + (15 * e2 ** 2 / 256 + 45 * e2 ** 3 / 1024) * Math.sin(4 * p) - (35 * e2 ** 3 / 3072) * Math.sin(6 * p));
+      const E = k0 * N * (A + (1 - T + C) * A ** 3 / 6 + (5 - 18 * T + T * T + 72 * C - 58 * ep2) * A ** 5 / 120) + 500000;
+      let Nn = k0 * (M + N * Math.tan(p) * (A * A / 2 + (5 - T + 9 * C + 4 * C * C) * A ** 4 / 24 + (61 - 58 * T + T * T + 600 * C - 330 * ep2) * A ** 6 / 720));
+      if (lat < 0) Nn += 10000000;
+      return { zone, E, N: Nn, south: lat < 0 };
+    },
+    toMGRS(lat, lon) {
+      if (lat < -80 || lat > 84) return '—';
+      const u = Geo.toUTM(lat, lon);
+      const band = 'CDEFGHJKLMNPQRSTUVWX'[Math.min(19, Math.floor((lat + 80) / 8))];
+      const col = ['STUVWXYZ', 'ABCDEFGH', 'JKLMNPQR'][u.zone % 3][Math.floor(u.E / 100000) - 1];
+      const row = 'ABCDEFGHJKLMNPQRSTUV'[(Math.floor(u.N / 100000) + (u.zone % 2 ? 0 : 5)) % 20];
+      const e = String(Math.floor(u.E % 100000)).padStart(5, '0'), n = String(Math.floor(u.N % 100000)).padStart(5, '0');
+      return `${u.zone}${band} ${col}${row} ${e} ${n}`;
+    },
+    fmtCoord(lat, lon, f) {
+      if (f === 'mgrs') return Geo.toMGRS(lat, lon);
+      if (f === 'dms') {
+        const d = (v, p, n) => { const h = v < 0 ? n : p; v = Math.abs(v); const D = Math.floor(v), m = Math.floor((v - D) * 60), s = ((v - D) * 60 - m) * 60; return `${D}°${String(m).padStart(2, '0')}'${s.toFixed(1).padStart(4, '0')}"${h}`; };
+        return d(lat, 'N', 'S') + ' ' + d(lon, 'E', 'W');
+      }
+      return lat.toFixed(5) + ', ' + lon.toFixed(5);
+    },
+
+    fromUTM(zone, E, N, south) {
+      const a = 6378137, f = 1 / 298.257223563, k0 = 0.9996, e2 = f * (2 - f), ep2 = e2 / (1 - e2);
+      const x = E - 500000, y = south ? N - 10000000 : N, M = y / k0;
+      const mu = M / (a * (1 - e2 / 4 - 3 * e2 ** 2 / 64 - 5 * e2 ** 3 / 256));
+      const e1 = (1 - Math.sqrt(1 - e2)) / (1 + Math.sqrt(1 - e2));
+      const p1 = mu + (3 * e1 / 2 - 27 * e1 ** 3 / 32) * Math.sin(2 * mu) + (21 * e1 ** 2 / 16 - 55 * e1 ** 4 / 32) * Math.sin(4 * mu) + (151 * e1 ** 3 / 96) * Math.sin(6 * mu) + (1097 * e1 ** 4 / 512) * Math.sin(8 * mu);
+      const N1 = a / Math.sqrt(1 - e2 * Math.sin(p1) ** 2), T1 = Math.tan(p1) ** 2, C1 = ep2 * Math.cos(p1) ** 2, R1 = a * (1 - e2) / (1 - e2 * Math.sin(p1) ** 2) ** 1.5, D = x / (N1 * k0);
+      const lat = p1 - (N1 * Math.tan(p1) / R1) * (D * D / 2 - (5 + 3 * T1 + 10 * C1 - 4 * C1 * C1 - 9 * ep2) * D ** 4 / 24 + (61 + 90 * T1 + 298 * C1 + 45 * T1 * T1 - 252 * ep2 - 3 * C1 * C1) * D ** 6 / 720);
+      const lon = rad((zone - 1) * 6 - 180 + 3) + (D - (1 + 2 * T1 + C1) * D ** 3 / 6 + (5 - 2 * C1 + 28 * T1 - 3 * C1 * C1 + 8 * ep2 + 24 * T1 * T1) * D ** 5 / 120) / Math.cos(p1);
+      return [deg(lat), deg(lon)];
+    },
+    fromMGRS(str) { // -> [lat,lon] | null
+      const m = String(str).replace(/\s+/g, '').toUpperCase().match(/^(\d{1,2})([C-HJ-NP-X])([A-HJ-NP-Z])([A-HJ-NP-V])(\d*)$/);
+      if (!m || m[5].length % 2 || m[5].length > 10) return null;
+      const zone = +m[1]; if (zone < 1 || zone > 60) return null;
+      const h = m[5].length / 2, sc = 10 ** (5 - h);
+      const e = h ? +m[5].slice(0, h) * sc : 0, n = h ? +m[5].slice(h) * sc : 0;
+      const ci = ['STUVWXYZ', 'ABCDEFGH', 'JKLMNPQR'][zone % 3].indexOf(m[3]); if (ci < 0) return null;
+      const ri = ((('ABCDEFGHJKLMNPQRSTUV'.indexOf(m[4]) - (zone % 2 ? 0 : 5)) % 20) + 20) % 20;
+      const bi = 'CDEFGHJKLMNPQRSTUVWX'.indexOf(m[2]), minLat = bi * 8 - 80, maxLat = minLat + (bi === 19 ? 12 : 8), south = bi < 10;
+      for (let k = 0; k < 5; k++) {
+        const N = ri * 100000 + n + k * 2000000, ll = Geo.fromUTM(zone, (ci + 1) * 100000 + e, N, south);
+        if (ll[0] >= minLat - 0.01 && ll[0] <= maxLat + 0.01) return ll;
+      }
+      return null;
+    },
+    parseCoord(str) { // "lat, lon" or MGRS -> [lat,lon] | null
+      const d = String(str).match(/^\s*(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)\s*$/);
+      if (d) { const la = +d[1], lo = +d[2]; return Math.abs(la) <= 90 && Math.abs(lo) <= 180 ? [la, lo] : null; }
+      return Geo.fromMGRS(str);
+    },
+    circle(lat, lon, r, n = 48) { // polygon approximation [[lat,lon]...]
+      const out = [];
+      for (let k = 0; k < n; k++) {
+        const b = rad(k * 360 / n), d = r / R;
+        const la = Math.asin(Math.sin(rad(lat)) * Math.cos(d) + Math.cos(rad(lat)) * Math.sin(d) * Math.cos(b));
+        const lo = rad(lon) + Math.atan2(Math.sin(b) * Math.sin(d) * Math.cos(rad(lat)), Math.cos(d) - Math.sin(rad(lat)) * Math.sin(la));
+        out.push([deg(la), deg(lo)]);
+      }
+      return out;
+    },
+  };
+  if (typeof module !== 'undefined') module.exports = Geo; else root.Geo = Geo;
+})(this);
+</script>
+<script>
+// ---- Standalone Fire Support app glue ----
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('fs_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('fs_' + k, JSON.stringify(v)); } catch (e) {} },
+};
+const me = { get callsign() { return store.get('cs', ''); } };
+let cur = null, briefPick = null;
+const closeSheet = () => menu(), setMode = () => {};
+let tt; function toast(t, ms = 2600) { const e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(tt); tt = setTimeout(() => e.style.display = 'none', ms); }
+function sheet(h) { const sb = $('sheetBody'); sb.innerHTML = h; window.scrollTo(0, 0); }
+const savedPts = () => store.get('pts', []);
+
+// GPS
+function gpsStart() {
+  if (!navigator.geolocation) { gpsChip('Χωρίς GPS'); return; }
+  try {
+    navigator.geolocation.watchPosition(p => { cur = { lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy }; gpsChip(Geo.toMGRS(cur.lat, cur.lon) + ' ±' + Math.round(cur.acc) + 'm', true); },
+      () => gpsChip('GPS κλειστό'), { enableHighAccuracy: true, maximumAge: 10000 });
+  } catch (e) { gpsChip('Χωρίς GPS'); }
+}
+function gpsChip(t, ok) { const e = $('gps'); e.textContent = '📍 ' + t; e.className = 'chip' + (ok ? ' ok' : ''); }
+
+// Result
+function showResult(title, text, edit) {
+  sheet(`<h3>${esc(title)}</h3><div class="muted" style="margin-bottom:6px">Έτοιμο. Αντέγραψέ το ή στείλ' το όπου θέλεις.</div><pre id="out">${esc(text)}</pre>
+  <div class="row" style="margin:10px 0"><button class="b on" id="rCopy">📋 Αντιγραφή</button>${navigator.share ? '<button class="b" id="rShare">↗ Αποστολή</button>' : ''}</div>
+  <div class="row">${edit ? '<button class="b" id="rEdit">✎ Διόρθωση</button>' : ''}<button class="b" id="rHome">⌂ Μενού</button></div>`);
+  $('rCopy').onclick = async () => {
+    try { await navigator.clipboard.writeText(text); toast('Αντιγράφηκε'); }
+    catch (e) { const r = document.createRange(); r.selectNodeContents($('out')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); try { document.execCommand('copy'); toast('Αντιγράφηκε'); } catch (_) { toast('Κράτα πατημένο το κείμενο για αντιγραφή'); } }
+  };
+  if ($('rShare')) $('rShare').onclick = () => navigator.share({ text }).catch(() => {});
+  if (edit) $('rEdit').onclick = edit;
+  $('rHome').onclick = () => menu();
+}
+
+// History
+function hSave(title, text) { const h = store.get('hist', []); h.unshift({ t: Date.now(), title, text }); store.set('hist', h.slice(0, 40)); }
+function histSheet() {
+  const h = store.get('hist', []);
+  const fmt = t => new Date(t).toLocaleString('el-GR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  sheet(`<h3>🕘 Ιστορικό</h3>${h.length ? h.map((x, i) => `<div class="li" data-i="${i}"><div class="grow"><div class="t">${esc(x.title)}</div><div class="s">${fmt(x.t)} · ${esc(x.text.split('\n')[1] || '')}</div></div><button class="a" data-d="${i}">🗑</button></div>`).join('') : '<div class="muted">Κανένα μήνυμα ακόμα.</div>'}
+  <div class="row" style="margin-top:12px">${h.length ? '<button class="b warn" id="hClr">Διαγραφή όλων</button>' : ''}<button class="b" id="hBack">← Πίσω</button></div>`);
+  $('sheetBody').querySelectorAll('.li').forEach(e => e.onclick = ev => {
+    const d = ev.target.closest('[data-d]'); const all = store.get('hist', []);
+    if (d) { all.splice(+d.dataset.d, 1); store.set('hist', all); histSheet(); return; }
+    const x = all[+e.dataset.i]; showResult(x.title, x.text, histSheet);
+  });
+  if ($('hClr')) $('hClr').onclick = () => { if (confirm('Διαγραφή όλου του ιστορικού;')) { store.set('hist', []); histSheet(); } };
+  $('hBack').onclick = () => menu();
+}
+
+// Saved points (IP/BP, known points) — used in the forms' lists
+function ptsSheet() {
+  const p = savedPts();
+  sheet(`<h3>📌 Σημεία</h3><div class="muted" style="margin-bottom:8px">Αποθήκευσε IP/BP ή γνωστά σημεία. Εμφανίζονται στις λίστες των φορμών.</div>
+  ${p.map((x, i) => `<div class="li"><div class="grow"><div class="t">${esc(x.n)}</div><div class="s">${esc(x.g)}</div></div><button class="a" data-d="${i}">🗑</button></div>`).join('')}
+  <label>Όνομα</label><input id="pn" placeholder="π.χ. IP ALPHA"><label>MGRS</label><div class="row"><input id="pg" placeholder="π.χ. 34S GH 38895 07087" style="flex:3"><button class="b" id="pHere" style="flex:1">📍 Εγώ</button></div>
+  <div class="row"><button class="b on" id="pAdd">+ Προσθήκη</button><button class="b" id="pBack">← Πίσω</button></div>`);
+  $('sheetBody').querySelectorAll('[data-d]').forEach(b => b.onclick = () => { const a = savedPts(); a.splice(+b.dataset.d, 1); store.set('pts', a); ptsSheet(); });
+  $('pHere').onclick = () => { if (cur) $('pg').value = Geo.toMGRS(cur.lat, cur.lon); else toast('Δεν υπάρχει θέση GPS'); };
+  $('pAdd').onclick = () => {
+    const n = $('pn').value.trim(), g = $('pg').value.trim().toUpperCase();
+    if (!n) { toast('Βάλε όνομα'); return; }
+    if (!Geo.parseCoord(g)) { toast('Λάθος MGRS'); return; }
+    const a = savedPts(); a.push({ n, g }); store.set('pts', a); ptsSheet();
+  };
+  $('pBack').onclick = () => menu();
+}
+
+function settings() {
+  sheet(`<h3>⚙︎ Ρυθμίσεις</h3><label>Callsign — μπαίνει αυτόματα στις φόρμες</label><input id="cs" value="${esc(me.callsign)}" placeholder="π.χ. ALPHA-1" autocapitalize="characters" maxlength="20">
+  <div class="row"><button class="b on" id="sOk">Αποθήκευση</button><button class="b" id="sBack">← Πίσω</button></div>`);
+  $('sOk').onclick = () => { store.set('cs', $('cs').value.trim().toUpperCase()); toast('Αποθηκεύτηκε'); menu(); };
+  $('sBack').onclick = () => menu();
+}
+
+function menu(cat) {
+  const b = (id, t, sub) => `<button class="b" id="${id}">${t}${sub ? `<div class="muted">${sub}</div>` : ''}</button>`;
+  const SUBCAT = { art: '🎯 Πυροβολικό / Όλμοι', air: '✈ Αεροσκάφος', heli: '🚁 Ελικόπτερο', med: '🚑 Ιατρική' };
+  const SUB = {
+    art: () => b('mCf', '🎯 Call for Fire — Πυροβολικό / Όλμοι', 'Παρατηρητής → FDC (ATP 3-09.32)') + b('mAd', '🎯 Διορθώσεις βολής', 'Left/Right, Add/Drop') + b('mEm', '🎯 End of mission', 'Τέλος αποστολής + BDA'),
+    air: () => b('mCs', '✈ CAS 9-line', 'Game plan + 9-line (T32)') + b('mAb', '⛔ ABORT ABORT ABORT', 'Διακοπή εμπλοκής αμέσως'),
+    heli: () => b('mC5', '🚁 RW CAS 5-line', 'Ελικόπτερο υπό JTAC (T37)') + b('mCc', '🚁 CCA — κάρτα NATO (παρατηρητής)', 'TAM 14 · 5 γραμμές') + b('mCk', '🚁 CCA check-in από ελικόπτερο', 'Συγκέντρωση πληροφοριών αεροσκάφους') + b('mCl', '🚁 CCA — «Attack when ready»', 'That is your target…') + b('mCa', '🚁 Army attack aviation / SOF CFF', 'ATP 3-09.32 T38') + b('mAb', '⛔ ABORT ABORT ABORT', 'Διακοπή εμπλοκής αμέσως'),
+    med: () => b('mCv', '🚑 MEDEVAC 9-line', 'Ασθενείς, εξοπλισμός, ασφάλεια, σήμανση'),
+  };
+  const root = b('c_art', SUBCAT.art, 'Call for Fire, διορθώσεις, end of mission') + b('c_air', SUBCAT.air, 'CAS 9-line, abort') + b('c_heli', SUBCAT.heli, 'RW CAS 5-line, CCA NATO, check-in, attack') + b('c_med', SUBCAT.med, 'MEDEVAC 9-line')
+    + '<div class="grp" style="margin:14px 0 6px">Γενικά</div>' + b('mOl', '🧭 Observer line-up', 'Προς JTAC: θέση, στάση, σήμανση, εξοπλισμός (T35)')
+    + '<div class="grp" style="margin:14px 0 6px">Εργαλεία</div>' + b('mH', '🕘 Ιστορικό', 'Τα μηνύματα που έχεις ετοιμάσει') + b('mP', '📌 Σημεία', 'IP/BP και γνωστά σημεία για τις φόρμες') + b('mS', '⚙︎ Ρυθμίσεις', 'Callsign: ' + (me.callsign || '—'));
+  sheet(`<div class="menu"><h3>${cat ? 'Υποστήριξη › ' + SUBCAT[cat] : '🎯 Υποστήριξη'}</h3>${cat ? SUB[cat]() + '<button class="b" id="mBack">← Πίσω</button>' : root}</div>`);
+  const on = (id, f) => { if ($(id)) $(id).onclick = f; };
+  Object.keys(SUBCAT).forEach(k => on('c_' + k, () => menu(k)));
+  on('mBack', () => menu());
+  on('mH', histSheet); on('mP', ptsSheet); on('mS', settings);
+  on('mCv', casevacSheet);
+  on('mCf', () => briefSheet('cff')); on('mAd', () => briefSheet('adj')); on('mEm', () => briefSheet('eom'));
+  on('mCs', () => briefSheet('cas')); on('mOl', () => briefSheet('olu'));
+  on('mCc', () => briefSheet('ccn')); on('mCk', () => briefSheet('cci')); on('mCl', () => briefSheet('ccl')); on('mCa', () => briefSheet('cca')); on('mC5', () => briefSheet('rw5'));
+  on('mAb', () => { const text = '⛔ ABORT, ABORT, ABORT' + (me.callsign ? ' — ' + me.callsign : ''); hSave('⛔ ABORT', text); showResult('⛔ ABORT', text, null); });
+}
+
+// Formats from ATP 3-09.32 (JFIRE, 29 Nov 2023): Table 32 (CAS 9-line), Table 38 (Army attack aviation / SOF RW CFF = CCA), Table 37 (RW CAS 5-line)
+// field: [tag, label, preset-list|special, ph]   special: 'T' targets/positions from map, 'M' markers, 'pair' = cardinal+distance, 'chk:a|b', '@me'
+const CARD = ['N (North)', 'NE', 'E (East)', 'SE', 'S (South)', 'SW', 'W (West)', 'NW'], DEG = ['000°', '045°', '090°', '135°', '180°', '225°', '270°', '315°'];
+const DISTM = ['50 m', '100 m', '150 m', '200 m', '300 m', '500 m', '750 m', '1000 m', '1500 m', '2000 m'];
+const MARKS = ['No mark', 'Smoke', 'IR strobe', 'IR pointer', 'Laser (code in Other)', 'Tracer', 'Flare', 'VS-17 panel', 'Mirror', 'Chemlight', 'Beacon'];
+const TDESC = ['Infantry', 'Light vehicles', 'Armor', 'Artillery / mortar', 'Anti-aircraft', 'Building', 'Firing position / bunker', 'Depot / installation', 'Vessel', 'Helicopter / aircraft', 'Multiple targets'];
+const LR = ['None', ...[10, 20, 30, 50, 100, 200].flatMap(n => ['Left ' + n, 'Right ' + n])], AD = ['None', ...[10, 20, 30, 50, 100, 200, 400].flatMap(n => ['Add ' + n, 'Drop ' + n])];
+const CTRL = ['Type 1', 'Type 2', 'Type 3'], ORD = ['Any available', 'Gun', 'Rockets', 'Missile (Hellfire/PGM)', 'Guided bomb', 'Unguided bomb'];
+const BRIEFS = {
+  cas: { title: '✈ CAS 9-line', head: '✈ CAS 9-LINE (ATP 3-09.32 T32)', mk: 'CAS TARGET', tgt: 8, f: [
+    ['GP', 'Game plan — type of control', CTRL],
+    ['GP', 'Method of attack / ordnance', ['BOT (bomb on target)', 'BOC (bomb on coordinate)', 'Gun run', 'Rockets', 'Missile'], ],
+    ['1', 'IP / BP', 'M'],
+    ['2', 'Heading (magnetic, IP/BP → target)', DEG],
+    ['2', 'Offset', ['None', 'Left', 'Right']],
+    ['3', 'Distance (IP→target nm · BP→target m)', ['1 nm', '2 nm', '3 nm', '5 nm', '8 nm', '10 nm', '15 nm', '500 m', '1000 m', '2000 m']],
+    ['4', 'Target elevation (ft MSL)', ['0 ft', '250 ft', '500 ft', '1000 ft', '1500 ft', '2000 ft', '3000 ft', '5000 ft']],
+    ['5', 'Target description', TDESC],
+    ['6', 'Target location', 'T'],
+    ['7', 'Type mark / terminal guidance', MARKS],
+    ['8', 'Location of friendlies (from target)', 'pair'],
+    ['8', 'Position marked by', MARKS],
+    ['9', 'Egress', CARD.concat(['Same as ingress', 'Back to IP/BP'])],
+    ['R', 'Laser-to-target line / pointer', ['None', 'Yes (details in Other)']],
+    ['R', 'Threat / SEAD', ['None known', 'MANPADS', 'Small-arms AA', 'Heavy AA', 'SAM', 'Unknown']],
+    ['R*', 'Final attack heading', ['Any'].concat(DEG)],
+    ['R*', 'Airspace coordination area', ['None', 'Yes (details in Other)']],
+    ['R*', 'DANGER CLOSE', ['No', 'Yes — initials of commander in Other']],
+    ['R*', 'Time on target / time to target', ['Immediately', 'Specify in Other']],
+    ['R', 'Other remarks', ['None', 'Bad weather', 'Night', 'Terrain hazards', 'Civilians nearby']]] },
+  olu: { title: '🧭 Observer line-up', head: '🧭 OBSERVER LINE-UP (ATP 3-09.32 T35)', mk: '', noTag: 1, note: 'Pass the position only to the JTAC. Friendly grids should not go out on an unsecure net. Number of targets = number of CAS 9-lines.', f: [
+    ['L!', 'JTAC / FAC(A) callsign', null, 'e.g. Axeman 21'],
+    ['L!', 'JFO callsign', '@me'],
+    ['L!', 'My position (grid and reference point)', 'T'],
+    ['L', 'I am in (posture)', ['Overwatch', 'Convoy', 'Defensive', 'Offensive', 'Static OP', 'Patrol', 'Assembly area']],
+    ['L', 'Located from target area (direction and distance)', 'pair'],
+    ['L', 'Friendly marked by', MARKS],
+    ['L!', 'Number of targets for CAS', ['1', '2', '3', '4', '5', '6']],
+    ['L', 'Specialized equipment', 'chk:TMO|LTD (JFO PRF code in Other)|LRF|GPS|IR pointer|Binoculars|Thermal']] },
+  ccn: { title: '🚁 CCA — NATO card (TAM 14)', head: '🚁 NATO CCA CARD — OBSERVER (ATP-49(G) TAM 14)', mk: 'CCA TARGET', tgt: 7, f: [
+    ['1!', 'Observer ID (callsign)', '@me'],
+    ['1', 'Aircraft callsign (to)', null, 'e.g. Apache 12'],
+    ['1!', 'I AM NOT A FAC', 'chk:I AM NOT A FAC'],
+    ['2a!', 'Observer position (grid or lat/long)', 'T'],
+    ['2a!', 'Observer elevation', null, 'e.g. 350 ft'],
+    ['2b', 'Description (physical surroundings)', null, 'e.g. edge of woods, next to road'],
+    ['2c', 'Marked by', MARKS],
+    ['3a!', 'Target location (grid, lat/long or Brg/Dist from observer)', 'T'],
+    ['3b', 'Target elevation (ft AMSL)', ['0 ft', '250 ft', '500 ft', '1000 ft', '1500 ft', '2000 ft', '3000 ft', '5000 ft']],
+    ['4a!', 'Target description', TDESC],
+    ['4b', 'Marked by', MARKS],
+    ['5a', 'Engage with (weapon type)', ['Rockets', 'Guns', 'Missiles', 'Any available']],
+    ['5b', 'On attack heading', ['Any'].concat(DEG)],
+    ['5c', 'Friendlies / civilians at (from target)', 'pair'],
+    ['5d', 'Clearance for Danger Close', ['No', 'Yes — initials of commander in Other']],
+    ['5e', 'BM (Battlefield Management) / restrictions', null, 'e.g. no-fire area, no overfly'],
+    ['5f', 'Threats', ['None known', 'HMG', 'MANPADS', 'Small-arms AA', 'Indirect fire in area', 'Unknown']],
+    ['5g!', 'When to attack', ['At my command', 'Time on target', 'Read-back when ready']],
+    ['N', 'Effect required (Notes on CCA)', ['Destroy', 'Neutralise', 'Suppress', 'Demonstrate']]],
+    lines: { 1: 'LINE 1 — WARNING ORDER', 2: 'LINE 2 — OBSERVER’S POSITION', 3: 'LINE 3 — TARGET LOCATION', 4: 'LINE 4 — TARGET DESCRIPTION', 5: 'LINE 5 — RESTRICTIONS', N: 'EFFECT REQUIRED' },
+    rt: v => [
+      `LINE 1 — WARNING ORDER\n“Hello ${v(1) || '—'}, this is ${v(0) || '—'}, CCA Mission${v(2) ? ', I AM NOT A FAC' : ''}. Over.”`,
+      `LINE 2 — OBSERVER’S POSITION\n“My position ${v(3) || '—'}, elevation ${v(4) || '—'}.${v(5) ? ' ' + v(5) + '.' : ''} Marked by ${v(6) || '—'}.”`,
+      `LINE 3 — TARGET LOCATION\n“Target location ${v(7) || '—'}. Elevation is ${v(8) || '—'}.”`,
+      `LINE 4 — TARGET DESCRIPTION\n“Target is ${v(9) || '—'}, marked by ${v(10) || '—'}.”`,
+      `LINE 5 — RESTRICTIONS\n“Engage with ${v(11) || '—'}. On attack heading ${v(12) || '—'}. Friendlies/civilians at ${v(13) || '—'}. Danger close: ${v(14) || '—'}. BM: ${v(15) || '—'}. Threats: ${v(16) || '—'}. ${v(17) || '—'}.”${v(18) ? '\nEffect required: ' + v(18) : ''}`].join('\n\n') },
+  cci: { title: '🚁 CCA check-in (from helicopter)', head: '🚁 CCA CHECK-IN BRIEF (ATP-49(G) TAM 14)', mk: '', f: [
+    ['C', 'Ground unit in contact (callsign)', '@me'],
+    ['C', 'Aircraft callsign', null, 'e.g. Apache 12'],
+    ['C', 'Aircraft team composition', null, 'e.g. 2 × AH-64'],
+    ['C', 'Time to arrive / current position and altitude', null, 'e.g. 5 min or 10 km N, 500 ft'],
+    ['C', 'Munitions available', 'chk:Rockets|Guns|Missiles'],
+    ['C', 'Night vision capability / equipment', 'chk:NVG|IR camera|Laser spot tracker|Laser pointer'],
+    ['C', 'Station time (minutes)', ['10', '15', '20', '30', '45', '60']]] },
+  ccl: { title: '🚁 CCA — “Attack when ready”', head: '🚁 CCA — THAT IS YOUR TARGET (ATP-49(G) TAM 14)', mk: '', f: [
+    ['A', 'Aircraft callsign', null, 'e.g. Apache 12'],
+    ['A', 'Effect required', ['Destroy', 'Neutralise', 'Suppress', 'Demonstrate']],
+    ['A', 'Time on target (if any)', null, 'e.g. 22:30:00 or blank'],
+    ['A', 'Confirmation', 'chk:Readback correct|Target positively identified']] },
+  cca: { title: '🚁 Army attack aviation / SOF RW CFF', head: '🚁 ARMY ATTACK AVIATION/SOF RW CFF (ATP 3-09.32 T38)', mk: 'CCA TARGET', tgt: 5, f: [
+    ['1', 'Aircraft callsign', null, 'e.g. Apache 12'],
+    ['1', 'Observer callsign', '@me'],
+    ['1', 'Line 1 options', 'chk:Danger Close|At my command|Multi-target'],
+    ['2', 'My position', 'T'],
+    ['2', 'Marked by', MARKS],
+    ['3', 'Target location (bearing & range or grid)', 'T'],
+    ['4', 'Target description', TDESC],
+    ['4', 'Marked by', MARKS],
+    ['5', 'Remarks', ['None', 'Cleared danger close', 'At my command', 'Threat in area', 'Civilians nearby', 'Fire restriction']]] },
+  cff: { title: '🎯 Call for Fire — Πυροβολικό / Όλμοι', head: '🎯 CALL FOR FIRE (ATP 3-09.32 T1/T6)', mk: 'CFF ΣΤΟΧΟΣ', tgt: 4, f: [
+    ['1', 'FDC callsign', null],
+    ['1', 'Observer callsign', '@me'],
+    ['2', 'Warning order', ['Adjust fire', 'Fire for effect', 'Suppress', 'Immediate suppression', 'Immediate smoke', 'SEAD']],
+    ['2', 'Μέθοδος εντοπισμού στόχου', ['Grid', 'Laser grid', 'Polar', 'Shift from known point']],
+    ['3', 'Target location (grid, ελάχ. 6 ψηφία)', 'T'],
+    ['3', 'Observer–target direction (break direction)', null, 'π.χ. 4 ψηφία (mils)'],
+    ['4', 'Target description', TDESC],
+    ['4', 'Μέγεθος / δραστηριότητα / προστασία', null, 'π.χ. 100×50 m, σε κίνηση, ακάλυπτοι'],
+    ['5', 'Type of adjustment', ['Area fire', 'Precision fire']],
+    ['5', 'Trajectory', ['Low angle', 'High angle']],
+    ['5', 'Ammunition', ['HE (εκρηκτικό)', 'Smoke', 'Illumination', 'WP']],
+    ['5', 'Fuze', ['Quick', 'Delay', 'VT', 'Time']],
+    ['5', 'Volume of fire', ['1 γύρος', '2 γύροι', '3 γύροι', '4 γύροι', '6 γύροι']],
+    ['5', 'Distribution (sheaf)', ['Converged', 'Open', 'Linear', 'Rectangular', 'Irregular']],
+    ['5', 'Danger close', ['Όχι', 'Ναι']],
+    ['5', 'Mark', ['Όχι', 'Ναι (στο άλλο)']],
+    ['6', 'Method of fire and control', ['When ready', 'At my command', 'Cannot observe', 'Time on target', 'Time to target', 'Coordinated illumination', 'Continuous illumination', 'Check firing', 'Cease fire', 'Continuous fire', 'Repeat', 'Request splash', 'Do not load', 'Cease loading', 'Duration']]] },
+  adj: { title: '🎯 Διορθώσεις βολής', head: '🎯 ΔΙΟΡΘΩΣΕΙΣ (ATP 3-09.32 T4)', mk: '', f: [
+    ['A', 'Target number', null, 'π.χ. AB1001'],
+    ['A', 'Left / Right (m από τη γραμμή παρατηρητή–στόχου)', LR],
+    ['A', 'Add / Drop (m)', AD],
+    ['A', 'Up / Down (m ύψος έκρηξης)', ['Καμία', 'Up 10', 'Up 20', 'Up 50', 'Down 10', 'Down 20']],
+    ['A', 'Επιλογές', 'chk:Fire for effect']] },
+  eom: { title: '🎯 End of mission', head: '🎯 END OF MISSION (ATP 3-09.32 T5)', mk: '', f: [
+    ['E', 'Target number', null, 'π.χ. AB1001'],
+    ['E', 'Ενέργειες', 'chk:Refinement|Record as target|End of mission|Surveillance'],
+    ['E', 'BDA', ['Επιτυχής', 'Ανεπιτυχής', 'Άγνωστο']],
+    ['E', 'Σχόλια / απώλειες', null, 'π.χ. 2 οχήματα καταστράφηκαν']] },
+  rw5: { title: '🚁 RW CAS 5-line', head: '🚁 RW CAS 5-LINE (ATP 3-09.32 T37)', mk: 'RW5 TARGET', tgt: 7, f: [
+    ['1', 'Aircraft callsign', null, 'e.g. Apache 12'],
+    ['1', 'JTAC / FAC(A) callsign', null],
+    ['1', 'Type of control', CTRL],
+    ['1', 'MOA', ['BOC', 'BOT']],
+    ['1', 'Ordnance requested', ORD],
+    ['2', 'My position', 'T'],
+    ['2', 'Marked by', MARKS],
+    ['3', 'Target location', 'T'],
+    ['4', 'Target description', TDESC],
+    ['4', 'Marked by', MARKS],
+    ['5', 'Remarks & restrictions', ['None', 'Final attack heading (in Other)', 'Danger close', 'At my command', 'ACA', 'Time on target', 'Approval out of BP']]] },
+};
+
+function briefSheet(key, draft, pickId, pickLL) {
+  const B = BRIEFS[key];
+  const posList = () => {
+    const out = []; if (cur) out.push(['My position · ' + Geo.toMGRS(cur.lat, cur.lon), Geo.toMGRS(cur.lat, cur.lon)]);
+    const hostile = i => i.kind === 'marker' && (i.mk === 'hostile' || i.mk === 'spot' || /^n:h:/.test(i.mk || ''));
+    savedPts().forEach(p => out.push(['Σημείο: ' + p.n + ' · ' + p.g, p.g]));
+    out.push(['MGRS: zone → square → digits', '__mgrs']);
+    return out;
+  };
+  const mkList = () => savedPts().map(p => [p.n + ' · ' + p.g, p.n]);
+  const sel = (id, list) => `<select id="${id}" data-o="1"><option value="">— select —</option>${list.map(o => { const [l, v] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(v)}">${esc(l)}</option>`; }).join('')}<option value="__o">Other…</option></select><input id="${id}_o" style="display:none" placeholder="type here">${list.some(o => Array.isArray(o) && o[1] === '__mgrs') ? `<div id="${id}_g" style="display:none"><div class="muted" style="font-size:11px;margin:6px 0 2px">Zone · Band · Column · Row (100 km)</div><div class="row mg"><select id="${id}_z">${Array.from({ length: 60 }, (_, i) => `<option>${i + 1}</option>`).join('')}</select><select id="${id}_b">${[...'CDEFGHJKLMNPQRSTUVWX'].map(c => `<option>${c}</option>`).join('')}</select><select id="${id}_c"></select><select id="${id}_r">${[...'ABCDEFGHJKLMNPQRSTUV'].map(c => `<option>${c}</option>`).join('')}</select></div><input id="${id}_d" inputmode="numeric" placeholder="ψηφία, π.χ. 39423 06158" style="margin-top:6px"></div>` : ''}`;
+  const inp = ([t, l, o, ph], k) => {
+    const lab = `<label>${t.replace(/[*!]/g, '')}${t.includes('*') ? ' ✱' : ''}${t.includes('!') ? ' ★' : ''} · ${esc(l)}</label>`;
+    if (o === '@me') return lab + `<input id="bf${k}" value="${esc(me.callsign)}">`;
+    if (o === 'pair') return lab + `<div class="row"><div style="flex:1">${sel('bf' + k + 'a', CARD)}</div><div style="flex:1">${sel('bf' + k + 'b', DISTM)}</div></div>`;
+    if (typeof o === 'string' && o.startsWith('chk:')) return lab + `<div class="row" id="bf${k}" style="flex-wrap:wrap">${o.slice(4).split('|').map(x => `<label style="display:flex;gap:6px;align-items:center;margin:4px 12px 4px 0"><input type="checkbox" value="${esc(x)}" style="width:auto"> ${esc(x)}</label>`).join('')}</div>`;
+    if (o === 'T') { const L_ = posList(); if (pickId === 'bf' + k && pickLL) L_.unshift(['Map point · ' + Geo.toMGRS(pickLL[0], pickLL[1]), Geo.toMGRS(pickLL[0], pickLL[1])]); return lab + sel('bf' + k, L_); }
+    if (o === 'M') return lab + sel('bf' + k, mkList());
+    if (Array.isArray(o)) return lab + sel('bf' + k, o);
+    return lab + `<input id="bf${k}" placeholder="${esc(ph || '')}">`;
+  };
+  sheet(`<h3>${B.title}</h3>${B.note ? `<div class="muted" style="font-size:11px;color:#e0a800;margin-bottom:4px">⚠ ${esc(B.note)}</div>` : ''}<div class="muted" style="font-size:11px">Choose from the list or “Other…” for free text · ✱ = restriction (readback) · ★ = mandatory</div>${(() => { let last = ''; return B.f.map((f, k) => { const ln = f[0].replace(/[*!]/g, '')[0], hd = B.lines && ln !== last ? (last = ln, `<div class="grp" style="margin-top:14px">${B.lines[ln]}</div>`) : ''; return hd + inp(f, k); }).join(''); })()}<button class="b on" id="ok" style="width:100%">Έτοιμο μήνυμα ➜</button>`);
+  const mgrsVal = id => { const d = ($(id + '_d').value || '').replace(/\D/g, ''); if (!d || d.length % 2) return ''; const h = d.length / 2; return `${$(id + '_z').value}${$(id + '_b').value} ${$(id + '_c').value}${$(id + '_r').value} ${d.slice(0, h)} ${d.slice(h)}`; };
+  const COLS = ['ABCDEFGH', 'JKLMNPQR', 'STUVWXYZ'];
+  const fillCols = id => { const z = +$(id + '_z').value, c = $(id + '_c'), keep = c.value; c.innerHTML = [...COLS[(z - 1) % 3]].map(x => `<option>${x}</option>`).join(''); if (keep && c.querySelector(`option[value="${keep}"]`)) c.value = keep; };
+  const refMg = (() => { const ll = cur ? [cur.lat, cur.lon] : null, m = ll && /^(\d+)([C-X]) ([A-Z])([A-Z])/.exec(Geo.toMGRS(ll[0], ll[1])); return m ? { z: m[1], b: m[2], c: m[3], r: m[4] } : { z: '34', b: 'S', c: 'G', r: 'H' }; })();
+  $('sheetBody').querySelectorAll('[id$="_g"]').forEach(g => { const id = g.id.slice(0, -2); $(id + '_z').value = refMg.z; $(id + '_b').value = refMg.b; fillCols(id); $(id + '_c').value = refMg.c; $(id + '_r').value = refMg.r; $(id + '_z').onchange = () => fillCols(id); });
+  const collect = () => { const d = {}; $('sheetBody').querySelectorAll('[id^="bf"]').forEach(e => { d[e.id] = e.tagName === 'DIV' ? [...e.querySelectorAll('input')].map(x => x.checked) : e.value; }); return d; };
+  $('sheetBody').querySelectorAll('select[data-o]').forEach(e => e.onchange = () => {
+    if (e.value === '__map') { briefPick = { key, draft: collect(), id: e.id }; closeSheet(); setMode('pickT'); return; }
+    const o = $(e.id + '_o'); o.style.display = e.value === '__o' ? 'block' : 'none'; if (e.value === '__o') o.focus();
+    if ($(e.id + '_g')) $(e.id + '_g').style.display = e.value === '__mgrs' ? 'block' : 'none';
+  });
+  if (draft) {
+    for (const [id, v] of Object.entries(draft)) { const e = $(id); if (!e) continue; if (/_z$/.test(id)) { e.value = v; fillCols(id.slice(0, -2)); continue; } if (e.tagName === 'DIV') e.querySelectorAll('input').forEach((x, i) => x.checked = !!v[i]); else if (e.value !== undefined && !(e.tagName === 'SELECT' && v === '__map')) { e.value = v; } }
+    if (pickId && pickLL && $(pickId)) $(pickId).selectedIndex = 1;
+    $('sheetBody').querySelectorAll('select[data-o]').forEach(e => { const o = $(e.id + '_o'); if (o) o.style.display = e.value === '__o' ? 'block' : 'none'; if ($(e.id + '_g')) $(e.id + '_g').style.display = e.value === '__mgrs' ? 'block' : 'none'; });
+  }
+  const one = id => { const e = $(id); if (!e) return ''; if (e.tagName === 'DIV') return [...e.querySelectorAll('input:checked')].map(x => x.value).join(', '); if (e.tagName === 'SELECT') return e.value === '__o' ? ($(id + '_o').value || '').trim() : e.value === '__mgrs' ? mgrsVal(id) : e.value; return (e.value || '').trim(); };
+  const val = (k, o) => o === 'pair' ? [one('bf' + k + 'a'), one('bf' + k + 'b')].filter(Boolean).join(' ') : one('bf' + k);
+  $('ok').onclick = () => {
+    const miss = B.f.filter(([t, l, o], k) => t.includes('!') && !val(k, o)).map(([t, l]) => t.replace('!', '') + ' ' + l);
+    const badM = B.f.find(([t, l, o], k) => o === 'T' && $('bf' + k).value === '__mgrs' && !Geo.parseCoord(mgrsVal('bf' + k)));
+    if (badM) { toast('Λάθος MGRS στο «' + badM[1] + '». Γράψε ζυγό αριθμό ψηφίων (π.χ. 39423 06158)', 5000); return; }
+    if (miss.length) { toast('Υποχρεωτικά (★) που λείπουν: ' + miss.join(' · '), 5000); return; }
+    let last = '';
+    const text = B.rt ? B.head + '\n\n' + B.rt(k => val(k, B.f[k][2])) : B.head + '\n' + B.f.map(([t, l, o], k) => { const tag = t.replace(/[*!]/g, ''), ln = tag[0], hd = B.lines && ln !== last ? (last = ln, '\n' + B.lines[ln] + '\n') : ''; return `${hd}${B.lines ? tag.slice(1) ? tag.slice(1) + ') ' : '' : B.noTag ? '' : tag + ') '}${l}: ${val(k, o) || '—'}`; }).join('\n');
+    const d = collect(); hSave(B.title, text); showResult(B.title, text, () => briefSheet(key, d));
+  };
+}
+
+function casevacSheet() {
+  const here = cur ? `${Geo.toMGRS(cur.lat, cur.lon)}` : '';
+  // seg: buttons to pick from (multi = can pick several). step: − / + counter.
+  const seg = (id, opts, multi, def) => `<div class="seg mv" id="${id}" data-m="${multi ? 1 : 0}">${opts.map(([c, t]) => `<button class="b ${c === def ? 'on' : ''}" data-v="${c}" data-t="${esc(t)}">${c === '-' ? '' : c + ' · '}${esc(t)}</button>`).join('')}</div>`;
+  const step = (id, t) => `<div class="mvs"><span>${t}</span><button class="b" data-s="${id}" data-d="-1">−</button><b id="${id}">0</b><button class="b" data-s="${id}" data-d="1">+</button></div>`;
+  sheet(`<style>.mv .b{flex:1 1 auto;text-align:left}.mvs{display:flex;align-items:center;gap:8px;margin:4px 0}.mvs span{flex:1;font-size:14px}.mvs .b{width:44px;min-height:40px;font-size:20px;padding:0}.mvs b{width:28px;text-align:center;font-size:18px}#cvw{color:#f5a623;font-size:12px;min-height:14px}</style>
+<h3>🚑 9-line MEDEVAC</h3>
+<label>1. Τοποθεσία παραλαβής (MGRS)</label><div class="row"><input id="cv1" value="${esc(here)}" style="flex:1"><button class="b" id="cvHere" style="flex:0 0 auto">📍 Εγώ</button></div>
+<label>2. Συχνότητα / Callsign</label><div class="row"><input id="cv2f" placeholder="Συχνότητα (προαιρ.)" inputmode="decimal"><input id="cv2" value="${esc(me.callsign)}"></div>
+<label>3. Ασθενείς κατά προτεραιότητα</label>${step('cv3A', 'A · Urgent (≤ 1 ώρα)')}${step('cv3B', 'B · Urgent-Surgical')}${step('cv3C', 'C · Priority (≤ 4 ώρες)')}${step('cv3D', 'D · Routine (≤ 24 ώρες)')}${step('cv3E', 'E · Convenience')}
+<label>4. Ειδικός εξοπλισμός (ένα ή περισσότερα)</label>${seg('cv4', [['A', 'Κανένας'], ['B', 'Hoist'], ['C', 'Extraction'], ['D', 'Ventilator']], 1, 'A')}
+<label>5. Ασθενείς κατά τύπο</label>${step('cv5L', 'L · Litter (φορείο)')}${step('cv5A', 'A · Ambulatory (περπατούν)')}<div id="cvw"></div>
+<label>6. Ασφάλεια στο σημείο παραλαβής</label>${seg('cv6', [['N', 'Καμία εχθρική δύναμη'], ['P', 'Πιθανός εχθρός'], ['E', 'Εχθρός — με προσοχή'], ['X', 'Εχθρός — απαιτείται συνοδεία']], 0, 'N')}
+<label>7. Σήμανση σημείου</label>${seg('cv7', [['A', 'Panels'], ['B', 'Πυροτεχνικό'], ['C', 'Καπνός'], ['D', 'Καμία'], ['E', 'Άλλο']], 0, 'C')}<input id="cv7o" placeholder="Περιγραφή σήμανσης (π.χ. IR strobe)" style="display:none">
+<label>8. Εθνικότητα / κατάσταση (ένα ή περισσότερα)</label>${seg('cv8', [['A', 'Φίλιος στρατιωτικός'], ['B', 'Φίλιος πολίτης'], ['C', 'Μη φίλιος στρατιωτικός'], ['D', 'Μη φίλιος πολίτης'], ['E', 'Αιχμάλωτος (EPW)']], 1, 'A')}
+<label>9. NBC μόλυνση</label>${seg('cv9', [['-', 'Καμία'], ['N', 'Πυρηνική'], ['B', 'Βιολογική'], ['C', 'Χημική']], 1, '-')}<input id="cv9t" placeholder="Έδαφος / εμπόδια (προαιρ., π.χ. καλώδια)">
+<label>Προεπισκόπηση</label><pre id="cvp" style="white-space:pre-wrap;font-size:12px;background:#0008;padding:8px;margin:0 0 10px;border:1px solid var(--ln)"></pre>
+<button class="b on" id="ok" style="width:100%">Έτοιμο μήνυμα ➜</button>`);
+  const cnt = {};
+  const v = id => ($(id).value || '').trim();
+  const picked = id => [...$(id).querySelectorAll('.b.on')];
+  const build = () => {
+    const c3 = ['A', 'B', 'C', 'D', 'E'].filter(k => cnt['cv3' + k]).map(k => cnt['cv3' + k] + k).join(' ') || '—';
+    const c5 = [['L', 'cv5L'], ['A', 'cv5A']].filter(([, i]) => cnt[i]).map(([k, i]) => cnt[i] + k).join(' ') || '—';
+    const codes = id => picked(id).map(b => b.dataset.v).join('') || '—';
+    const names = id => picked(id).map(b => b.dataset.t).join(', ');
+    const l2 = [v('cv2f'), v('cv2')].filter(Boolean).join(' / ') || '—';
+    const l7 = codes('cv7') === 'E' && v('cv7o') ? 'E (' + v('cv7o') + ')' : codes('cv7') + ' (' + names('cv7') + ')';
+    const n9 = codes('cv9') === '-' ? 'Καμία' : codes('cv9') + ' (' + names('cv9') + ')';
+    const l9 = n9 + (v('cv9t') ? ' — ' + v('cv9t') : '');
+    const t3 = ['A', 'B', 'C', 'D', 'E'].reduce((a, k) => a + (cnt['cv3' + k] || 0), 0), t5 = (cnt.cv5L || 0) + (cnt.cv5A || 0);
+    $('cvw').textContent = t3 !== t5 ? `⚠ Γραμμή 3 = ${t3} ασθενείς, γραμμή 5 = ${t5}. Πρέπει να είναι ίδιοι.` : '';
+    return `🚑 MEDEVAC 9-LINE\n1) ${v('cv1') || '—'}\n2) ${l2}\n3) ${c3}\n4) ${codes('cv4')} (${names('cv4')})\n5) ${c5}\n6) ${codes('cv6')} (${names('cv6')})\n7) ${l7}\n8) ${codes('cv8')} (${names('cv8')})\n9) ${l9}`;
+  };
+  const upd = () => { $('cvp').textContent = build(); };
+  document.querySelectorAll('#sheetBody .mv').forEach(g => g.onclick = e => {
+    const b = e.target.closest('.b'); if (!b) return;
+    if (g.dataset.m === '1') {
+      // "none" options (A in line 4, - in line 9) are exclusive of the others
+      const none = (g.id === 'cv4' && b.dataset.v === 'A') || (g.id === 'cv9' && b.dataset.v === '-');
+      if (none) g.querySelectorAll('.b').forEach(x => x.classList.toggle('on', x === b));
+      else { b.classList.toggle('on'); g.querySelectorAll('.b').forEach(x => { if ((g.id === 'cv4' && x.dataset.v === 'A') || (g.id === 'cv9' && x.dataset.v === '-')) x.classList.remove('on'); }); }
+      if (!g.querySelector('.b.on')) g.querySelector('.b').classList.add('on');
+    } else g.querySelectorAll('.b').forEach(x => x.classList.toggle('on', x === b));
+    if (g.id === 'cv7') $('cv7o').style.display = b.dataset.v === 'E' ? '' : 'none';
+    upd();
+  });
+  document.querySelectorAll('#sheetBody [data-s]').forEach(b => b.onclick = () => { const id = b.dataset.s; cnt[id] = Math.max(0, Math.min(99, (cnt[id] || 0) + +b.dataset.d)); $(id).textContent = cnt[id]; upd(); });
+  ['cv1', 'cv2', 'cv2f', 'cv7o', 'cv9t'].forEach(id => $(id).oninput = upd);
+  $('cvHere').onclick = () => { if (cur) { $('cv1').value = Geo.toMGRS(cur.lat, cur.lon); upd(); } else toast('Δεν υπάρχει θέση GPS ακόμα'); };
+  upd();
+  $('ok').onclick = () => {
+    const t3 = ['A', 'B', 'C', 'D', 'E'].reduce((a, k) => a + (cnt['cv3' + k] || 0), 0);
+    if (!v('cv1')) { toast('Λείπει η τοποθεσία (γραμμή 1)'); return; }
+    if (!t3) { toast('Βάλε τουλάχιστον έναν ασθενή στη γραμμή 3'); return; }
+    const text = build();
+    hSave('🚑 MEDEVAC 9-line', text); showResult('🚑 MEDEVAC 9-line', text, null);
+  };
+}
+
+$('home').onclick = () => menu();
+menu(); gpsStart();
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body></html>
