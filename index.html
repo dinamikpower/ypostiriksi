@@ -494,7 +494,7 @@ async function offlineArea() {
 const FC = { cas: '#e0a800', cca: '#3aa0ff', cff: '#35c46a', med: '#ff3b30', abort: '#ff3b30', rep: '#c58cff' };
 function fireParse(text) {
   const lines = String(text || '').split('\n'), title = lines[0] || '';
-  const kind = /SALUTE/.test(title) ? ['rep', 'SALUTE'] : /OBSERVER LINE-UP/.test(title) ? ['cca', 'OBSERVER LINE-UP'] : /ABORT/.test(title) ? ['abort', 'ABORT'] : /MEDEVAC/.test(title) ? ['med', 'MEDEVAC'] : /RW CAS/.test(title) ? ['cas', 'RW CAS 5-LINE'] : /CAS 9/.test(title) ? ['cas', 'CAS 9-LINE'] : /CCA/.test(title) ? ['cca', 'CCA'] : /CALL FOR FIRE/.test(title) ? ['cff', 'CALL FOR FIRE'] : /ΔΙΟΡΘΩΣΕΙΣ/.test(title) ? ['cff', 'ADJUST'] : /END OF MISSION/.test(title) ? ['cff', 'END OF MISSION'] : ['cas', 'FIRES'];
+  const kind = /SALUTE/.test(title) ? ['rep', 'SALUTE'] : /BDA REPORT/.test(title) ? ['rep', 'BDA'] : /SITUATION UPDATE/.test(title) ? ['cas', 'SITUATION UPDATE'] : /JFO TARGET BRIEF/.test(title) ? ['cas', 'JFO TARGET BRIEF'] : /AIRCRAFT CHECK-IN/.test(title) ? ['cas', 'CHECK-IN'] : /OBSERVER LINE-UP/.test(title) ? ['cca', 'OBSERVER LINE-UP'] : /ABORT/.test(title) ? ['abort', 'ABORT'] : /MEDEVAC/.test(title) ? ['med', 'MEDEVAC'] : /RW CAS/.test(title) ? ['cas', 'RW CAS 5-LINE'] : /CAS 9/.test(title) ? ['cas', 'CAS 9-LINE'] : /CCA/.test(title) ? ['cca', 'CCA'] : /CALL FOR FIRE/.test(title) ? ['cff', 'CALL FOR FIRE'] : /ΔΙΟΡΘΩΣΕΙΣ/.test(title) ? ['cff', 'ADJUST'] : /END OF MISSION/.test(title) ? ['cff', 'END OF MISSION'] : ['cas', 'FIRES'];
   const sub = title.replace(/^ABORT.*/, '');
   const MEDL = ['Pickup location', 'Frequency / callsign', 'Patients by precedence', 'Special equipment', 'Litter / ambulatory', 'Security at site', 'Marking method', 'Nationality / status', 'Terrain / obstacles'];
   const rows = [];
@@ -759,16 +759,17 @@ let lastCat = null;
 function menu(cat) {
   lastCat = cat || null;
   const b = (id, t, sub) => `<button class="b" id="${id}">${t}${sub ? `<div class="muted">${sub}</div>` : ''}</button>`;
-  const SUBCAT = { art: '🎯 Πυροβολικό / Όλμοι', air: '✈ Αεροσκάφος', heli: '🚁 Ελικόπτερο', med: '🚑 Ιατρική', rep: '🔎 Αναφορές' };
+  const SUBCAT = { jfo: '🧭 JFO → JTAC', art: '🎯 Πυροβολικό / Όλμοι', air: '✈ Αεροσκάφος', heli: '🚁 Ελικόπτερο', med: '🚑 Ιατρική', rep: '🔎 Αναφορές' };
   const SUB = {
     art: () => b('mCf', '🎯 Call for Fire — Πυροβολικό / Όλμοι', 'Παρατηρητής → FDC') + b('mAd', '🎯 Διορθώσεις βολής', 'Left/Right, Add/Drop') + b('mEm', '🎯 End of mission', 'Τέλος αποστολής + BDA'),
-    air: () => b('mCs', '✈ CAS 9-line', 'Game plan + 9-line') + b('mAb', '✖ ABORT ABORT ABORT', 'Διακοπή εμπλοκής αμέσως'),
+    jfo: () => b('mOl', '🧭 Observer line-up', 'Βήμα 1 · Θέση, στάση, σήμανση, εξοπλισμός') + b('mSu', '📋 Situation update (TEFACHR)', 'Βήμα 2 · Απειλή, εχθρός, φίλιοι, πυροβολικό, κίνδυνοι') + b('mJt', '🎯 JFO target brief', 'Βήμα 3 · Γραμμές 4–8 + remarks / restrictions') + b('mBd', '💥 BDA (SALT-R)', 'Βήμα 4 · Αποτέλεσμα της προσβολής'),
+    air: () => b('mCk2', '✈ Check-in αεροσκάφους', 'Τι λέει το αεροσκάφος: οπλισμός, playtime, abort code') + b('mCs', '✈ CAS 9-line', 'Game plan + 9-line') + b('mBd', '💥 BDA (SALT-R)', 'Αποτέλεσμα της προσβολής') + b('mAb', '✖ ABORT ABORT ABORT', 'Διακοπή εμπλοκής αμέσως'),
     heli: () => b('mC5', '🚁 RW CAS 5-line', 'Ελικόπτερο υπό JTAC') + b('mCc', '🚁 CCA — κάρτα NATO (παρατηρητής)', '5 γραμμές') + b('mCk', '🚁 CCA check-in από ελικόπτερο', 'Συγκέντρωση πληροφοριών αεροσκάφους') + b('mCl', '🚁 CCA — «Attack when ready»', 'That is your target…') + b('mCa', '🚁 Army attack aviation / SOF CFF', 'Κλήση πυρός σε ελικόπτερο') + b('mAb', '✖ ABORT ABORT ABORT', 'Διακοπή εμπλοκής αμέσως'),
     med: () => b('mCv', '🚑 MEDEVAC 9-line', 'Ασθενείς, εξοπλισμός, ασφάλεια, σήμανση'),
-    rep: () => b('mSa', '🔎 SALUTE report', 'Αναφορά εχθρού: μέγεθος, δραστηριότητα, θέση, μονάδα, ώρα, εξοπλισμός'),
+    rep: () => b('mSa', '🔎 SALUTE report', 'Αναφορά εχθρού: μέγεθος, δραστηριότητα, θέση, μονάδα, ώρα, εξοπλισμός') + b('mBd', '💥 BDA (SALT-R)', 'Αποτέλεσμα πυρών: μέγεθος, δραστηριότητα, θέση, ώρα'),
   };
-  const root = b('mOl', '🧭 Observer line-up', 'Προς JTAC: θέση, στάση, σήμανση, εξοπλισμός')
-    + b('c_art', SUBCAT.art, 'Call for Fire, διορθώσεις, end of mission') + b('c_air', SUBCAT.air, 'CAS 9-line, abort') + b('c_heli', SUBCAT.heli, 'RW CAS 5-line, CCA NATO, check-in, attack') + b('c_med', SUBCAT.med, 'MEDEVAC 9-line') + b('c_rep', SUBCAT.rep, 'SALUTE')
+  const root = b('c_jfo', SUBCAT.jfo, 'Observer line-up, situation update, target brief, BDA')
+    + b('c_art', SUBCAT.art, 'Call for Fire, διορθώσεις, end of mission') + b('c_air', SUBCAT.air, 'Check-in, CAS 9-line, BDA, abort') + b('c_heli', SUBCAT.heli, 'RW CAS 5-line, CCA NATO, check-in, attack') + b('c_med', SUBCAT.med, 'MEDEVAC 9-line') + b('c_rep', SUBCAT.rep, 'SALUTE, BDA')
     + '<div class="grp" style="margin:14px 0 6px">Εργαλεία</div>' + b('mH', '⏱ Ιστορικό', 'Τα μηνύματα που έχεις ετοιμάσει') + b('tPol', '🧭 Στόχος με πυξίδα', 'Αζιμούθιο + απόσταση → MGRS στόχου') + b('tConv', '📏 Μετατροπές', 'Mils/μοίρες, MGRS/lat-long, απόσταση με mils') + b('mP', '📌 Σημεία', 'IP/BP και γνωστά σημεία για τις φόρμες') + (isApp() ? '' : b('mI', '⬇ Εγκατάσταση εφαρμογής', 'Βάλε το Support στο κινητό σαν κανονική εφαρμογή'));
   sheet(`<div class="menu"><h3>${cat ? 'Support › ' + SUBCAT[cat] : '🎯 Support'}</h3>${cat ? SUB[cat]() + '<button class="b" id="mBack">← Πίσω</button>' : root}</div>`);
   if (!cat) document.body.classList.add('atmenu');
@@ -779,6 +780,7 @@ function menu(cat) {
   on('mCv', casevacSheet); on('mSa', () => briefSheet('sal')); on('tPol', () => polarSheet()); on('tConv', convSheet);
   on('mCf', () => briefSheet('cff')); on('mAd', () => briefSheet('adj')); on('mEm', () => briefSheet('eom'));
   on('mCs', () => briefSheet('cas')); on('mOl', () => briefSheet('olu'));
+  on('mSu', () => briefSheet('sit')); on('mJt', () => briefSheet('jtb')); on('mBd', () => briefSheet('bda')); on('mCk2', () => briefSheet('ack'));
   on('mCc', () => briefSheet('ccn')); on('mCk', () => briefSheet('cci')); on('mCl', () => briefSheet('ccl')); on('mCa', () => briefSheet('cca')); on('mC5', () => briefSheet('rw5'));
   on('mAb', () => { const text = 'ABORT, ABORT, ABORT' + (me.callsign ? ' — ' + me.callsign : ''); hSave('✖ ABORT', text); showResult('✖ ABORT', text, null); });
 }
@@ -830,6 +832,77 @@ const BRIEFS = {
     ['L', 'Friendly marked by', MARKS],
     ['L!', 'Number of targets for CAS', ['1', '2', '3', '4', '5', '6']],
     ['L', 'Specialized equipment', 'chk:TMO|LTD (JFO PRF code in Other)|LRF|GPS|IR pointer|Binoculars|Thermal']] },
+  sit: { title: '📋 Situation update (TEFACHR)', head: 'SITUATION UPDATE', mk: '', note: 'General terms only: no enemy or friendly grids (if needed, max 6 digits). Leave Clearance authority empty if the speaker has control.', f: [
+    ['K', 'To (JTAC / aircraft callsign)', null, 'e.g. Axeman 21'],
+    ['K', 'From (callsign)', '@me'],
+    ['T!', 'Surface-to-air threat', 'chk:None known|Small arms|HMG / AAA|MANPADS|SAM|Unknown'],
+    ['T', 'Threat location / time last observed', null, 'e.g. unlocated, last seen west of MSR 5'],
+    ['E!', 'Enemy situation (general disposition)', null, 'e.g. light armoured coy flanking north'],
+    ['F!', 'Friendly forces (general terms, scheme of manoeuvre)', null, 'e.g. all friendlies east of the 94 easting'],
+    ['F', 'My location (general)', null, 'e.g. with Charlie Coy on the high ground'],
+    ['A', 'Artillery / mortars', ['None', 'Mortars active', 'Artillery active', 'Mortars and artillery active']],
+    ['A', 'Firing unit location / direction of fire', null, 'e.g. 81 mm south of OP 2, firing NW'],
+    ['C', 'Clearance authority', null, 'e.g. Broadsword 11 has control, in the COC'],
+    ['H', 'Hazards', 'chk:Towers / wires|High terrain|Low ceiling|Poor visibility|Civilians'],
+    ['H', 'Surface winds', null, 'e.g. 15–20 kt from NW'],
+    ['R', 'My capabilities', 'chk:Laser (LTD)|IR pointer|Video downlink|LRF|GPS|No laser'],
+    ['R', 'Remarks / restrictions', null, 'e.g. request IN with heading; intent: disrupt the armour']],
+    lines: { K: 'ΚΛΗΣΗ', T: 'T — THREAT', E: 'E — ENEMY SITUATION', F: 'F — FRIENDLY FORCES', A: 'A — ARTILLERY', C: 'C — CLEARANCE AUTHORITY', H: 'H — HAZARDS', R: 'R — REMARKS / RESTRICTIONS' },
+    rt: v => [
+      `“${v(0) || '—'}, this is ${v(1) || '—'}, situation update.”`,
+      `THREAT: ${[v(2), v(3)].filter(Boolean).join(', ') || '—'}`,
+      `ENEMY: ${v(4) || '—'}`,
+      `FRIENDLIES: ${[v(5), v(6)].filter(Boolean).join('. ') || '—'}`,
+      `ARTILLERY: ${[v(7), v(8)].filter(Boolean).join(', ') || '—'}`,
+      v(9) ? `CLEARANCE AUTHORITY: ${v(9)}` : '',
+      `HAZARDS: ${[v(10), v(11) && 'surface winds ' + v(11)].filter(Boolean).join(', ') || 'None'}`,
+      `REMARKS: ${[v(12) && 'I have ' + v(12), v(13)].filter(Boolean).join('. ') || 'None'}`,
+      '“Advise when ready for target brief.”'].filter(Boolean).join('\n') },
+  jtb: { title: '🎯 JFO target brief', head: 'JFO TARGET BRIEF', mk: 'JFO TARGET', tgt: 4, note: 'Say the line header before the data. Lines 4, 6 and restrictions (✱) are mandatory readbacks. As a minimum, recommend final attack restrictions.', f: [
+    ['C~', 'To (JTAC / FAC(A) callsign)', null, 'e.g. Axeman 21'],
+    ['C', 'JFO callsign', '@me'],
+    ['4!', 'Target elevation (ft MSL)', ['0 ft', '250 ft', '500 ft', '1000 ft', '1500 ft', '2000 ft', '3000 ft', '5000 ft']],
+    ['5!', 'Target description', TDESC],
+    ['6!', 'Target location', 'T'],
+    ['7', 'Type mark / terminal guidance', MARKS],
+    ['8!', 'Location of friendlies (from target)', 'pair'],
+    ['8', 'Position marked by', MARKS],
+    ['R', 'Laser-to-target / pointer-target line (magnetic)', ['None'].concat(DEG)],
+    ['R', 'Threat (type, direction and distance)', ['None known', 'MANPADS', 'Small-arms AA', 'Heavy AA', 'SAM', 'Unknown']],
+    ['R', 'SEAD', ['Not required', 'Requested']],
+    ['R', 'Gun-target line / line of fire', ['None', 'Active (details in Other)']],
+    ['R*', 'Recommended final attack heading', ['Any'].concat(DEG)],
+    ['R*', 'Airspace coordination area', ['None', 'Yes (details in Other)']],
+    ['R*', 'DANGER CLOSE', ['No', 'Yes — initials of commander in Other']],
+    ['R*', 'Time on target / time to target', ['Immediately', 'Specify in Other']]],
+    rt: v => {
+      const no = x => !x || /^(None|None known|Not required|Any|No|Immediately)$/.test(x);
+      const rem = [['Laser-target line', v(8)], ['Threat', v(9)], ['SEAD', v(10)], ['Gun-target line', v(11)]].filter(([, x]) => !no(x)).map(([l, x]) => `${l} ${x}`);
+      const res = [['Final attack heading', v(12)], ['ACA', v(13)], ['DANGER CLOSE', v(14)], ['Time on target', v(15)]].filter(([, x]) => !no(x)).map(([l, x]) => `${l} ${x}`);
+      return [`“${v(0) || '—'}, this is ${v(1) || '—'}. I am a JFO. JFO target brief.”`,
+        `Line 4: ${v(2) || '—'}`, `Line 5: ${v(3) || '—'}`, `Line 6: ${v(4) || '—'}`, `Line 7: ${v(5) || '—'}`,
+        `Line 8: ${v(6) || '—'}${v(7) ? ', marked by ' + v(7) : ''}`,
+        '“Advise ready for remarks.”',
+        `REMARKS: ${rem.join('. ') || 'None'}`,
+        `RESTRICTIONS: ${res.join('. ') || 'None'}`,
+        '“Request readback of lines 4, 6 and restrictions.”'].join('\n'); } },
+  ack: { title: '✈ Check-in αεροσκάφους', head: 'AIRCRAFT CHECK-IN', mk: '', noTag: 1, note: 'Write down what the aircrew passes at check-in, so you can brief the ground commander.', f: [
+    ['C!', 'Aircraft callsign', null, 'e.g. Hawg 11'],
+    ['C', 'Mission number', null, 'if required'],
+    ['C!', 'Number and type of aircraft', null, 'e.g. 2 × A-10C'],
+    ['C', 'Position and altitude', null, 'e.g. CP Alpha, FL150'],
+    ['C!', 'Ordnance', null, 'e.g. 4 × GBU-12, 30 mm'],
+    ['C!', 'Playtime / time on station', ['10 min', '20 min', '30 min', '45 min', '60 min', '90 min']],
+    ['C', 'Capabilities', 'chk:FAC(A)|Targeting pod|NVG|Laser designator|Laser spot tracker|IR pointer|Link 16|Video downlink'],
+    ['C', 'VDL code', null, 'if any'],
+    ['C', 'Abort code', null, 'if required']] },
+  bda: { title: '💥 BDA (SALT-R)', head: 'BDA REPORT', mk: '', f: [
+    ['S!', 'Size (what was hit)', ['1 person', '2–5 persons', '6–10 persons', 'More than 10 persons', '1 vehicle', '2–5 vehicles', 'More than 5 vehicles', 'Building', 'Firing position', 'Area target']],
+    ['A!', 'Activity (effect observed)', ['Destroyed', 'Damaged', 'Neutralised', 'Suppressed', 'Withdrawing', 'Still active', 'No effect observed']],
+    ['L!', 'Location', 'T'],
+    ['T!', 'Time (DTG)', '@dtg'],
+    ['R', 'Remarks', null, 'e.g. 2 vehicles burning, secondary explosions'],
+    ['R!', 'Result', ['Successful', 'Unsuccessful', 'Unknown']]] },
   ccn: { title: '🚁 CCA — NATO card', head: 'NATO CCA CARD — OBSERVER', mk: 'CCA TARGET', tgt: 7, f: [
     ['1!', 'Observer ID (callsign)', '@me'],
     ['1', 'Aircraft callsign (to)', null, 'e.g. Apache 12'],
@@ -929,6 +1002,7 @@ const AUTO = {
   ccn: { tgt: 7, obs: 3, fill: { 13: 'friend' } },
   cca: { tgt: 5, obs: 3 }, rw5: { tgt: 7, obs: 5 },
   cff: { tgt: 4, fill: { 5: 'otMils' } },
+  jtb: { tgt: 4, fill: { 6: 'friend' } },
 };
 function briefSheet(key, draft, pickId, pickLL) {
   const B = BRIEFS[key];
