@@ -265,6 +265,8 @@ html.light #ptr{background:#fff;border-color:#c4c9c4;color:#2f8a45}
 html.light #toast{background:#222e;color:#fff;border-color:#222}
 html.light .mvs b{color:#15181b}
 html.light #mapv,html.light #mapv .b,html.light #mtop .t{color:#e8eaed}html.light #mapv .b{border-color:#4a4a4a}html.light #mapv .b.on{color:#000}
+.bw .bt,.rw .bt{font-weight:700;font-size:15px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}.bk{font-weight:400;font-size:11px;color:#8a94a0;white-space:nowrap}.bw .bg,.rw .bg{color:#f5a623;font-size:13px;margin-top:4px}.bw .bd,.rw .bd{font-size:12px;color:#aab3bd;margin-top:4px;line-height:1.45}.rw{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}.rw.on{border-color:#f5a623}.seg.wrap{flex-wrap:wrap;margin:8px 0}.seg.wrap .b{flex:0 0 auto;padding:6px 10px;min-height:34px;font-size:12px}
+html.light .bw .bd,html.light .rw .bd{color:#4a535d}html.light .bw .bg,html.light .rw .bg{color:#b06a00}
 </style></head>
 <body>
 <div id="top"><button class="b" id="home" aria-label="Ρυθμίσεις">⚙</button><div class="ttl" id="ttl" style="white-space:nowrap;cursor:pointer" aria-label="Πίσω"></div><span class="chip" id="gps">📍 GPS…</span></div>
@@ -755,6 +757,116 @@ function convSheet() {
   $('cBk').onclick = () => menu();
 }
 
+// ===== Reference: brevity, laser, REDs (data in ref.js) =====
+const BCATS = ['Όλα', 'Γενικά', 'Σήμανση', 'Laser', 'IR', 'Video', 'Αισθητήρες', 'DACAS', 'EW'];
+function brevSheet(cat, q) {
+  cat = cat || 'Όλα';
+  sheet(`<h3>📖 Brevity</h3><div class="muted" style="font-size:12px">Όροι από το ATP 3-09.32 (JFIRE), παράρτημα B. * = μπορεί να διαφέρει από NATO · ** = όχι λέξη NATO</div>
+  <input id="bq" type="search" placeholder="Αναζήτηση, π.χ. tally, laser, κύκλος" value="${esc(q || '')}" autocapitalize="off" style="margin-top:8px">
+  <div class="seg wrap" id="bc">${BCATS.map(c => `<button class="b ${c === cat ? 'on' : ''}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+  <div id="bl"></div><button class="b" id="bBk" style="width:100%;margin-top:10px">← Πίσω</button>`);
+  const en = window.LANG === 'en';
+  const draw = () => {
+    const s = $('bq').value.trim().toLowerCase(), c = $('bc').querySelector('.on').dataset.c;
+    const L = BREVITY.filter(r => (c === 'Όλα' || r[1] === c) && (!s || (r[0] + ' ' + r[2] + ' ' + r[3]).toLowerCase().includes(s)));
+    L.sort((a, b) => (s && a[0].toLowerCase().startsWith(s) ? 0 : 1) - (s && b[0].toLowerCase().startsWith(s) ? 0 : 1));
+    $('bl').innerHTML = L.length ? L.map(r => `<div class="card bw" data-notr><div class="bt">${esc(r[0])}<span class="bk">${esc(r[1])}</span></div>${r[3] && !en ? `<div class="bg">${esc(r[3])}</div>` : ''}<div class="bd">${esc(r[2]).replace(/appendix H/, 'REDs')}</div></div>`).join('') : '<div class="muted" style="margin:14px 0">Δεν βρέθηκε όρος</div>';
+  };
+  $('bq').oninput = draw;
+  $('bc').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; $('bc').querySelectorAll('.b').forEach(x => x.classList.toggle('on', x === b)); draw(); };
+  $('bBk').onclick = () => menu();
+  draw();
+}
+
+function laserSheet() {
+  const G = window.LANG !== 'en';
+  const side = store.get('lside', 'L');
+  sheet(`<h3>⚡ Laser</h3>
+  <div class="card"><h4>Κωδικός laser (PRF)</h4><div class="muted" style="font-size:12px">Πάντα 4 ψηφία. 1ο ψηφίο 1 · 2ο 1–7 · 3ο και 4ο 1–8 (ποτέ 0 ή 9). Hellfire: καλύτερα 1111–1488.</div>
+  <input id="lc" inputmode="numeric" maxlength="4" placeholder="π.χ. 1688" value="${esc(store.get('lcode', ''))}" style="margin-top:6px"><div id="lcR" class="muted" style="margin-top:4px"></div></div>
+  <div class="card"><h4>Ζώνες επίθεσης (laser-to-target line)</h4><div class="muted" style="font-size:12px">LTL = αζιμούθιο σε μοίρες μαγνητικές από τον designator προς τον στόχο.</div>
+  <div class="row" style="margin-top:6px"><input id="ll" inputmode="numeric" placeholder="LTL, π.χ. 340" style="flex:1"><button class="b ib" id="llMap" aria-label="Στόχος από χάρτη">🗺</button></div>
+  <div class="muted" style="font-size:11px;margin-top:2px" data-notr>${G ? 'Με τον χάρτη διαλέγεις τον στόχο και η LTL βγαίνει από τη θέση σου.' : 'With the map button you pick the target; the LTL is computed from your position.'}</div>
+  <div id="lz"></div></div>
+  <div class="card"><h4>Κλήσεις στον ασύρματο</h4>
+  <div class="seg" id="lx"><button class="b on" data-x="h">Laser handoff</button><button class="b" data-x="d">Delay lase</button><button class="b" data-x="c">Continuous</button></div>
+  <div class="row"><input id="lA" placeholder="Αεροσκάφος, π.χ. Viper 11"><input id="lD" placeholder="Εγώ (designator)" value="${esc(me.callsign)}"></div>
+  <div class="row"><input id="lT" inputmode="numeric" placeholder="Χρόνος πτήσης όπλου (sec)"><div class="seg" id="ls" style="flex:1"><button class="b ${side === 'L' ? 'on' : ''}" data-s="L">Από αριστερά</button><button class="b ${side === 'R' ? 'on' : ''}" data-s="R">Από δεξιά</button></div></div>
+  <pre id="lp" style="white-space:pre-wrap;font-size:13px;background:#0008;padding:8px;border:1px solid var(--ln);margin:8px 0" data-notr></pre>
+  <button class="b" id="lCp" style="width:100%">📋 Αντιγραφή</button></div>
+  <div class="card"><h4>Ασφάλεια</h4><div style="font-size:13px;line-height:1.5" data-notr>${G ? `
+  • Ποτέ επίθεση μέσα στη ζώνη ασφαλείας 20° (±10° από τη γραμμή στόχου–designator): το όπλο μπορεί να καθοδηγηθεί πάνω στον designator.<br>
+  • Το αεροσκάφος πρέπει να είναι μέσα στη ζώνη 120° (±60°). Καλύτερα ±10° έως ±45°.<br>
+  • Με IR pointer ή laser γράψε «IR POINTER» / «LASER» στη γραμμή 7 και δώσε την LTL σε μοίρες μαγνητικές.<br>
+  • Μη χρησιμοποιείς μόνο IR pointer/laser για σήμανση στόχου· βάλε και άλλη σήμανση όπου γίνεται.<br>
+  • Καθαρός φακός στον designator, χωρίς εμπόδια σε όλη τη διαδρομή του στόχου.<br>
+  • Hellfire από ελικόπτερο: ο designator να είναι έξω από τους 30° γύρω από τη γραμμή βολής.` : `• Never attack from inside the 20° safety zone (±10° from the target–designator line): the weapon may guide onto the designator.<br>
+  • The aircraft must be inside the 120° zone (±60°). Best ±10° to ±45°.<br>
+  • With an IR pointer or laser, put “IR POINTER” / “LASER” in line 7 and give the LTL in degrees magnetic.<br>
+  • Do not use an IR pointer/laser as the only target mark; add another mark where possible.<br>
+  • Clean designator lens, clear line of sight along the whole path of the target.<br>
+  • RW Hellfire: the designator must be outside 30° either side of the line of fire.`}</div></div>
+  <div class="row"><button class="b" id="lBr">📖 Όροι laser & IR</button><button class="b" id="lBk">← Πίσω</button></div>`);
+  const num = id => parseFloat(($(id).value || '').replace(',', '.'));
+  const p3 = x => pad3(norm(Math.round(x)));
+  const pol = (b, r) => [100 + r * Math.sin(b * Math.PI / 180), 100 - r * Math.cos(b * Math.PI / 180)].map(v => v.toFixed(1)).join(' ');
+  const wedge = (c, h, r, fill) => `<path d="M100 100 L${pol(c - h, r)} A${r} ${r} 0 0 1 ${pol(c + h, r)} Z" fill="${fill}"/>`;
+  const code = () => { const c = $('lc').value.trim(); store.set('lcode', c); $('lcR').innerHTML = !c ? '' : /^1[1-7][1-8][1-8]$/.test(c) ? `<span style="color:#5cc96b">✔ Έγκυρος κωδικός</span>${+c > 1488 ? ' · εκτός του καλύτερου εύρους για Hellfire (1111–1488)' : ''}` : '<span class="dc">✖ Μη έγκυρος κωδικός</span>'; draw(); };
+  const draw = () => {
+    const L = num('ll'), ok = !isNaN(L), S = $('ls').querySelector('.on').dataset.s;
+    if (ok) { const d = norm(L + 180);
+      $('lz').innerHTML = `<svg viewBox="0 -4 200 204" style="width:100%;max-width:260px;display:block;margin:8px auto">
+        <circle cx="100" cy="100" r="92" fill="none" stroke="#8a94a0" stroke-width=".6"/>${wedge(d, 60, 92, '#5cc96b33')}${wedge(d, 45, 92, '#5cc96b55')}${wedge(d, 10, 92, '#e5484d99')}
+        <line x1="100" y1="100" x2="${pol(d, 92).split(' ')[0]}" y2="${pol(d, 92).split(' ')[1]}" stroke="#f5a623" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <text x="100" y="5" text-anchor="middle" font-size="8" fill="#8a94a0">${G ? 'Β (μαγν.)' : 'N (mag.)'}</text><circle cx="100" cy="100" r="4" fill="#e5484d"/>
+        <text x="${pol(d, 72).split(' ')[0]}" y="${pol(d, 72).split(' ')[1]}" font-size="9" fill="#f5a623" text-anchor="middle">designator</text></svg>
+        <div style="font-size:13px;line-height:1.6"><span class="dc">✖ ${G ? 'Όχι επίθεση με heading' : 'No attack heading'} ${p3(L - 10)}°–${p3(L + 10)}°</span> (${G ? 'ζώνη ασφαλείας' : 'safety zone'})<br>
+        ✔ ${G ? 'Καλύτερα' : 'Best'}: <b>${p3(L - 45)}°–${p3(L - 10)}°</b> ${G ? 'ή' : 'or'} <b>${p3(L + 10)}°–${p3(L + 45)}°</b><br>
+        ${G ? 'Επιτρέπεται έως' : 'Allowed up to'}: ${p3(L - 60)}°–${p3(L - 10)}° ${G ? 'ή' : 'or'} ${p3(L + 10)}°–${p3(L + 60)}°</div>`;
+    } else $('lz').innerHTML = '';
+    const A = $('lA').value.trim() || 'AIRCRAFT', D = $('lD').value.trim() || 'JFO', C = /^1[1-7][1-8][1-8]$/.test($('lc').value.trim()) ? $('lc').value.trim() : 'CODE', T = num('lT') > 0 ? Math.round(num('lT')) : 'XX', X = $('lx').querySelector('.on').dataset.x;
+    const ltl = ok ? p3(L) : 'XXX', hdg = ok ? (S === 'L' ? `${p3(L - 45)}–${p3(L - 10)}` : `${p3(L + 10)}–${p3(L + 45)}`) : 'XXX–XXX';
+    const S_ = X === 'd' ? [`${D}: “${D}, CAPTURED, ${C} SET.”`, `${A}: “${A}, 1 AWAY, ${T} seconds.”`, `${A}: “${A}, 10 seconds.”`, `${A}: “${D}, LASER ON.”`, `${D}: “${D}, LASING ${C}.”`, `${D}: “SPLASH.” ${G ? '(όταν δεις την πρόσκρουση)' : '(on observed impact)'}`]
+      : X === 'c' ? [`${D}: “${D}, CAPTURED, ${C} SET.”`, `${D}: “${A}, proceed inbound heading ${hdg}, laser-to-target line ${ltl}, call for LASER.”`, `${A}: “${A}, 10 seconds.”`, `${A}: “${A}, 1 AWAY, ${T} seconds, ${D} LASER ON.”`, `${D}: “${D}, LASING ${C}.”`, `${D}: “SPLASH.” ${G ? '(όταν δεις την πρόσκρουση)' : '(on observed impact)'}`]
+      : [`${D}: “${A}, proceed inbound heading ${hdg}, LTL ${ltl}, call for LASER.”`, `${A}: “${A}, 10 seconds.”`, `${A}: “${D}, LASER ON.”`, `${D}: “${D}, LASING ${C}.”`, `${A}: “${A}, SPOT.” ${G ? '(+ CEASE LASER αν τελείωσε)' : '(+ CEASE LASER if complete)'}`, `${A}: “${D}, CEASE LASER.”`];
+    $('lp').textContent = S_.join('\n');
+  };
+  $('sheetBody').oninput = e => e.target.id === 'lc' ? code() : draw();
+  const segc = (id, f) => $(id).onclick = e => { const b = e.target.closest('.b'); if (!b) return; $(id).querySelectorAll('.b').forEach(x => x.classList.toggle('on', x === b)); f && f(b); draw(); };
+  segc('lx'); segc('ls', b => store.set('lside', b.dataset.s));
+  $('llMap').onclick = () => { if (!cur) return toast('Χρειάζεται θέση GPS για τη LTL'); openMap('Στόχος', ll => { $('ll').value = p3(magBrg([cur.lat, cur.lon], ll)); draw(); }); };
+  $('lCp').onclick = async () => { try { await navigator.clipboard.writeText($('lp').textContent); toast('Αντιγράφηκε'); } catch (e) { toast('Δεν έγινε αντιγραφή'); } };
+  $('lBr').onclick = () => brevSheet('Laser');
+  $('lBk').onclick = () => menu();
+  code();
+}
+
+const RGR = ['Όλμοι', 'Πυροβολικό', 'Κατευθυνόμενα (επιφ.)', 'Ναυτικό', 'Αεροσκάφος', 'Ελικόπτερο'];
+const redW = () => { const n = store.get('red', ''); return REDS.find(r => r[1] === n) || null; };
+function redsSheet() {
+  const G = window.LANG !== 'en';
+  sheet(`<h3>⚠ REDs — αποστάσεις κινδύνου</h3>
+  <div class="card" style="font-size:12px;line-height:1.5" data-notr>${G ? `<b class="dc">ΜΟΝΟ ΓΙΑ ΜΑΧΗ.</b> Απόσταση από το σημείο πρόσκρουσης όπου υπάρχει 0,1% πιθανότητα σοβαρού τραυματισμού (1 στα 1000). Για εκπαίδευση ισχύουν οι κανόνες του πεδίου βολής.<br>
+  Τιμές σε μέτρα: <b>όρθιος / πρηνής / πρηνής προφυλαγμένος</b>. Στο πυροβολικό ανά βεληνεκές (1/3, 2/3, max). Όπου λείπει πρηνής, χρησιμοποίησε την τιμή όρθιου.<br>
+  <b>DANGER CLOSE:</b> πυροβολικό/όλμοι 600 m, ναυτικό 750 m. Αεροσκάφη/ελικόπτερα: η τιμή του όρθιου.` : `<b class="dc">COMBAT USE ONLY.</b> Distance from the point of impact with a 0.1% probability of serious injury (1 in 1000). For training, range rules apply.<br>
+  Values in meters: <b>standing / prone / prone protected</b>. Artillery by range (1/3, 2/3, max). Where prone is missing, use the standing value.<br>
+  <b>DANGER CLOSE:</b> artillery/mortars 600 m, naval 750 m. Aircraft/helicopters: the standing value.`}</div>
+  <input id="rq" type="search" placeholder="Αναζήτηση, π.χ. GBU-12, 81, Hellfire" autocapitalize="off">
+  <div class="muted" style="font-size:12px;margin:6px 0">Πάτα ένα όπλο για να το βάλεις στις φόρμες: δείχνει τον κύκλο του στον χάρτη και προειδοποιεί αν είσαι πολύ κοντά.</div>
+  <div id="rl"></div><button class="b" id="rBk" style="width:100%;margin-top:10px">← Πίσω</button>`);
+  const draw = () => {
+    const s = $('rq').value.trim().toLowerCase(), w = redW();
+    $('rl').innerHTML = (w ? `<button class="b" id="rClr" style="width:100%;margin-bottom:8px">✕ Χωρίς όπλο στις φόρμες (τώρα: ${esc(w[1])})</button>` : '') + RGR.map(g => {
+      const L = REDS.filter(r => r[0] === g && (!s || (r[0] + ' ' + r[1]).toLowerCase().includes(s)));
+      return L.length ? `<div class="grp" style="margin:12px 0 6px">${esc(g)}</div>` + L.map(r => `<button class="card rw${w && w[1] === r[1] ? ' on' : ''}" data-n="${esc(r[1])}"><div class="bt" data-notr>${esc(r[1])}<span class="bk">DC ${r[2]} m</span></div><div class="bd" data-notr>${esc(r[3])}</div>${w && w[1] === r[1] ? '<div class="bg">✔ Επιλεγμένο για τις φόρμες</div>' : ''}</button>`).join('') : '';
+    }).join('');
+  };
+  $('rq').oninput = draw;
+  $('rl').onclick = e => { if (e.target.closest('#rClr')) { store.set('red', ''); draw(); return; } const b = e.target.closest('[data-n]'); if (!b) return; store.set('red', b.dataset.n); toast('Επιλέχθηκε: ' + b.dataset.n); draw(); };
+  $('rBk').onclick = () => menu();
+  draw();
+}
+
 let lastCat = null;
 function menu(cat) {
   lastCat = cat || null;
@@ -771,14 +883,14 @@ function menu(cat) {
   const root = b('mOl', '🧭 Observer line-up', 'Προς JTAC: θέση, στάση, σήμανση, εξοπλισμός')
     + b('c_jfo', SUBCAT.jfo, 'Situation update, target brief, BDA')
     + b('c_art', SUBCAT.art, 'Call for Fire, διορθώσεις, end of mission') + b('c_air', SUBCAT.air, 'Check-in, CAS 9-line, BDA, abort') + b('c_heli', SUBCAT.heli, 'RW CAS 5-line, CCA NATO, check-in, attack') + b('c_med', SUBCAT.med, 'MEDEVAC 9-line') + b('c_rep', SUBCAT.rep, 'SALUTE, BDA')
-    + '<div class="grp" style="margin:14px 0 6px">Εργαλεία</div>' + b('mH', '⏱ Ιστορικό', 'Τα μηνύματα που έχεις ετοιμάσει') + b('tPol', '🧭 Στόχος με πυξίδα', 'Αζιμούθιο + απόσταση → MGRS στόχου') + b('tConv', '📏 Μετατροπές', 'Mils/μοίρες, MGRS/lat-long, απόσταση με mils') + b('mP', '📌 Σημεία', 'IP/BP και γνωστά σημεία για τις φόρμες') + (isApp() ? '' : b('mI', '⬇ Εγκατάσταση εφαρμογής', 'Βάλε το Support στο κινητό σαν κανονική εφαρμογή'));
+    + '<div class="grp" style="margin:14px 0 6px">Εργαλεία</div>' + b('mH', '⏱ Ιστορικό', 'Τα μηνύματα που έχεις ετοιμάσει') + b('tPol', '🧭 Στόχος με πυξίδα', 'Αζιμούθιο + απόσταση → MGRS στόχου') + b('tConv', '📏 Μετατροπές', 'Mils/μοίρες, MGRS/lat-long, απόσταση με mils') + b('tBrv', '📖 Brevity', 'Λεξικό όρων με αναζήτηση: TALLY, CONTACT, CLEARED HOT…') + b('tLas', '⚡ Laser', 'Κωδικός PRF, ζώνες επίθεσης, κλήσεις laser handoff') + b('tRed', '⚠ REDs — αποστάσεις κινδύνου', 'Danger close ανά όπλο, κύκλος στον χάρτη') + b('mP', '📌 Σημεία', 'IP/BP και γνωστά σημεία για τις φόρμες') + (isApp() ? '' : b('mI', '⬇ Εγκατάσταση εφαρμογής', 'Βάλε το Support στο κινητό σαν κανονική εφαρμογή'));
   sheet(`<div class="menu"><h3>${cat ? 'Support › ' + SUBCAT[cat] : '🎯 Support'}</h3>${cat ? SUB[cat]() + '<button class="b" id="mBack">← Πίσω</button>' : root}</div>`);
   if (!cat) document.body.classList.add('atmenu');
   const on = (id, f) => { if ($(id)) $(id).onclick = f; };
   Object.keys(SUBCAT).forEach(k => on('c_' + k, () => menu(k)));
   on('mBack', () => menu());
   on('mH', histSheet); on('mP', ptsSheet); on('mI', installApp); on('mS', settings);
-  on('mCv', casevacSheet); on('mSa', () => briefSheet('sal')); on('tPol', () => polarSheet()); on('tConv', convSheet);
+  on('mCv', casevacSheet); on('mSa', () => briefSheet('sal')); on('tPol', () => polarSheet()); on('tConv', convSheet); on('tBrv', () => brevSheet()); on('tLas', laserSheet); on('tRed', redsSheet);
   on('mCf', () => briefSheet('cff')); on('mAd', () => briefSheet('adj')); on('mEm', () => briefSheet('eom'));
   on('mCs', () => briefSheet('cas')); on('mOl', () => briefSheet('olu'));
   on('mSu', () => briefSheet('sit')); on('mJt', () => briefSheet('jtb')); on('mBd', () => briefSheet('bda')); on('mCk2', () => briefSheet('ack'));
@@ -1076,11 +1188,17 @@ function briefSheet(key, draft, pickId, pickLL) {
     if (O && T) rows.push(`Από ${oName}: <b>${pad3(magBrg(O, T))}° μαγν.</b> · <b>${gridMils(O, T)} mils</b> · <b>${fmtM(Geo.dist(O, T))}</b>`);
     if (I && T) rows.push(`IP/BP → στόχος: <b>${C.ipHdg}</b> μαγν. · <b>${fmtM(Geo.dist(I, T))}</b> (${(Geo.dist(I, T) / 1852).toFixed(1)} nm)`);
     if (O && T && A.fill && Object.values(A.fill).includes('friend')) rows.push(`Φίλιοι από στόχο: <b>${C.friend[0]} ${C.friend[1]}</b>`);
-    if (key === 'cff' && O && T && Geo.dist(O, T) < 600) rows.push(`<span class="dc">⚠ Κάτω από 600 m — DANGER CLOSE</span>`);
-    box._ov = T ? { T, O, I, oName: oName === 'παρατηρητή' ? 'Παρατηρητής' : 'Εγώ', rings: key === 'cff' ? [[600, '600 m · danger close', 1]] : [[500, '500 m'], [1000, '1 km']] } : null;
+    const W = redW(), dc = W ? W[2] : key === 'cff' ? 600 : 0, rd = W ? W[4] : 0, dOT = O && T ? Geo.dist(O, T) : null;
+    rows.push(`<div class="selw" style="margin:6px 0 2px"><select id="redSel"><option value="">REDs: διάλεξε όπλο για τον κύκλο κινδύνου</option>${REDS.map(r => `<option value="${esc(r[1])}" ${W && W[1] === r[1] ? 'selected' : ''}>${esc(r[1])} · ${r[0]} · DC ${r[2]} m</option>`).join('')}</select></div>`);
+    if (dOT != null && rd && dOT < rd) rows.push(`<span class="dc">⚠ ${fmtM(dOT)} — μέσα στο RED του ${esc(W[1])} (${rd} m)</span>`);
+    if (dOT != null && dc && dOT < dc) rows.push(`<span class="dc">⚠ Κάτω από ${dc} m — DANGER CLOSE</span>`);
+    const rg = W ? (rd > dc ? [[dc, 'DC ' + dc + ' m', 1], [rd, 'RED ' + rd + ' m']] : rd === dc ? [[dc, 'DC / RED ' + dc + ' m', 1]] : [[dc, 'DC ' + dc + ' m', 1], [rd, 'RED ' + rd + ' m']]) : key === 'cff' ? [[600, '600 m · danger close', 1]] : [[500, '500 m'], [1000, '1 km']];
+    box._ov = T ? { T, O, I, oName: oName === 'παρατηρητή' ? 'Παρατηρητής' : 'Εγώ', rings: rg } : null;
     if (T) rows.push(`<button class="b" id="calcMap" style="margin-top:6px;width:100%">🗺 Δες τα στον χάρτη</button>`);
+    box.onchange = e => { if (e.target.id === 'redSel') store.set('red', e.target.value); };
     box.onclick = e => { if (e.target.closest('#calcMap') && box._ov) openMap('Παρατηρητής → στόχος', null, null, null, box._ov); };
-    box.innerHTML = rows.length ? rows.join('<br>').replace(/<br>(<button)/, '$1') + `<div class="x">Απόκλιση ${decl() > 0 ? '+' : ''}${decl()}° (Ρυθμίσεις)</div>` : '<span class="x">Διάλεξε στόχο (και θέση/IP) για αυτόματους υπολογισμούς</span>';
+    const html = rows.length > 1 ? rows.join('<br>').replace(/<br>(<button)/, '$1') + `<div class="x">Απόκλιση ${decl() > 0 ? '+' : ''}${decl()}° (Ρυθμίσεις)</div>` : '<span class="x">Διάλεξε στόχο (και θέση/IP) για αυτόματους υπολογισμούς</span>';
+    if (box._html !== html) { box._html = html; box.innerHTML = html; }
   };
   $('sheetBody').onchange = recalc; $('sheetBody').oninput = e => { if (/_d$|_o$/.test(e.target.id)) recalc(); };
   recalc();
@@ -1246,5 +1364,5 @@ let instEv = null; addEventListener('beforeinstallprompt', e => { e.preventDefau
 addEventListener('appinstalled', () => { instEv = null; toast('Το Support εγκαταστάθηκε'); if (document.body.classList.contains('atmenu')) menu(); });
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
-<script src="i18n.js"></script><script src="icons.js"></script>
+<script src="ref.js"></script><script src="i18n.js"></script><script src="icons.js"></script>
 </body></html>
