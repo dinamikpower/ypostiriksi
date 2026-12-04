@@ -272,7 +272,7 @@ html.light .bw .bd,html.light .rw .bd{color:#4a535d}html.light .bw .bg,html.ligh
 .tbig{font:800 64px/1.1 ui-monospace,Menlo,monospace;text-align:center;margin:6px 0 2px;letter-spacing:1px}.tbig.hot,#totC.hot{color:#ff5050!important}.tbig.past{color:#8a94a0}
 .clp{height:6px;border-radius:3px;background:#2a2a2a;margin:12px 0 4px;overflow:hidden}.clp>div{height:100%;background:var(--g)}.cls{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--ln);border-radius:12px;margin-bottom:8px;cursor:pointer}.cls .t{font-weight:700}.cls .s{color:#9aa4b0;font-size:13px;margin-top:2px}.cls .clc{flex:0 0 30px;height:30px;border-radius:50%;border:2px solid #5a5a5a;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px}.cls.ok{opacity:.55}.cls.ok .clc{background:var(--g);border-color:var(--g);color:#000}.cls.nx{border-color:var(--g);box-shadow:0 0 0 1px var(--g) inset}.cls.nx .clc{border-color:var(--g);color:#7fd08a}.cls .cla{margin-top:8px;min-height:36px;padding:6px 12px;font-size:13px}html.light .clp{background:#e1e4e1}html.light .cls .s{color:#5b6570}
 #thm{flex-wrap:wrap}#thm .b{flex:1 1 40%}
-#pbar{display:flex;gap:8px;align-items:stretch;margin:-4px 0 14px;padding:8px;border:1px solid var(--g);border-radius:12px;background:#0d1a0d}#pbar>.b{flex:0 0 44px;min-height:52px;padding:0;font-size:26px;margin:0}#pbar>.b:disabled{opacity:.3}.pbt{flex:1;min-width:0;cursor:pointer}.pbk{font-size:11px;color:#7fd08a;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pbs{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:2px 0 5px}.pbl{height:4px;background:#2a2a2a;border-radius:2px;overflow:hidden}.pbl>div{height:100%;background:var(--g)}.pcard{font-size:15px;line-height:1.5;padding:14px;border:1px solid var(--ln);border-radius:12px;margin:8px 0 14px}html.light #pbar{background:#eef7ee}html.light .pbl{background:#e1e4e1}
+#pbar{display:flex;gap:8px;align-items:stretch;margin:-4px 0 14px;padding:8px;border:1px solid var(--g);border-radius:12px;background:#0d1a0d}#pbar>.b{flex:0 0 44px;min-height:52px;padding:0;font-size:26px;margin:0}#pbar>.b:disabled{opacity:.3}.pbt{flex:1;min-width:0;cursor:pointer}.pbk{font-size:11px;color:#7fd08a;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pbs{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:2px 0 5px}.pbl{height:4px;background:#2a2a2a;border-radius:2px;overflow:hidden}.pbl>div{height:100%;background:var(--g)}.pcard{font-size:15px;line-height:1.5;padding:14px;border:1px solid var(--ln);border-radius:12px;margin:8px 0 14px}.pw{border:1px solid #d08a1a;background:#2a1d08;color:#ffd27f;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.45;margin:0 0 10px}.psd{margin:0 0 10px}.psd>summary{cursor:pointer;color:#7fd08a;font-weight:700;font-size:14px;padding:6px 0;list-style-position:inside}.psay{font-family:ui-monospace,Menlo,monospace;white-space:pre-wrap;background:#0f0f0f;border:1px solid var(--ln);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.5;margin-top:4px;user-select:text}.cls .pw,.cls .psd{margin:8px 0 0;font-size:13px}html.light .pw{background:#fff4e0;color:#7a4a00}html.light .psay{background:#f4f5f4}html.light #pbar{background:#eef7ee}html.light .pbl{background:#e1e4e1}
 </style></head>
 <body>
 <div id="top"><button class="b" id="home" aria-label="Ρυθμίσεις">⚙</button><div class="ttl" id="ttl" style="white-space:nowrap;cursor:pointer" aria-label="Πίσω"></div><span class="chip" id="totC" style="display:none;cursor:pointer;color:#7fd08a" data-notr></span><span class="chip" id="gps">📍 GPS…</span></div>
@@ -1005,6 +1005,17 @@ const CHECKLISTS = {
     ['Κάλυψη', 'Take cover', 'Όλοι οι φίλιοι σε κάλυψη πριν την επίθεση.', 'All friendlies in cover before the attack.', ''],
     ['Σήμανση στόχου', 'Mark the target', 'Τροχιοδεικτικά, όλμοι, καπνός, ομαδικά όπλα.', 'Tracer, mortars, smoke, crew-served weapons.', ''],
     ['Προσβολή', 'Engage', 'Διορθώσεις ως κύρια κατεύθυνση + απόσταση από την τελευταία πρόσκρουση, μέχρι να επιτευχθεί ο σκοπός του διοικητή.', 'Corrections as cardinal direction + distance from the last impacts until the commander’s intent is met.', '']]],
+  ccp: ['🚁 CCA — ελικόπτερο', '🚁 CCA — helicopter', 'Close Combat Attack (NATO): από το check-in του ελικοπτέρου μέχρι την αποχώρησή του από το BP.', 'Close Combat Attack (NATO): from helicopter check-in to departure from the BP.', [
+    ['Check-in ελικοπτέρου', 'Helicopter check-in', 'Γράψε τι σου λέει: σύνθεση, θέση, οπλισμός, νυχτερινά μέσα, χρόνος στον σταθμό.', 'Write down what it passes: team, position, munitions, night equipment, station time.', 'b:cci'],
+    ['Situation update', 'Situation update', 'Απειλές, εχθρός, φίλιοι, κίνδυνοι στην περιοχή.', 'Threats, enemy, friendlies, hazards in the area.', 'b:sit'],
+    ['Holding area / Battle position', 'Holding area / Battle position', 'Δώσε HA ή BP εκτός απειλής, με θέα στον στόχο. Το ελικόπτερο δεν φεύγει από το BP χωρίς άδεια.', 'Give an HA or BP out of the threat, with sight of the target. The helicopter does not leave the BP without approval.', 'f:ptsSheet'],
+    ['CCA brief (κάρτα NATO)', 'CCA brief (NATO card)', 'Οι 5 γραμμές: warning order, θέση σου, θέση στόχου, περιγραφή, περιορισμοί.', 'The 5 lines: warning order, your position, target location, description, restrictions.', 'b:ccn'],
+    ['Readback', 'Readback', 'Το ελικόπτερο διαβάζει πίσω τη θέση του στόχου και τους περιορισμούς.', 'The helicopter reads back the target location and restrictions.', ''],
+    ['Σήμανση και correlation', 'Marking and correlation', 'Σήμανε τη θέση σου και τον στόχο. Περιέγραψε τον στόχο με FIDO: από ένα σημείο, προς μια κατεύθυνση, απόσταση, αντικείμενο.', 'Mark your position and the target. Talk on with FIDO: From a point, In a direction, Distance, Object.', ''],
+    ['«Attack when ready»', '“Attack when ready”', 'Όταν το ελικόπτερο έχει αναγνωρίσει τον στόχο και ξέρει πού είσαι.', 'When the helicopter has identified the target and knows where you are.', 'b:ccl'],
+    ['Παρακολούθηση της επίθεσης', 'Observe the attack', 'Παρακολούθησε τις προσκρούσεις. Διορθώσεις ως κατεύθυνση + μέτρα από την τελευταία πρόσκρουση.', 'Watch the impacts. Corrections as direction + metres from the last impact.', ''],
+    ['BDA', 'BDA', 'Αποτέλεσμα της προσβολής στο ελικόπτερο και στον διοικητή.', 'Result of the attack to the helicopter and the commander.', 'b:bda'],
+    ['Νέα επίθεση ή αποχώρηση', 'Re-attack or depart', 'Νέα επίθεση στον ίδιο ή άλλο στόχο, ή τέλος αποστολής και άδεια αποχώρησης από το BP.', 'Re-attack the same or another target, or end of mission and approval to leave the BP.', '']]],
   cff: ['🎯 Call for Fire', '🎯 Call for Fire', 'Πυροβολικό / όλμοι: από την κλήση μέχρι το τέλος αποστολής.', 'Artillery / mortars: from the call to end of mission.', [
     ['Observer ID και warning order', 'Observer ID and warning order', 'Ποιος καλεί και τι αποστολή (adjust fire / fire for effect).', 'Who is calling and the type of mission (adjust fire / fire for effect).', 'b:cff'],
     ['Θέση στόχου', 'Target location', 'Grid, polar ή shift από γνωστό σημείο.', 'Grid, polar or shift from a known point.', 'f:polarSheet'],
@@ -1031,6 +1042,62 @@ const CHECKLISTS = {
     ['Εξοπλισμός', 'Equipment', 'NVG, IR pointer, LRF / designator, IR strobe, chemlights, VS-17, GLINT, καπνοί, πυξίδα, GPS, ασύρματος, εφεδρικές μπαταρίες.', 'NVG, IR pointer, LRF / designator, IR strobe, chemlights, VS-17, GLINT, smoke, compass, GPS, radio, spare batteries.', ''],
     ['Εφαρμογή', 'App', 'Callsign στις Ρυθμίσεις, offline χάρτης της περιοχής, IP/BP στα Σημεία.', 'Callsign in Settings, offline map of the area, IP/BP in Points.', 'f:settings']]]
 };
+
+// Per step: what to say on the radio (English, filled with callsigns) and a safety warning [el, en].
+// {ME} = own callsign, {AC} = aircraft callsign (taken from the check-in / brief forms), {JTAC}, {FDC} = placeholders.
+const PSAY = {
+  jfo: {
+    0: { s: '“{JTAC}, this is {ME}. I am a JFO. Request to pass target information. Over.”' },
+    3: { w: ['Έλεγξε το grid δύο φορές (χάρτης και αποστασιόμετρο). Ένα λάθος ψηφίο σημαίνει άλλος στόχος.', 'Check the grid twice (map and rangefinder). One wrong digit means a different target.'] },
+    4: { s: '“{JTAC}, {ME}, friendlies are within ___ metres of the target. DANGER CLOSE.”', w: ['Αν φίλιοι είναι μέσα στα REDs, πες DANGER CLOSE. Την έγκριση τη δίνει ο διοικητής με τα αρχικά του, όχι εσύ.', 'If friendlies are inside the REDs, say DANGER CLOSE. The commander approves it with his initials, not you.'] },
+    6: { s: '“{JTAC}, {ME}, target will be marked by laser, code ____.”\n“{JTAC}, {ME}, target will be marked by ___ smoke.”' },
+    7: { s: '“From the ___ (known point), look ___ (direction), ___ metres, the ___ (object). That is the target.”', w: ['Μην προχωράς μέχρι ο JTAC / πιλότος να περιγράψει τον στόχο με δικά του λόγια και να ταιριάζει με αυτό που βλέπεις.', 'Do not continue until the JTAC / pilot describes the target in his own words and it matches what you see.'] },
+    8: { s: '“ABORT, ABORT, ABORT.”\n“{JTAC}, {ME}, from the last impact, ___ metres ___ (direction).”', w: ['Αν η επίθεση πάει σε λάθος στόχο ή προς φίλιους: ABORT ×3 αμέσως, χωρίς να ρωτήσεις κανέναν.', 'If the attack goes to the wrong target or towards friendlies: ABORT ×3 at once, without asking anyone.'] } },
+  cas: {
+    0: { s: '“{AC}, this is {ME}, proceed to ___ (CP/IP), maintain ___ (altitude). Advise ready for check-in.”' },
+    1: { s: '“{AC}, this is {ME}, loud and clear. Send your check-in.”' },
+    3: { s: '“{AC}, game plan: Type ___ control, ___ (bomb on target / bomb on coordinate), ___ (ordnance), desired effect ___. Advise ready for 9-line.”' },
+    5: { s: '“Remarks: final attack heading ___ to ___. Laser code ____. Danger close, ___ (commander’s initials). Time on target ___.”', w: ['Danger close μόνο με έγκριση του διοικητή (αρχικά του) και αφού ενημερώσεις τους φίλιους.', 'Danger close only with the commander’s approval (his initials) and after warning the friendlies.'] },
+    6: { s: '“{AC}, {ME}, read back lines 4, 6 and restrictions.”\n“{AC}, readback correct.” / “Negative, line 6 is ___.”', w: ['Σύγκρινε το line 6 ψηφίο-ψηφίο με αυτό που έδωσες. Αν διαφέρει έστω και ένα ψηφίο, διόρθωσέ το.', 'Compare line 6 digit by digit with what you passed. If even one digit differs, correct it.'] },
+    7: { s: '“From the ___ (known point), look ___ (direction), ___ metres, the ___ (object). Call CONTACT.”', w: ['Ποτέ CLEARED HOT αν ο πιλότος δεν έχει περιγράψει σωστά και τον στόχο και τους φίλιους.', 'Never CLEARED HOT unless the pilot has correctly described both the target and the friendlies.'] },
+    8: { s: 'Πιλότος / Pilot: “{AC}, IN from the ___.”\n“{AC}, CLEARED HOT.” / “{AC}, CONTINUE DRY.” / “ABORT, ABORT, ABORT.”', w: ['CLEARED HOT μόνο όταν ο πιλότος είπε IN, έρχεται από τη σωστή κατεύθυνση και στοχεύει τον σωστό στόχο. Σε κάθε αμφιβολία: ABORT.', 'CLEARED HOT only when the pilot has called IN, is on the right heading and is on the right target. When in doubt: ABORT.'] },
+    9: { s: '“{AC}, good hits.” / “{AC}, from the last impact, ___ metres ___, re-attack.”' },
+    11: { s: '“{AC}, this is {ME}, proceed to ___. Thanks for the support.”' } },
+  noj: {
+    0: { s: '“{AC}, this is {ME}. I am not a JTAC. I am a JFO. Request CAS. Over.”' },
+    1: { s: '“___ (higher), this is {ME}, request a JTAC or FAC(A) on this net. Over.”' },
+    3: { s: '“{AC}, friendlies at ___. Target ___ metres ___ (direction) from friendlies. Target is ___, elevation ___.”' },
+    4: { s: '“{AC}, request a visual recon pass over the target area. Friendlies marked by ___. Target marked by ___.”' },
+    5: { s: '“{AC}, if you hear ABORT ABORT ABORT, stop the attack. Corrections will be direction and distance from the last impact.”' },
+    6: { w: ['Όλοι οι φίλιοι σε κάλυψη πριν το αεροσκάφος επιτεθεί.', 'All friendlies in cover before the aircraft attacks.'] },
+    7: { s: '“{AC}, marking the target now with ___. Call CONTACT the mark.”' },
+    8: { s: '“{AC}, from the mark, ___ metres ___ (direction). That is the target.”\n“ABORT, ABORT, ABORT.”', w: ['Χωρίς JTAC δεν δίνεις CLEARED HOT. Εσύ περιγράφεις, σημαίνεις και κάνεις ABORT αν κινδυνεύουν φίλιοι. Τη ρίψη την αποφασίζει το πλήρωμα.', 'Without a JTAC you do not give CLEARED HOT. You describe, mark and ABORT if friendlies are at risk. The aircrew decides to release.'] } },
+  cff: {
+    1: { w: ['Έλεγξε το grid δύο φορές. Αν οι φίλιοι είναι πιο κοντά από 600 m (πυροβολικό/όλμοι) ή 750 m (ναυτικό), η αποστολή είναι DANGER CLOSE.', 'Check the grid twice. If friendlies are closer than 600 m (artillery/mortars) or 750 m (naval), the mission is DANGER CLOSE.'] },
+    3: { s: '“At my command.” / “When ready.” / “Time on target ___.”' },
+    4: { s: 'Διάβασε πίσω το MTO όπως το άκουσες. / Read the MTO back exactly as received.' },
+    5: { s: 'FDC: “Shot, over.” → “Shot, out.”\nFDC: “Splash, over.” → “Splash, out.”' },
+    6: { w: ['Σε danger close: οι πρώτες βολές μακριά από τους φίλιους και μετά μικρές διορθώσεις προς τα μέσα (Drop 100 → Drop 50). Ποτέ μεγάλο άλμα προς τους φίλιους.', 'Danger close: first rounds away from the friendlies, then small corrections inwards (Drop 100 → Drop 50). Never a big jump towards the friendlies.'] },
+    7: { s: '“{FDC}, this is {ME}, fire for effect. Over.”' } },
+  med: {
+    0: { w: ['Πρώτα επιβολή πυρός. Ένας ακόμα τραυματίας δεν βοηθάει κανέναν.', 'Fire superiority first. One more casualty helps nobody.'] },
+    4: { s: '“___ (aircraft), this is {ME}, HLZ marked by smoke. Identify colour.”\nΠιλότος / Pilot: “I see green smoke.” → “Green confirmed. Wind from ___.”', w: ['Μην πεις πρώτος το χρώμα του καπνού. Άφησε τον πιλότο να το αναγνωρίσει και μετά επιβεβαίωσε.', 'Do not say the smoke colour first. Let the pilot identify it, then confirm.'] } },
+  ccp: {
+    0: { s: '“{AC}, this is {ME}, loud and clear. Send your check-in.”' },
+    2: { s: '“{AC}, this is {ME}, proceed to BP ___, hold. Advise when set.”', w: ['Το BP πρέπει να είναι εκτός εμβέλειας της απειλής και να μην περνάει πάνω από φίλιους.', 'The BP must be outside the threat range and must not overfly friendlies.'] },
+    3: { w: ['Αν δεν είσαι JTAC / FAC, πες «I AM NOT A FAC» στη γραμμή 1.', 'If you are not a JTAC / FAC, say “I AM NOT A FAC” in line 1.'] },
+    4: { s: '“{AC}, {ME}, read back target location and restrictions.”\n“{AC}, readback correct.” / “Negative, target location is ___.”', w: ['Σύγκρινε τη θέση του στόχου ψηφίο-ψηφίο με αυτή που έδωσες.', 'Compare the target location digit by digit with what you passed.'] },
+    5: { s: '“{AC}, marking my position with ___. Call VISUAL.”\n“{AC}, marking the target with ___. Call CONTACT the mark.”\n“From the ___ (known point), look ___ (direction), ___ metres, the ___ (object). That is the target.”', w: ['Το ελικόπτερο πρέπει να σου πει πού είσαι εσύ και πού είναι ο στόχος, πριν από οτιδήποτε άλλο.', 'The helicopter must tell you where you are and where the target is before anything else.'] },
+    6: { s: '“{AC}, that is your target. Attack when ready.”', w: ['Μόνο αφού το ελικόπτερο πει ότι αναγνώρισε τον στόχο ΚΑΙ ότι βλέπει τη θέση σου.', 'Only after the helicopter reports target identified AND has your position.'] },
+    7: { s: '“ABORT, ABORT, ABORT.”\n“{AC}, from the last impact, ___ metres ___ (direction).”', w: ['Αν τα πυρά πάνε προς φίλιους ή σε λάθος στόχο: ABORT ×3 αμέσως.', 'If fire goes towards friendlies or the wrong target: ABORT ×3 at once.'] },
+    9: { s: '“{AC}, re-attack, same target.”\n“{AC}, end of mission. Cleared to depart BP. Thanks for the support.”' } }
+};
+function psayFill(t) { const P = procGet(), ac = P && P.pd && P.pd.ac; return esc(t).replace(/\{ME\}/g, esc(me.callsign) || '[callsign]').replace(/\{AC\}/g, ac ? esc(ac) : '[aircraft]').replace(/\{JTAC\}/g, '[JTAC]').replace(/\{FDC\}/g, '[FDC]'); }
+function psayHtml(key, i, open) {
+  const x = (PSAY[key] || {})[i]; if (!x) return '';
+  const G = window.LANG !== 'en';
+  return (x.w ? `<div class="pw" data-notr>⚠ ${G ? x.w[0] : x.w[1]}</div>` : '') + (x.s ? `<details class="psd"${open ? ' open' : ''} data-notr><summary>📻 ${G ? 'Τι λες στον ασύρματο' : 'What to say on the radio'}</summary><div class="psay">${psayFill(x.s)}</div></details>` : '');
+}
 const CL_FN = { ramrodSheet: () => ramrodSheet(), polarSheet: () => polarSheet(), redsSheet: () => redsSheet(), laserSheet: () => laserSheet(), timerSheet: () => timerSheet(), casevacSheet: () => casevacSheet(), ptsSheet: () => ptsSheet(), settings: () => settings() };
 function checklistMenu(back) {
   const G = window.LANG !== 'en';
@@ -1045,9 +1112,10 @@ function checklistSheet(key, back) {
   const next = S.findIndex((_, i) => !done.has(i));
   sheet(`<h3 data-notr>${G ? C[0] : C[1]}</h3><div class="muted" style="font-size:12px" data-notr>${G ? C[2] : C[3]}</div>
   <div class="clp"><div style="width:${Math.round(done.size / S.length * 100)}%"></div></div><div class="muted" style="font-size:12px;text-align:right;margin-bottom:6px" data-notr>${done.size}/${S.length}${done.size === S.length ? (G ? ' · ολοκληρώθηκε' : ' · complete') : ''}</div>
-  ${S.map((s, i) => `<div class="cls${done.has(i) ? ' ok' : ''}${i === next ? ' nx' : ''}" data-i="${i}" data-notr><div class="clc">${done.has(i) ? '✓' : i + 1}</div><div class="grow"><div class="t">${G ? s[0] : s[1]}</div><div class="s">${G ? s[2] : s[3]}</div>${s[4] ? `<button class="b cla" data-a="${s[4]}">${G ? 'Άνοιγμα' : 'Open'} →</button>` : ''}</div></div>`).join('')}
+  ${S.map((s, i) => `<div class="cls${done.has(i) ? ' ok' : ''}${i === next ? ' nx' : ''}" data-i="${i}" data-notr><div class="clc">${done.has(i) ? '✓' : i + 1}</div><div class="grow"><div class="t">${G ? s[0] : s[1]}</div><div class="s">${G ? s[2] : s[3]}</div>${psayHtml(key, i, false)}${s[4] ? `<button class="b cla" data-a="${s[4]}">${G ? 'Άνοιγμα' : 'Open'} →</button>` : ''}</div></div>`).join('')}
   <div class="row" style="margin-top:12px"><button class="b" id="clR">↺ Από την αρχή</button><button class="b" id="clB">← Πίσω</button></div>`);
   $('sheetBody').querySelectorAll('.cls').forEach(el => el.onclick = e => {
+    if (e.target.closest('details')) return;
     const a = e.target.closest('[data-a]');
     if (a) { const [t, v] = a.dataset.a.split(':'); if (!done.has(+el.dataset.i)) { done.add(+el.dataset.i); store.set('cl_' + key, [...done]); } return t === 'b' ? briefSheet(v) : CL_FN[v](); }
     const i = +el.dataset.i; done.has(i) ? done.delete(i) : done.add(i); store.set('cl_' + key, [...done]); const y = scrollY; checklistSheet(key, back); scrollTo(0, y);
@@ -1071,7 +1139,7 @@ function procGo(i) {
 function procNext() { const P = procGet(); if (!P) return; if (!P.done.includes(P.i)) P.done.push(P.i); procSet(P); procGo(P.i + 1); }
 function procCard() {
   const P = procGet(), G = window.LANG !== 'en', s = CHECKLISTS[P.key][4][P.i];
-  sheet(`<h3 data-notr>${G ? s[0] : s[1]}</h3><div class="pcard" data-notr>${G ? s[2] : s[3]}</div><button class="b on" id="pcOk" style="width:100%">✓ Έγινε — επόμενο βήμα →</button>`);
+  sheet(`<h3 data-notr>${G ? s[0] : s[1]}</h3><div class="pcard" data-notr>${G ? s[2] : s[3]}</div>${psayHtml(P.key, P.i, true)}<button class="b on" id="pcOk" style="width:100%">✓ Έγινε — επόμενο βήμα →</button>`);
   $('pcOk').onclick = procNext;
 }
 function procOverview() {
@@ -1098,13 +1166,15 @@ function procSummary() {
   if ($('psC')) $('psC').onclick = async () => { try { if (navigator.share) await navigator.share({ text: all }); else { await navigator.clipboard.writeText(all); toast('Αντιγράφηκε'); } } catch (e) {} };
   $('psO').onclick = procOverview; $('psX').onclick = procEnd;
 }
-function procEnd() { const P = procGet(); procSet(null); lastCat = null; if ($('pbar')) $('pbar').remove(); menu(P && P.back ? P.back : undefined); }
+function procEnd() { const P = procGet(); procSet(null); lastCat = null; if ($('pbar')) $('pbar').remove(); if ($('pbx')) $('pbx').remove(); menu(P && P.back ? P.back : undefined); }
 function procBar() {
   const P = procGet(), sb = $('sheetBody'); if (!P || !sb || $('pbar')) return;
   const G = window.LANG !== 'en', C = CHECKLISTS[P.key], S = C[4], s = S[P.i] || S[S.length - 1];
   const d = document.createElement('div'); d.id = 'pbar'; d.setAttribute('data-notr', '');
   d.innerHTML = `<button class="b" id="pbP" aria-label="Προηγούμενο" ${P.i ? '' : 'disabled'}>‹</button><div class="pbt" id="pbT"><div class="pbk">${G ? C[0] : C[1]} · ${Math.min(P.i + 1, S.length)}/${S.length}</div><div class="pbs">${G ? s[0] : s[1]}</div><div class="pbl"><div style="width:${Math.round(P.done.length / S.length * 100)}%"></div></div></div><button class="b on" id="pbN" aria-label="Επόμενο">›</button>`;
   sb.prepend(d);
+  const ex = !s[4] ? '' : psayHtml(P.key, Math.min(P.i, S.length - 1), false);
+  if (ex) { const e = document.createElement('div'); e.id = 'pbx'; e.innerHTML = ex; d.after(e); }
   $('pbP').onclick = () => procGo(P.i - 1); $('pbN').onclick = procNext; $('pbT').onclick = procOverview;
 }
 // Is the open form the one the current step asks for? Then a finished message completes the step.
@@ -1118,7 +1188,7 @@ function procAfter(form) {
   b.textContent = n ? `${G ? 'Επόμενο' : 'Next'}: ${G ? n[0] : n[1]} →` : (G ? '✓ Τέλος διαδικασίας →' : '✓ Finish procedure →');
   b.onclick = () => procGo(P.i + 1);
   const r = $('rRadio'); if (r) r.before(b);
-  const pb = $('pbar'); if (pb) { pb.remove(); procBar(); }
+  const pb = $('pbar'); if (pb) { pb.remove(); if ($('pbx')) $('pbx').remove(); procBar(); }
 }
 
 let lastCat = null;
@@ -1132,7 +1202,7 @@ function menu(cat) {
     art: () => b('kF', '▶ Έναρξη Call for Fire', 'Οδηγός βήμα-βήμα: κλήση → διορθώσεις → end of mission') + b('mCf', '🎯 Call for Fire — Πυροβολικό / Όλμοι', 'Παρατηρητής → FDC') + b('mAd', '🎯 Διορθώσεις βολής', 'Left/Right, Add/Drop') + b('mEm', '🎯 End of mission', 'Τέλος αποστολής + BDA'),
     jfo: () => b('kJ', '▶ Έναρξη JFO → JTAC', 'Οδηγός βήμα-βήμα: line-up → situation → target brief → BDA') + b('mSu', '📋 Situation update (TEFACHR)', 'Βήμα 1 · Απειλή, εχθρός, φίλιοι, πυροβολικό, κίνδυνοι') + b('mJt', '🎯 JFO target brief', 'Βήμα 2 · Γραμμές 4–8 + remarks / restrictions') + b('mBd', '💥 BDA (SALT-R)', 'Βήμα 3 · Αποτέλεσμα της προσβολής'),
     air: () => b('kA', '▶ Έναρξη CAS (JTAC)', 'Οδηγός βήμα-βήμα: check-in → brief → attack → BDA') + b('kN', '▶ CAS χωρίς JTAC', 'Οδηγός JFIRE όταν δεν υπάρχει JTAC / FAC(A)') + b('mCk2', '✈ Check-in αεροσκάφους', 'Τι λέει το αεροσκάφος: οπλισμός, playtime, abort code') + b('mCs', '✈ CAS 9-line', 'Game plan + 9-line') + b('mBd', '💥 BDA (SALT-R)', 'Αποτέλεσμα της προσβολής') + b('mAb', '✖ ABORT ABORT ABORT', 'Διακοπή εμπλοκής αμέσως'),
-    heli: () => b('mC5', '🚁 RW CAS 5-line', 'Ελικόπτερο υπό JTAC') + b('mCc', '🚁 CCA — κάρτα NATO (παρατηρητής)', '5 γραμμές') + b('mCk', '🚁 CCA check-in από ελικόπτερο', 'Συγκέντρωση πληροφοριών αεροσκάφους') + b('mCl', '🚁 CCA — «Attack when ready»', 'That is your target…') + b('mCa', '🚁 Army attack aviation / SOF CFF', 'Κλήση πυρός σε ελικόπτερο') + b('mAb', '✖ ABORT ABORT ABORT', 'Διακοπή εμπλοκής αμέσως'),
+    heli: () => b('kC', '▶ Έναρξη CCA', 'Οδηγός βήμα-βήμα: check-in → BP → brief → attack → BDA') + b('mC5', '🚁 RW CAS 5-line', 'Ελικόπτερο υπό JTAC') + b('mCc', '🚁 CCA — κάρτα NATO (παρατηρητής)', '5 γραμμές') + b('mCk', '🚁 CCA check-in από ελικόπτερο', 'Συγκέντρωση πληροφοριών αεροσκάφους') + b('mCl', '🚁 CCA — «Attack when ready»', 'That is your target…') + b('mCa', '🚁 Army attack aviation / SOF CFF', 'Κλήση πυρός σε ελικόπτερο') + b('mAb', '✖ ABORT ABORT ABORT', 'Διακοπή εμπλοκής αμέσως'),
     med: () => b('kM', '▶ Έναρξη τραυματία / MEDEVAC', 'Οδηγός βήμα-βήμα: ασφάλεια → MIST → 9-line → HLZ') + b('mCv', '🚑 MEDEVAC 9-line', 'Ασθενείς, εξοπλισμός, ασφάλεια, σήμανση') + b('mMi', '🩹 MIST AT', 'Τραυματίας: μηχανισμός, τραύματα, ζωτικά σημεία, θεραπεία'),
     calc: () => b('tPol', '🧭 Στόχος με πυξίδα', 'Αζιμούθιο + απόσταση → MGRS στόχου') + b('tConv', '📏 Μετατροπές', 'Mils/μοίρες, MGRS/lat-long, απόσταση με mils') + b('tTot', '⏱ TOT / TTT', 'Χρονόμετρο ώρας πρόσκρουσης με ειδοποιήσεις') + b('tRam', '🔒 RAMROD', 'Κωδικοποίηση grid / συχνότητας, authentication, abort code'),
     ref: () => b('tChk', '✅ Checklist πριν την αποστολή', 'Pre-combat checks: γραφικά, σήμανση, laser, επικοινωνίες, εξοπλισμός') + b('tBrv', '📖 Brevity', 'Λεξικό όρων με αναζήτηση: TALLY, CONTACT, CLEARED HOT…') + b('tLas', '⚡ Laser', 'Κωδικός PRF, ζώνες επίθεσης, κλήσεις laser handoff') + b('tRed', '⚠ REDs — αποστάσεις κινδύνου', 'Danger close ανά όπλο, κύκλος στον χάρτη'),
@@ -1148,7 +1218,7 @@ function menu(cat) {
   Object.keys(SUBCAT).forEach(k => on('c_' + k, () => menu(k)));
   on('mBack', () => menu());
   on('mH', histSheet); on('mP', ptsSheet); on('mI', installApp); on('mS', settings);
-  on('mCv', casevacSheet); on('mSa', () => briefSheet('sal')); on('tPol', () => polarSheet()); on('tConv', convSheet); on('tBrv', () => brevSheet()); on('tLas', laserSheet); on('tRed', redsSheet); on('tRam', ramrodSheet); on('tChk', () => checklistSheet('pre', 'ref')); on('kJ', () => procStart('jfo', 'jfo')); on('kA', () => procStart('cas', 'air')); on('kN', () => procStart('noj', 'air')); on('kF', () => procStart('cff', 'art')); on('kM', () => procStart('med', 'med')); on('tTot', timerSheet); on('mSp', () => briefSheet('spr')); on('mSi', () => briefSheet('sit2')); on('mUx', () => briefSheet('uxo')); on('mMi', () => briefSheet('mist'));
+  on('mCv', casevacSheet); on('mSa', () => briefSheet('sal')); on('tPol', () => polarSheet()); on('tConv', convSheet); on('tBrv', () => brevSheet()); on('tLas', laserSheet); on('tRed', redsSheet); on('tRam', ramrodSheet); on('tChk', () => checklistSheet('pre', 'ref')); on('kJ', () => procStart('jfo', 'jfo')); on('kA', () => procStart('cas', 'air')); on('kN', () => procStart('noj', 'air')); on('kF', () => procStart('cff', 'art')); on('kM', () => procStart('med', 'med')); on('kC', () => procStart('ccp', 'heli')); on('tTot', timerSheet); on('mSp', () => briefSheet('spr')); on('mSi', () => briefSheet('sit2')); on('mUx', () => briefSheet('uxo')); on('mMi', () => briefSheet('mist'));
   on('mCf', () => briefSheet('cff')); on('mAd', () => briefSheet('adj')); on('mEm', () => briefSheet('eom'));
   on('mCs', () => briefSheet('cas')); on('mOl', () => briefSheet('olu'));
   on('mSu', () => briefSheet('sit')); on('mJt', () => briefSheet('jtb')); on('mBd', () => briefSheet('bda')); on('mCk2', () => briefSheet('ack'));
@@ -1521,6 +1591,7 @@ function briefSheet(key, draft, pickId, pickLL) {
     let last = '';
     const text = B.rt ? B.head + '\n\n' + B.rt(k => val(k, B.f[k][2])) : B.head + '\n' + B.f.map(([t, l, o], k) => { const tag = t.replace(/[*!~]/g, ''), ln = tag[0], hd = B.lines && ln !== last ? (last = ln, '\n' + B.lines[ln] + '\n') : ''; return `${hd}${B.lines ? tag.slice(1) ? tag.slice(1) + ') ' : '' : B.noTag ? '' : tag + ') '}${l}: ${val(k, o) || '—'}`; }).join('\n');
     B.f.forEach(([t, l, o], k) => { if (o !== 'T') return; const g = val(k, o); if (PK.test(l) && !/friend/i.test(l)) procKeep('tgt', g); else if (OB.test(l)) procKeep('obs', g); });
+    B.f.forEach(([t, l, o], k) => { if (/^Aircraft callsign/i.test(l)) { const c = val(k, o); const P = procGet(); if (P && c) { P.pd = P.pd || {}; P.pd.ac = c; procSet(P); } } });
     const d = collect(); hSave(B.title, text); showResult(B.title, text, () => briefSheet(key, d)); procAfter(key);
   };
 }
