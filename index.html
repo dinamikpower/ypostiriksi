@@ -189,7 +189,9 @@ label.tg{display:block;margin:0;padding:0;text-transform:none;letter-spacing:0;f
 .tg input:checked+span{background:#14231a;border-color:#7fd08a;color:#fff}
 .tg input:checked+span:before{content:'✓';color:#7fd08a;font-weight:900}
 #swb{position:fixed;left:6px;top:50%;margin-top:-26px;width:44px;height:52px;border-radius:12px;background:#7fd08a;color:#000;font:800 34px/48px sans-serif;text-align:center;z-index:2400;opacity:0;pointer-events:none}
-#mapv{position:fixed;inset:0;z-index:2500;background:#000;display:none}
+#mapv{position:fixed;left:0;right:0;top:0;height:100vh;height:100dvh;z-index:2500;background:#000;display:none;overflow:hidden}
+#mapv .leaflet-bottom{bottom:calc(env(safe-area-inset-bottom) + 128px)}
+#mbar{z-index:1100!important}#mtop{z-index:1100!important}
 #lmap{position:absolute;inset:0;background:#111}
 #mcross{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;pointer-events:none;z-index:600}
 #mcross:before,#mcross:after{content:'';position:absolute;background:#ff3b30;box-shadow:0 0 0 1px #000}
@@ -431,6 +433,7 @@ function mapRead() {
 }
 function openMap(title, cb, start, cancel, ov) {
   if (typeof L === 'undefined') { toast('Ο χάρτης δεν φορτώθηκε'); return; }
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); // close the keyboard first
   mapCb = cb; mapCancel = cancel || null; $('mT').textContent = title; $('mapv').style.display = 'block'; $('mOk').style.display = cb ? '' : 'none'; $('mX').textContent = cb ? '✕ Άκυρο' : '✕ Κλείσιμο';
   if (!LM) {
     LM = L.map('lmap', { zoomControl: false, attributionControl: true });
@@ -450,8 +453,12 @@ function openMap(title, cb, start, cancel, ov) {
   if (cur) L.circleMarker([cur.lat, cur.lon], { radius: 8, color: '#fff', weight: 2, fillColor: '#3aa0ff', fillOpacity: 1 }).addTo(Lpts);
   Lov.clearLayers(); ovNow = ov && !cb ? ov : null; $('mcross').style.display = ov && !cb ? 'none' : '';
   if (ov) drawOverlay(ov);
+  mapFit(); setTimeout(mapFit, 300);
   setTimeout(() => { LM.invalidateSize(); if (ov) { const b = [ov.T, ov.O, ov.I].filter(Boolean); if (b.length > 1) LM.fitBounds(L.latLngBounds(b).pad(0.25), { maxZoom: 17 }); else LM.setView(ov.T, 15); } mapRead(); }, 60);
 }
+// Fit the map to the visible area (Safari toolbars / keyboard), so the bottom buttons are always on screen
+function mapFit() { const v = window.visualViewport, m = $('mapv'); if (!v || m.style.display !== 'block') return; m.style.top = v.offsetTop + 'px'; m.style.height = v.height + 'px'; if (LM) LM.invalidateSize(); }
+if (window.visualViewport) { visualViewport.addEventListener('resize', mapFit); visualViewport.addEventListener('scroll', mapFit); }
 function closeMap() { $('mapv').style.display = 'none'; mapCb = null; }
 // Lines observer→target, IP→target and distance rings around the target
 function drawOverlay(ov) {
