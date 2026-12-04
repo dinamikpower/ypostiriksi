@@ -272,6 +272,7 @@ html.light .bw .bd,html.light .rw .bd{color:#4a535d}html.light .bw .bg,html.ligh
 .tbig{font:800 64px/1.1 ui-monospace,Menlo,monospace;text-align:center;margin:6px 0 2px;letter-spacing:1px}.tbig.hot,#totC.hot{color:#ff5050!important}.tbig.past{color:#8a94a0}
 .clp{height:6px;border-radius:3px;background:#2a2a2a;margin:12px 0 4px;overflow:hidden}.clp>div{height:100%;background:var(--g)}.cls{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--ln);border-radius:12px;margin-bottom:8px;cursor:pointer}.cls .t{font-weight:700}.cls .s{color:#9aa4b0;font-size:13px;margin-top:2px}.cls .clc{flex:0 0 30px;height:30px;border-radius:50%;border:2px solid #5a5a5a;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px}.cls.ok{opacity:.55}.cls.ok .clc{background:var(--g);border-color:var(--g);color:#000}.cls.nx{border-color:var(--g);box-shadow:0 0 0 1px var(--g) inset}.cls.nx .clc{border-color:var(--g);color:#7fd08a}.cls .cla{margin-top:8px;min-height:36px;padding:6px 12px;font-size:13px}html.light .clp{background:#e1e4e1}html.light .cls .s{color:#5b6570}
 #thm{flex-wrap:wrap}#thm .b{flex:1 1 40%}
+#pbar{display:flex;gap:8px;align-items:stretch;margin:-4px 0 14px;padding:8px;border:1px solid var(--g);border-radius:12px;background:#0d1a0d}#pbar>.b{flex:0 0 44px;min-height:52px;padding:0;font-size:26px;margin:0}#pbar>.b:disabled{opacity:.3}.pbt{flex:1;min-width:0;cursor:pointer}.pbk{font-size:11px;color:#7fd08a;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pbs{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:2px 0 5px}.pbl{height:4px;background:#2a2a2a;border-radius:2px;overflow:hidden}.pbl>div{height:100%;background:var(--g)}.pcard{font-size:15px;line-height:1.5;padding:14px;border:1px solid var(--ln);border-radius:12px;margin:8px 0 14px}html.light #pbar{background:#eef7ee}html.light .pbl{background:#e1e4e1}
 </style></head>
 <body>
 <div id="top"><button class="b" id="home" aria-label="Ρυθμίσεις">⚙</button><div class="ttl" id="ttl" style="white-space:nowrap;cursor:pointer" aria-label="Πίσω"></div><span class="chip" id="totC" style="display:none;cursor:pointer;color:#7fd08a" data-notr></span><span class="chip" id="gps">📍 GPS…</span></div>
@@ -394,7 +395,7 @@ const me = { get callsign() { return store.get('cs', ''); } };
 let cur = null, briefPick = null;
 const closeSheet = () => menu(), setMode = () => {};
 let tt; function toast(t, ms = 2600) { const e = $('toast'); e.textContent = '📍 ' + t; e.style.display = 'block'; clearTimeout(tt); tt = setTimeout(() => e.style.display = 'none', ms); }
-function sheet(h) { document.body.classList.remove('atmenu'); const sb = $('sheetBody'); sb.onchange = sb.oninput = null; sb.innerHTML = h; window.scrollTo(0, 0); }
+function sheet(h) { document.body.classList.remove('atmenu'); const sb = $('sheetBody'); sb.onchange = sb.oninput = null; sb.innerHTML = h; window.scrollTo(0, 0); procBar(); }
 // Date-time group in local time with its military zone letter (Greece: B in winter, C in summer), e.g. 041233BDEC26
 const dtg = (d = new Date()) => { const o = -d.getTimezoneOffset() / 60, z = o === 0 ? 'Z' : o > 0 && o <= 12 && o % 1 === 0 ? 'ABCDEFGHIKLM'[o - 1] : o < 0 && o >= -12 && o % 1 === 0 ? 'NOPQRSTUVWXY'[-o - 1] : 'J';
   return String(d.getDate()).padStart(2, '0') + String(d.getHours()).padStart(2, '0') + String(d.getMinutes()).padStart(2, '0') + z + ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'][d.getMonth()] + String(d.getFullYear()).slice(2); };
@@ -591,7 +592,7 @@ function showResult(title, text, edit) {
 }
 
 // History
-function hSave(title, text) { const h = store.get('hist', []); h.unshift({ t: Date.now(), title, text }); store.set('hist', h.slice(0, 40)); }
+function hSave(title, text) { const h = store.get('hist', []), P = procGet(); h.unshift(Object.assign({ t: Date.now(), title, text }, P ? { m: P.id } : {})); store.set('hist', h.slice(0, 40)); }
 function histSheet() {
   const h = store.get('hist', []);
   const fmt = t => new Date(t).toLocaleString('el-GR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
@@ -709,7 +710,7 @@ const compassStop = () => { if (typeof compOn === 'function') compOn(); compOn =
 function polarSheet() {
   const unit = store.get('pu', 'deg');
   sheet(`<h3>🧭 Στόχος με πυξίδα</h3><div class="muted" style="font-size:12px">Από τη θέση σου, το αζιμούθιο και την απόσταση βγαίνει το MGRS του στόχου.</div>
-  <label>Θέση παρατηρητή (MGRS ή σημείο)</label><div class="row"><input id="po" value="${cur ? esc(Geo.toMGRS(cur.lat, cur.lon)) : ''}" style="flex:1" list="poL"><button class="b ib" id="poMe" aria-label="Η θέση μου">📍</button><button class="b ib" id="poMap">🗺</button></div>
+  <label>Θέση παρατηρητή (MGRS ή σημείο)</label><div class="row"><input id="po" value="${esc((procGet() && procGet().pd && procGet().pd.obs) || (cur ? Geo.toMGRS(cur.lat, cur.lon) : ''))}" style="flex:1" list="poL"><button class="b ib" id="poMe" aria-label="Η θέση μου">📍</button><button class="b ib" id="poMap">🗺</button></div>
   <datalist id="poL">${savedPts().map(p => `<option value="${esc(p.n)}">`).join('')}</datalist>
   <label>Αζιμούθιο προς τον στόχο (μαγνητικό)</label><div class="row"><input id="pa" inputmode="decimal" placeholder="${unit === 'mil' ? 'π.χ. 1100' : 'π.χ. 062'}" style="flex:1"><div class="seg" id="pu" style="flex:0 0 auto"><button class="b ${unit === 'deg' ? 'on' : ''}" data-u="deg">°</button><button class="b ${unit === 'mil' ? 'on' : ''}" data-u="mil">mils</button></div></div>
   <button class="b" id="pc" style="width:100%;margin-top:6px">🧭 Μέτρηση με την πυξίδα του κινητού</button>
@@ -724,7 +725,7 @@ function polarSheet() {
   const calc = () => {
     const O = toLL($('po').value.trim()), a = parseFloat(($('pa').value || '').replace(',', '.')), d = parseFloat(($('pd').value || '').replace(',', '.'));
     if (!O || isNaN(a) || !(d > 0)) { res = null; $('pr').innerHTML = `<span class="x">${!O && $('po').value.trim() ? 'Λάθος θέση παρατηρητή' : 'Συμπλήρωσε θέση, αζιμούθιο και απόσταση'}</span>`; return; }
-    const mag = U === 'mil' ? a * 360 / 6400 : a, T = Geo.dest(O, norm(mag + decl()), d); res = { O, T, mag };
+    const mag = U === 'mil' ? a * 360 / 6400 : a, T = Geo.dest(O, norm(mag + decl()), d); res = { O, T, mag }; procKeep('obs', Geo.toMGRS(O[0], O[1])); procKeep('tgt', Geo.toMGRS(T[0], T[1]));
     $('pr').innerHTML = `<div class="res" data-notr>${esc(Geo.toMGRS(T[0], T[1]))}</div><div style="text-align:center">${pad3(mag)}° μαγν. · ${Math.round(norm(mag) * 6400 / 360) % 6400} mils · ${fmtM(d)}</div><div class="x" style="text-align:center">Απόκλιση ${decl() > 0 ? '+' : ''}${decl()}° (Ρυθμίσεις)</div>`;
   };
   $('sheetBody').oninput = $('sheetBody').onchange = calc;
@@ -1052,36 +1053,102 @@ function checklistSheet(key, back) {
     const i = +el.dataset.i; done.has(i) ? done.delete(i) : done.add(i); store.set('cl_' + key, [...done]); const y = scrollY; checklistSheet(key, back); scrollTo(0, y);
   });
   $('clR').onclick = () => { store.set('cl_' + key, []); checklistSheet(key, back); };
-  $('clB').onclick = () => { lastCat = null; checklistMenu(back); };
+  $('clB').onclick = () => { lastCat = null; key === 'pre' ? menu(back) : checklistMenu(back); };
+}
+
+// Guided procedure: a checklist that drives the forms. Bar on top shows the step; finishing a form moves to the next step.
+// Grids found along the way (observer, target) are carried into the next forms.
+const procGet = () => store.get('proc', null), procSet = p => store.set('proc', p);
+let curForm = null;
+function procStart(key, back) { procSet({ key, i: 0, done: [], id: Date.now(), back: back || null, pd: {} }); procGo(0); }
+function procGo(i) {
+  const P = procGet(); if (!P) return; const S = CHECKLISTS[P.key][4];
+  if (i >= S.length) return procSummary();
+  P.i = Math.max(0, i); procSet(P); lastCat = 'pr';
+  const s = S[P.i], [t, v] = (s[4] || ':').split(':');
+  if (t === 'b') briefSheet(v); else if (t === 'f') CL_FN[v](); else procCard();
+}
+function procNext() { const P = procGet(); if (!P) return; if (!P.done.includes(P.i)) P.done.push(P.i); procSet(P); procGo(P.i + 1); }
+function procCard() {
+  const P = procGet(), G = window.LANG !== 'en', s = CHECKLISTS[P.key][4][P.i];
+  sheet(`<h3 data-notr>${G ? s[0] : s[1]}</h3><div class="pcard" data-notr>${G ? s[2] : s[3]}</div><button class="b on" id="pcOk" style="width:100%">✓ Έγινε — επόμενο βήμα →</button>`);
+  $('pcOk').onclick = procNext;
+}
+function procOverview() {
+  const P = procGet(); if (!P) return menu();
+  const G = window.LANG !== 'en', C = CHECKLISTS[P.key], S = C[4], done = new Set(P.done);
+  lastCat = 'pr';
+  sheet(`<h3 data-notr>${G ? C[0] : C[1]}</h3><div class="muted" style="font-size:12px;margin-bottom:8px" data-notr>${G ? 'Πάτα ένα βήμα για να πας εκεί.' : 'Tap a step to go there.'}</div>
+  ${S.map((s, i) => `<div class="cls${done.has(i) ? ' ok' : ''}${i === P.i ? ' nx' : ''}" data-i="${i}" data-notr><div class="clc">${done.has(i) ? '✓' : i + 1}</div><div class="grow"><div class="t">${G ? s[0] : s[1]}</div><div class="s">${G ? s[2] : s[3]}</div></div></div>`).join('')}
+  <div class="row" style="margin-top:12px"><button class="b" id="poM">☰ Μενού</button><button class="b warn" id="poX">✕ Τέλος διαδικασίας</button></div>`);
+  $('sheetBody').querySelectorAll('.cls').forEach(e => e.onclick = () => procGo(+e.dataset.i));
+  $('poM').onclick = () => { lastCat = null; menu(); };
+  $('poX').onclick = procEnd;
+}
+function procSummary() {
+  const P = procGet(); if (!P) return menu();
+  const G = window.LANG !== 'en', C = CHECKLISTS[P.key];
+  const msgs = store.get('hist', []).filter(x => x.m === P.id).reverse();
+  const all = msgs.map(x => x.text).join('\n\n— — —\n\n');
+  lastCat = 'pr';
+  sheet(`<h3 data-notr>✓ ${G ? C[0] : C[1]}</h3><div class="muted" data-notr>${G ? 'Η διαδικασία ολοκληρώθηκε' : 'Procedure complete'} · ${P.done.length}/${C[4].length} ${G ? 'βήματα' : 'steps'} · ${msgs.length} ${G ? 'μηνύματα' : 'messages'}</div>
+  ${msgs.map(x => `<div class="li"><div class="grow"><div class="t">${esc(x.title)}</div><div class="s">${new Date(x.t).toTimeString().slice(0, 5)}</div></div></div>`).join('')}
+  ${msgs.length ? `<button class="b on" id="psC" style="width:100%;margin-top:12px">📋 Αντιγραφή όλων των μηνυμάτων</button>` : ''}
+  <div class="row" style="margin-top:10px"><button class="b" id="psO">← Βήματα</button><button class="b" id="psX">✓ Τέλος</button></div>`);
+  if ($('psC')) $('psC').onclick = async () => { try { if (navigator.share) await navigator.share({ text: all }); else { await navigator.clipboard.writeText(all); toast('Αντιγράφηκε'); } } catch (e) {} };
+  $('psO').onclick = procOverview; $('psX').onclick = procEnd;
+}
+function procEnd() { const P = procGet(); procSet(null); lastCat = null; if ($('pbar')) $('pbar').remove(); menu(P && P.back ? P.back : undefined); }
+function procBar() {
+  const P = procGet(), sb = $('sheetBody'); if (!P || !sb || $('pbar')) return;
+  const G = window.LANG !== 'en', C = CHECKLISTS[P.key], S = C[4], s = S[P.i] || S[S.length - 1];
+  const d = document.createElement('div'); d.id = 'pbar'; d.setAttribute('data-notr', '');
+  d.innerHTML = `<button class="b" id="pbP" aria-label="Προηγούμενο" ${P.i ? '' : 'disabled'}>‹</button><div class="pbt" id="pbT"><div class="pbk">${G ? C[0] : C[1]} · ${Math.min(P.i + 1, S.length)}/${S.length}</div><div class="pbs">${G ? s[0] : s[1]}</div><div class="pbl"><div style="width:${Math.round(P.done.length / S.length * 100)}%"></div></div></div><button class="b on" id="pbN" aria-label="Επόμενο">›</button>`;
+  sb.prepend(d);
+  $('pbP').onclick = () => procGo(P.i - 1); $('pbN').onclick = procNext; $('pbT').onclick = procOverview;
+}
+// Is the open form the one the current step asks for? Then a finished message completes the step.
+function procStepIs(form) { const P = procGet(); if (!P) return false; const s = CHECKLISTS[P.key][4][P.i]; return !!s && (s[4] === 'b:' + form || s[4] === 'f:' + form); }
+function procKeep(kind, grid) { const P = procGet(); if (!P || !grid || !toLL(grid)) return; P.pd = P.pd || {}; P.pd[kind] = grid; procSet(P); }
+function procAfter(form) {
+  const P = procGet(); if (!P || !procStepIs(form)) return;
+  if (!P.done.includes(P.i)) P.done.push(P.i); procSet(P);
+  const G = window.LANG !== 'en', S = CHECKLISTS[P.key][4], n = S[P.i + 1];
+  const b = document.createElement('button'); b.className = 'b on'; b.id = 'pNx'; b.style.cssText = 'width:100%;margin:0 0 10px'; b.setAttribute('data-notr', '');
+  b.textContent = n ? `${G ? 'Επόμενο' : 'Next'}: ${G ? n[0] : n[1]} →` : (G ? '✓ Τέλος διαδικασίας →' : '✓ Finish procedure →');
+  b.onclick = () => procGo(P.i + 1);
+  const r = $('rRadio'); if (r) r.before(b);
+  const pb = $('pbar'); if (pb) { pb.remove(); procBar(); }
 }
 
 let lastCat = null;
 function menu(cat) {
+  if (lastCat === 'pr' && procGet()) return procOverview();
   if (typeof lastCat === 'string' && lastCat.startsWith('cl:')) { const [, k, bk] = lastCat.split(':'); return checklistSheet(k, bk); }
   lastCat = cat || null;
   const b = (id, t, sub) => `<button class="b" id="${id}">${t}${sub ? `<div class="muted">${sub}</div>` : ''}</button>`;
   const SUBCAT = { jfo: '🧭 JFO → JTAC', art: '🎯 Πυροβολικό / Όλμοι', air: '✈ Αεροσκάφος', heli: '🚁 Ελικόπτερο', med: '🚑 Ιατρική', rep: '🔎 Αναφορές', calc: '📏 Υπολογισμοί', ref: '📖 Βοηθήματα' };
   const SUB = {
-    art: () => b('kF', '✅ Checklist — σειρά διαδικασίας', 'Βήμα-βήμα από την κλήση μέχρι το end of mission') + b('mCf', '🎯 Call for Fire — Πυροβολικό / Όλμοι', 'Παρατηρητής → FDC') + b('mAd', '🎯 Διορθώσεις βολής', 'Left/Right, Add/Drop') + b('mEm', '🎯 End of mission', 'Τέλος αποστολής + BDA'),
-    jfo: () => b('kJ', '✅ Checklist — σειρά διαδικασίας', 'Βήμα-βήμα από την επαφή με JTAC μέχρι το BDA') + b('mSu', '📋 Situation update (TEFACHR)', 'Βήμα 1 · Απειλή, εχθρός, φίλιοι, πυροβολικό, κίνδυνοι') + b('mJt', '🎯 JFO target brief', 'Βήμα 2 · Γραμμές 4–8 + remarks / restrictions') + b('mBd', '💥 BDA (SALT-R)', 'Βήμα 3 · Αποτέλεσμα της προσβολής'),
-    air: () => b('kA', '✅ Checklist — σειρά διαδικασίας', 'CAS execution template: check-in → brief → attack → BDA') + b('mCk2', '✈ Check-in αεροσκάφους', 'Τι λέει το αεροσκάφος: οπλισμός, playtime, abort code') + b('mCs', '✈ CAS 9-line', 'Game plan + 9-line') + b('mBd', '💥 BDA (SALT-R)', 'Αποτέλεσμα της προσβολής') + b('mAb', '✖ ABORT ABORT ABORT', 'Διακοπή εμπλοκής αμέσως'),
+    art: () => b('kF', '▶ Έναρξη Call for Fire', 'Οδηγός βήμα-βήμα: κλήση → διορθώσεις → end of mission') + b('mCf', '🎯 Call for Fire — Πυροβολικό / Όλμοι', 'Παρατηρητής → FDC') + b('mAd', '🎯 Διορθώσεις βολής', 'Left/Right, Add/Drop') + b('mEm', '🎯 End of mission', 'Τέλος αποστολής + BDA'),
+    jfo: () => b('kJ', '▶ Έναρξη JFO → JTAC', 'Οδηγός βήμα-βήμα: line-up → situation → target brief → BDA') + b('mSu', '📋 Situation update (TEFACHR)', 'Βήμα 1 · Απειλή, εχθρός, φίλιοι, πυροβολικό, κίνδυνοι') + b('mJt', '🎯 JFO target brief', 'Βήμα 2 · Γραμμές 4–8 + remarks / restrictions') + b('mBd', '💥 BDA (SALT-R)', 'Βήμα 3 · Αποτέλεσμα της προσβολής'),
+    air: () => b('kA', '▶ Έναρξη CAS (JTAC)', 'Οδηγός βήμα-βήμα: check-in → brief → attack → BDA') + b('kN', '▶ CAS χωρίς JTAC', 'Οδηγός JFIRE όταν δεν υπάρχει JTAC / FAC(A)') + b('mCk2', '✈ Check-in αεροσκάφους', 'Τι λέει το αεροσκάφος: οπλισμός, playtime, abort code') + b('mCs', '✈ CAS 9-line', 'Game plan + 9-line') + b('mBd', '💥 BDA (SALT-R)', 'Αποτέλεσμα της προσβολής') + b('mAb', '✖ ABORT ABORT ABORT', 'Διακοπή εμπλοκής αμέσως'),
     heli: () => b('mC5', '🚁 RW CAS 5-line', 'Ελικόπτερο υπό JTAC') + b('mCc', '🚁 CCA — κάρτα NATO (παρατηρητής)', '5 γραμμές') + b('mCk', '🚁 CCA check-in από ελικόπτερο', 'Συγκέντρωση πληροφοριών αεροσκάφους') + b('mCl', '🚁 CCA — «Attack when ready»', 'That is your target…') + b('mCa', '🚁 Army attack aviation / SOF CFF', 'Κλήση πυρός σε ελικόπτερο') + b('mAb', '✖ ABORT ABORT ABORT', 'Διακοπή εμπλοκής αμέσως'),
-    med: () => b('kM', '✅ Checklist — σειρά διαδικασίας', 'Ασφάλεια → πρώτες βοήθειες → MIST → 9-line → HLZ') + b('mCv', '🚑 MEDEVAC 9-line', 'Ασθενείς, εξοπλισμός, ασφάλεια, σήμανση') + b('mMi', '🩹 MIST AT', 'Τραυματίας: μηχανισμός, τραύματα, ζωτικά σημεία, θεραπεία'),
+    med: () => b('kM', '▶ Έναρξη τραυματία / MEDEVAC', 'Οδηγός βήμα-βήμα: ασφάλεια → MIST → 9-line → HLZ') + b('mCv', '🚑 MEDEVAC 9-line', 'Ασθενείς, εξοπλισμός, ασφάλεια, σήμανση') + b('mMi', '🩹 MIST AT', 'Τραυματίας: μηχανισμός, τραύματα, ζωτικά σημεία, θεραπεία'),
     calc: () => b('tPol', '🧭 Στόχος με πυξίδα', 'Αζιμούθιο + απόσταση → MGRS στόχου') + b('tConv', '📏 Μετατροπές', 'Mils/μοίρες, MGRS/lat-long, απόσταση με mils') + b('tTot', '⏱ TOT / TTT', 'Χρονόμετρο ώρας πρόσκρουσης με ειδοποιήσεις') + b('tRam', '🔒 RAMROD', 'Κωδικοποίηση grid / συχνότητας, authentication, abort code'),
-    ref: () => b('tChk', '✅ Checklists', 'Σειρά διαδικασιών: JFO, CAS, CFF, MEDEVAC, πριν την αποστολή') + b('tBrv', '📖 Brevity', 'Λεξικό όρων με αναζήτηση: TALLY, CONTACT, CLEARED HOT…') + b('tLas', '⚡ Laser', 'Κωδικός PRF, ζώνες επίθεσης, κλήσεις laser handoff') + b('tRed', '⚠ REDs — αποστάσεις κινδύνου', 'Danger close ανά όπλο, κύκλος στον χάρτη'),
+    ref: () => b('tChk', '✅ Checklist πριν την αποστολή', 'Pre-combat checks: γραφικά, σήμανση, laser, επικοινωνίες, εξοπλισμός') + b('tBrv', '📖 Brevity', 'Λεξικό όρων με αναζήτηση: TALLY, CONTACT, CLEARED HOT…') + b('tLas', '⚡ Laser', 'Κωδικός PRF, ζώνες επίθεσης, κλήσεις laser handoff') + b('tRed', '⚠ REDs — αποστάσεις κινδύνου', 'Danger close ανά όπλο, κύκλος στον χάρτη'),
     rep: () => b('mSa', '🔎 SALUTE report', 'Αναφορά εχθρού: μέγεθος, δραστηριότητα, θέση, μονάδα, ώρα, εξοπλισμός') + b('mSp', '🔎 SPOTREP', 'Άμεση αναφορά εχθρού με εκτίμηση') + b('mSi', '📋 SITREP', 'Κατάσταση μονάδας: θέση, εχθρός, φίλιοι, απώλειες, εφοδιασμός') + b('mUx', '🚧 UXO 9-line', 'Μη εκραγέν πυρομαχικό / IED') + b('mBd', '💥 BDA (SALT-R)', 'Αποτέλεσμα πυρών: μέγεθος, δραστηριότητα, θέση, ώρα'),
   };
   const root = b('mOl', '🧭 Observer line-up', 'Προς JTAC: θέση, στάση, σήμανση, εξοπλισμός')
     + b('c_jfo', SUBCAT.jfo, 'Situation update, target brief, BDA')
     + b('c_art', SUBCAT.art, 'Call for Fire, διορθώσεις, end of mission') + b('c_air', SUBCAT.air, 'Check-in, CAS 9-line, BDA, abort') + b('c_heli', SUBCAT.heli, 'RW CAS 5-line, CCA NATO, check-in, attack') + b('c_med', SUBCAT.med, 'MEDEVAC 9-line, MIST') + b('c_rep', SUBCAT.rep, 'SALUTE, SPOTREP, SITREP, UXO, BDA')
-    + '<div class="grp" style="margin:14px 0 6px">Εργαλεία</div>' + b('mH', '⏱ Ιστορικό', 'Τα μηνύματα που έχεις ετοιμάσει') + b('mP', '📌 Σημεία', 'IP/BP και γνωστά σημεία για τις φόρμες') + b('c_calc', SUBCAT.calc, 'Πυξίδα, μετατροπές, TOT/TTT, RAMROD') + b('c_ref', SUBCAT.ref, 'Checklists, brevity, laser, REDs') + (isApp() ? '' : b('mI', '⬇ Εγκατάσταση εφαρμογής', 'Βάλε το Support στο κινητό ή στο tablet σαν κανονική εφαρμογή'));
+    + '<div class="grp" style="margin:14px 0 6px">Εργαλεία</div>' + b('mH', '⏱ Ιστορικό', 'Τα μηνύματα που έχεις ετοιμάσει') + b('mP', '📌 Σημεία', 'IP/BP και γνωστά σημεία για τις φόρμες') + b('c_calc', SUBCAT.calc, 'Πυξίδα, μετατροπές, TOT/TTT, RAMROD') + b('c_ref', SUBCAT.ref, 'Checklist, brevity, laser, REDs') + (isApp() ? '' : b('mI', '⬇ Εγκατάσταση εφαρμογής', 'Βάλε το Support στο κινητό ή στο tablet σαν κανονική εφαρμογή'));
   sheet(`<div class="menu"><h3>${cat ? 'Support › ' + SUBCAT[cat] : '🎯 Support'}</h3>${cat ? SUB[cat]() + '<button class="b" id="mBack">← Πίσω</button>' : root}</div>`);
   if (!cat) document.body.classList.add('atmenu');
   const on = (id, f) => { if ($(id)) $(id).onclick = f; };
   Object.keys(SUBCAT).forEach(k => on('c_' + k, () => menu(k)));
   on('mBack', () => menu());
   on('mH', histSheet); on('mP', ptsSheet); on('mI', installApp); on('mS', settings);
-  on('mCv', casevacSheet); on('mSa', () => briefSheet('sal')); on('tPol', () => polarSheet()); on('tConv', convSheet); on('tBrv', () => brevSheet()); on('tLas', laserSheet); on('tRed', redsSheet); on('tRam', ramrodSheet); on('tChk', () => checklistMenu('ref')); on('kJ', () => checklistSheet('jfo', 'jfo')); on('kA', () => checklistSheet('cas', 'air')); on('kF', () => checklistSheet('cff', 'art')); on('kM', () => checklistSheet('med', 'med')); on('tTot', timerSheet); on('mSp', () => briefSheet('spr')); on('mSi', () => briefSheet('sit2')); on('mUx', () => briefSheet('uxo')); on('mMi', () => briefSheet('mist'));
+  on('mCv', casevacSheet); on('mSa', () => briefSheet('sal')); on('tPol', () => polarSheet()); on('tConv', convSheet); on('tBrv', () => brevSheet()); on('tLas', laserSheet); on('tRed', redsSheet); on('tRam', ramrodSheet); on('tChk', () => checklistSheet('pre', 'ref')); on('kJ', () => procStart('jfo', 'jfo')); on('kA', () => procStart('cas', 'air')); on('kN', () => procStart('noj', 'air')); on('kF', () => procStart('cff', 'art')); on('kM', () => procStart('med', 'med')); on('tTot', timerSheet); on('mSp', () => briefSheet('spr')); on('mSi', () => briefSheet('sit2')); on('mUx', () => briefSheet('uxo')); on('mMi', () => briefSheet('mist'));
   on('mCf', () => briefSheet('cff')); on('mAd', () => briefSheet('adj')); on('mEm', () => briefSheet('eom'));
   on('mCs', () => briefSheet('cas')); on('mOl', () => briefSheet('olu'));
   on('mSu', () => briefSheet('sit')); on('mJt', () => briefSheet('jtb')); on('mBd', () => briefSheet('bda')); on('mCk2', () => briefSheet('ack'));
@@ -1356,7 +1423,7 @@ const AUTO = {
   jtb: { tgt: 4, fill: { 6: 'friend' } },
 };
 function briefSheet(key, draft, pickId, pickLL) {
-  const B = BRIEFS[key];
+  const B = BRIEFS[key]; curForm = key;
   const posList = () => {
     const out = []; if (cur) out.push(['My position · ' + Geo.toMGRS(cur.lat, cur.lon), Geo.toMGRS(cur.lat, cur.lon)]);
     const hostile = i => i.kind === 'marker' && (i.mk === 'hostile' || i.mk === 'spot' || /^n:h:/.test(i.mk || ''));
@@ -1412,9 +1479,10 @@ function briefSheet(key, draft, pickId, pickLL) {
   const recalc = () => {
     if (!A) return;
     const T = A.tgt != null ? toLL(val(A.tgt, B.f[A.tgt][2])) : null;
-    const O = (A.obs != null && toLL(val(A.obs, B.f[A.obs][2]))) || (cur ? [cur.lat, cur.lon] : null);
+    const pdO = procGet() && procGet().pd && procGet().pd.obs && toLL(procGet().pd.obs);
+    const O = (A.obs != null && toLL(val(A.obs, B.f[A.obs][2]))) || pdO || (cur ? [cur.lat, cur.lon] : null);
     const I = A.ip != null ? toLL(val(A.ip, B.f[A.ip][2])) : null;
-    const oName = A.obs != null && toLL(val(A.obs, B.f[A.obs][2])) ? 'παρατηρητή' : 'εμένα (GPS)';
+    const oName = (A.obs != null && toLL(val(A.obs, B.f[A.obs][2]))) || pdO ? 'παρατηρητή' : 'εμένα (GPS)';
     const C = {};
     if (I && T) { C.ipHdg = pad3(magBrg(I, T)) + '°'; const d = Geo.dist(I, T); C.ipDist = d >= 2000 ? (d / 1852).toFixed(1) + ' nm' : Math.round(d / 10) * 10 + ' m'; }
     if (O && T) { C.friend = [card8(Geo.bearing(T, O)), fmtM(Geo.dist(T, O))]; C.otMils = gridMils(O, T); }
@@ -1438,6 +1506,9 @@ function briefSheet(key, draft, pickId, pickLL) {
     const html = rows.length > 1 ? rows.join('<br>').replace(/<br>(<button)/, '$1') + `<div class="x">Απόκλιση ${decl() > 0 ? '+' : ''}${decl()}° (Ρυθμίσεις)</div>` : '<span class="x">Διάλεξε στόχο (και θέση/IP) για αυτόματους υπολογισμούς</span>';
     if (box._html !== html) { box._html = html; box.innerHTML = html; }
   };
+  const PK = /target/i, OB = /my position|own location|observer|reporting unit and location/i;
+  const PR = procGet();
+  if (PR && PR.pd && !draft) B.f.forEach(([t, l, o], k) => { if (o !== 'T') return; const g = PK.test(l) && !/friend/i.test(l) ? PR.pd.tgt : OB.test(l) ? PR.pd.obs : null; if (g) { setSel('bf' + k, g); markAuto(k, true); } });
   $('sheetBody').onchange = recalc; $('sheetBody').oninput = e => { if (/_d$|_o$/.test(e.target.id)) recalc(); };
   recalc();
   $('ok').onclick = () => {
@@ -1449,7 +1520,8 @@ function briefSheet(key, draft, pickId, pickLL) {
     if (miss.length) { toast('Υποχρεωτικά (★) που λείπουν: ' + miss.join(' · '), 5000); return; }
     let last = '';
     const text = B.rt ? B.head + '\n\n' + B.rt(k => val(k, B.f[k][2])) : B.head + '\n' + B.f.map(([t, l, o], k) => { const tag = t.replace(/[*!~]/g, ''), ln = tag[0], hd = B.lines && ln !== last ? (last = ln, '\n' + B.lines[ln] + '\n') : ''; return `${hd}${B.lines ? tag.slice(1) ? tag.slice(1) + ') ' : '' : B.noTag ? '' : tag + ') '}${l}: ${val(k, o) || '—'}`; }).join('\n');
-    const d = collect(); hSave(B.title, text); showResult(B.title, text, () => briefSheet(key, d));
+    B.f.forEach(([t, l, o], k) => { if (o !== 'T') return; const g = val(k, o); if (PK.test(l) && !/friend/i.test(l)) procKeep('tgt', g); else if (OB.test(l)) procKeep('obs', g); });
+    const d = collect(); hSave(B.title, text); showResult(B.title, text, () => briefSheet(key, d)); procAfter(key);
   };
 }
 
@@ -1510,7 +1582,7 @@ function casevacSheet() {
     if (!v('cv1')) { toast('Λείπει η τοποθεσία (γραμμή 1)'); return; }
     if (!t3) { toast('Βάλε τουλάχιστον έναν ασθενή στη γραμμή 3'); return; }
     const text = build();
-    hSave('🚑 MEDEVAC 9-line', text); showResult('🚑 MEDEVAC 9-line', text, null);
+    hSave('🚑 MEDEVAC 9-line', text); showResult('🚑 MEDEVAC 9-line', text, null); procAfter('casevacSheet');
   };
 }
 
