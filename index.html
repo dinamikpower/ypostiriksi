@@ -1593,7 +1593,10 @@ function briefSheet(key, draft, pickId, pickLL) {
 
   // ----- auto calculations -----
   const A = AUTO[key];
-  const setSel = (id, txt) => { const e = $(id); if (!e) return; if (e.tagName !== 'SELECT') { e.value = txt; return; } const o = [...e.options].find(x => x.value === txt); if (o) { e.value = txt; if ($(id + '_o')) $(id + '_o').style.display = 'none'; } else { e.value = '__o'; const oi = $(id + '_o'); if (oi) { oi.value = txt; oi.style.display = 'block'; } } if ($(id + '_g')) $(id + '_g').style.display = 'none'; };
+  const setSel = (id, txt, auto) => { const e = $(id); if (!e) return; if (e.tagName !== 'SELECT') { e.value = txt; return; }
+    // A computed value that is not in the list (e.g. 840 m) gets its own option, so the list shows it instead of "Other".
+    if (auto) { e.querySelectorAll('option[data-auto]').forEach(x => x.value !== txt && x.remove()); if (txt && ![...e.options].some(x => x.value === txt)) { const n = document.createElement('option'); n.value = n.textContent = txt; n.dataset.auto = '1'; const oth = e.querySelector('option[value="__o"]'); e.insertBefore(n, oth || null); } }
+    const o = [...e.options].find(x => x.value === txt); if (o) { e.value = txt; if ($(id + '_o')) $(id + '_o').style.display = 'none'; } else { e.value = '__o'; const oi = $(id + '_o'); if (oi) { oi.value = txt; oi.style.display = 'block'; } } if ($(id + '_g')) $(id + '_g').style.display = 'none'; };
   const markAuto = (k, on) => { const ids = B.f[k][2] === 'pair' ? ['bf' + k + 'a', 'bf' + k + 'b'] : ['bf' + k]; const lab = $(ids[0]) && $(ids[0]).closest('.row') && B.f[k][2] === 'pair' ? $(ids[0]).closest('.row').previousElementSibling : $(ids[0]) && ($(ids[0]).closest('.selw') || $(ids[0])).previousElementSibling; if (!lab || lab.tagName !== 'LABEL') return; let t = lab.querySelector('.autot'); if (on && !t) { t = document.createElement('span'); t.className = 'autot'; t.textContent = '· αυτόματο'; lab.appendChild(t); } if (!on && t) t.remove(); };
   const isMan = k => (B.f[k][2] === 'pair' ? ['bf' + k + 'a', 'bf' + k + 'b'] : ['bf' + k]).some(id => $(id) && $(id).dataset.man);
   if (A && A.fill) Object.keys(A.fill).forEach(k => { const ids = B.f[k][2] === 'pair' ? ['bf' + k + 'a', 'bf' + k + 'b'] : ['bf' + k]; ids.forEach(id => { [$(id), $(id + '_o')].forEach(e => e && ['change', 'input'].forEach(ev => e.addEventListener(ev, x => { if (x.isTrusted) { $(id).dataset.man = '1'; markAuto(k, false); } }))); }); });
@@ -1607,7 +1610,7 @@ function briefSheet(key, draft, pickId, pickLL) {
     const C = {};
     if (I && T) { C.ipHdg = pad3(magBrg(I, T)) + '°'; const d = Geo.dist(I, T); C.ipDist = d >= 2000 ? (d / 1852).toFixed(1) + ' nm' : Math.round(d / 10) * 10 + ' m'; }
     if (O && T) { C.friend = [card8(Geo.bearing(T, O)), fmtM(Geo.dist(T, O))]; C.otMils = gridMils(O, T); }
-    if (A.fill) Object.entries(A.fill).forEach(([k, what]) => { if (isMan(k) || C[what] == null) return; const v = C[what]; if (B.f[k][2] === 'pair') { setSel('bf' + k + 'a', v[0]); setSel('bf' + k + 'b', v[1]); } else setSel('bf' + k, v); markAuto(k, true); });
+    if (A.fill) Object.entries(A.fill).forEach(([k, what]) => { if (isMan(k) || C[what] == null) return; const v = C[what]; if (B.f[k][2] === 'pair') { setSel('bf' + k + 'a', v[0], 1); setSel('bf' + k + 'b', v[1], 1); } else setSel('bf' + k, v, 1); markAuto(k, true); });
     // info box under the target field
     const tEl = A.tgt != null && ($('bf' + A.tgt + '_g') || $('bf' + A.tgt + '_o') || $('bf' + A.tgt)); if (!tEl) return;
     let box = $('calcBox'); if (!box) { box = document.createElement('div'); box.id = 'calcBox'; box.className = 'calc'; (tEl.closest('.selw') || tEl).after(box); }
