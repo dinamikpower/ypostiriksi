@@ -268,6 +268,7 @@ html.light #mapv,html.light #mapv .b,html.light #mtop .t{color:#e8eaed}html.ligh
 .bw .bt,.rw .bt{font-weight:700;font-size:15px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}.bk{font-weight:400;font-size:11px;color:#8a94a0;white-space:nowrap}.bw .bg,.rw .bg{color:#f5a623;font-size:13px;margin-top:4px}.bw .bd,.rw .bd{font-size:12px;color:#aab3bd;margin-top:4px;line-height:1.45}.rw{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}.rw.on{border-color:#f5a623}.seg.wrap{flex-wrap:wrap;margin:8px 0}.seg.wrap .b{flex:0 0 auto;padding:6px 10px;min-height:34px;font-size:12px}
 html.light .bw .bd,html.light .rw .bd{color:#4a535d}html.light .bw .bg,html.light .rw .bg{color:#b06a00}
 #sheetBody .row:not(:has(input,select,textarea)),#sheetBody>.b,#sheetBody .card>.b{margin-bottom:10px}#sheetBody .card>.row:last-child,#sheetBody .card>.b:last-child,#sheetBody>:last-child{margin-bottom:0}.mvs{margin:6px 0!important}#sheet label:not(.tg)+.row:not(:has(input,select)),#sheet label:not(.tg)+.seg,#sheet label:not(.tg)+.b,#sheet label:not(.tg)+pre{margin-top:6px}#sheet .muted+label:not(.tg){display:inline-block;margin-top:10px}
+.rt{border-collapse:collapse;width:100%;margin:4px 0 12px;text-align:center;font-size:14px}.rt td{border:1px solid var(--ln);padding:5px 0}.rt tr:first-child td{color:#8a94a0;font-size:12px}.rpre{white-space:pre-wrap;font-size:14px;margin:0 0 6px;min-height:0}.rpre:empty{display:none}
 </style></head>
 <body>
 <div id="top"><button class="b" id="home" aria-label="Ρυθμίσεις">⚙</button><div class="ttl" id="ttl" style="white-space:nowrap;cursor:pointer" aria-label="Πίσω"></div><span class="chip" id="gps">📍 GPS…</span></div>
@@ -497,7 +498,7 @@ async function offlineArea() {
 const FC = { cas: '#e0a800', cca: '#3aa0ff', cff: '#35c46a', med: '#ff3b30', abort: '#ff3b30', rep: '#c58cff' };
 function fireParse(text) {
   const lines = String(text || '').split('\n'), title = lines[0] || '';
-  const kind = /SALUTE/.test(title) ? ['rep', 'SALUTE'] : /BDA REPORT/.test(title) ? ['rep', 'BDA'] : /SITUATION UPDATE/.test(title) ? ['cas', 'SITUATION UPDATE'] : /JFO TARGET BRIEF/.test(title) ? ['cas', 'JFO TARGET BRIEF'] : /AIRCRAFT CHECK-IN/.test(title) ? ['cas', 'CHECK-IN'] : /OBSERVER LINE-UP/.test(title) ? ['cca', 'OBSERVER LINE-UP'] : /ABORT/.test(title) ? ['abort', 'ABORT'] : /MEDEVAC/.test(title) ? ['med', 'MEDEVAC'] : /RW CAS/.test(title) ? ['cas', 'RW CAS 5-LINE'] : /CAS 9/.test(title) ? ['cas', 'CAS 9-LINE'] : /CCA/.test(title) ? ['cca', 'CCA'] : /CALL FOR FIRE/.test(title) ? ['cff', 'CALL FOR FIRE'] : /ΔΙΟΡΘΩΣΕΙΣ/.test(title) ? ['cff', 'ADJUST'] : /END OF MISSION/.test(title) ? ['cff', 'END OF MISSION'] : ['cas', 'FIRES'];
+  const kind = /SALUTE/.test(title) ? ['rep', 'SALUTE'] : /SPOT REPORT/.test(title) ? ['rep', 'SPOTREP'] : /SITUATION REPORT/.test(title) ? ['rep', 'SITREP'] : /UXO/.test(title) ? ['rep', 'UXO 9-LINE'] : /MIST/.test(title) ? ['med', 'MIST AT'] : /BDA REPORT/.test(title) ? ['rep', 'BDA'] : /SITUATION UPDATE/.test(title) ? ['cas', 'SITUATION UPDATE'] : /JFO TARGET BRIEF/.test(title) ? ['cas', 'JFO TARGET BRIEF'] : /AIRCRAFT CHECK-IN/.test(title) ? ['cas', 'CHECK-IN'] : /OBSERVER LINE-UP/.test(title) ? ['cca', 'OBSERVER LINE-UP'] : /ABORT/.test(title) ? ['abort', 'ABORT'] : /MEDEVAC/.test(title) ? ['med', 'MEDEVAC'] : /RW CAS/.test(title) ? ['cas', 'RW CAS 5-LINE'] : /CAS 9/.test(title) ? ['cas', 'CAS 9-LINE'] : /CCA/.test(title) ? ['cca', 'CCA'] : /CALL FOR FIRE/.test(title) ? ['cff', 'CALL FOR FIRE'] : /ΔΙΟΡΘΩΣΕΙΣ/.test(title) ? ['cff', 'ADJUST'] : /END OF MISSION/.test(title) ? ['cff', 'END OF MISSION'] : ['cas', 'FIRES'];
   const sub = title.replace(/^ABORT.*/, '');
   const MEDL = ['Pickup location', 'Frequency / callsign', 'Patients by precedence', 'Special equipment', 'Litter / ambulatory', 'Security at site', 'Marking method', 'Nationality / status', 'Terrain / obstacles'];
   const rows = [];
@@ -868,6 +869,45 @@ function redsSheet() {
   draw();
 }
 
+// RAMROD: 10-letter keyword with no repeated letters. Letters 1–10 stand for digits 1,2,…,9,0.
+const PHON = { A: 'ALPHA', B: 'BRAVO', C: 'CHARLIE', D: 'DELTA', E: 'ECHO', F: 'FOXTROT', G: 'GOLF', H: 'HOTEL', I: 'INDIA', J: 'JULIET', K: 'KILO', L: 'LIMA', M: 'MIKE', N: 'NOVEMBER', O: 'OSCAR', P: 'PAPA', Q: 'QUEBEC', R: 'ROMEO', S: 'SIERRA', T: 'TANGO', U: 'UNIFORM', V: 'VICTOR', W: 'WHISKEY', X: 'X-RAY', Y: 'YANKEE', Z: 'ZULU' };
+function ramrodSheet() {
+  const G = window.LANG !== 'en';
+  let kw0 = ''; try { kw0 = sessionStorage.getItem('fs_ram') || ''; } catch (e) {}
+  sheet(`<h3>🔒 RAMROD</h3><div class="muted" style="font-size:12px" data-notr>${G ? 'Η λέξη RAMROD (10 γράμματα, κανένα δεν επαναλαμβάνεται) δίνεται από τα SPINS/SOP. Τα γράμματα 1–10 αντιστοιχούν στα ψηφία 1…9, 0. Η λέξη κρατιέται μόνο όσο είναι ανοιχτή η εφαρμογή και σβήνει όταν την κλείσεις.' : 'The RAMROD word (10 letters, none repeated) comes from SPINS/SOP. Letters 1–10 stand for digits 1…9, 0. The word is kept only while the app is open and is erased when you close it.'}</div>
+  <label>Λέξη RAMROD</label><input id="rk" value="${esc(kw0)}" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="π.χ. BLACKHORSE" maxlength="10">
+  <div id="rkR"></div>
+  <div class="card"><h4>Κωδικοποίηση (grid, συχνότητα)</h4><input id="re" autocapitalize="characters" placeholder="π.χ. YJ 123789 ή 251.5"><pre id="reO" class="rpre" data-notr></pre></div>
+  <div class="card"><h4>Αποκωδικοποίηση</h4><input id="rd" autocapitalize="characters" placeholder="π.χ. YJ REAINT"><pre id="rdO" class="rpre" data-notr></pre></div>
+  <div class="card"><h4>Authentication / abort code (bracket)</h4><div class="muted" style="font-size:12px" data-notr>${G ? 'Δύο γράμματα της λέξης με ένα ανάμεσά τους. Η απάντηση είναι το γράμμα στη μέση. Το ίδιο ισχύει για τον abort code.' : 'Two letters of the word with one between them. The response is the letter in the middle. The abort code works the same way.'}</div>
+  <div class="row" style="margin-top:6px"><input id="ra1" maxlength="1" autocapitalize="characters" placeholder="1ο γράμμα"><input id="ra2" maxlength="1" autocapitalize="characters" placeholder="2ο γράμμα"></div><pre id="raO" class="rpre" data-notr></pre>
+  <button class="b" id="rGen" style="width:100%">🎲 Νέα πρόκληση (challenge)</button><pre id="rgO" class="rpre" data-notr style="display:none"></pre></div>
+  <button class="b" id="rBk" style="width:100%">← Πίσω</button>`);
+  const K = () => $('rk').value.toUpperCase().replace(/[^A-Z]/g, '');
+  const ok = () => { const k = K(); return k.length === 10 && new Set(k).size === 10; };
+  const ph = c => /\d/.test(c) ? ['ZERO', 'ONE', 'TWO', 'TREE', 'FOWER', 'FIFE', 'SIX', 'SEVEN', 'AIT', 'NINER'][+c] : PHON[c] || '';
+  const say = s => [...s].filter(c => /[A-Z0-9]/.test(c)).map(ph).join(' ');
+  const draw = () => {
+    const k = K(), v = ok();
+    try { sessionStorage.setItem('fs_ram', k); } catch (e) {}
+    $('rkR').innerHTML = !k ? '' : v ? `<table class="rt" data-notr><tr>${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(d => `<td>${d}</td>`).join('')}</tr><tr>${[...k].map(c => `<td><b>${c}</b></td>`).join('')}</tr></table>` : `<div class="dc" style="font-size:13px;margin-bottom:8px">✖ ${G ? 'Χρειάζονται 10 γράμματα χωρίς επανάληψη' : 'Needs 10 letters with no repeats'} (${k.length}${k.length !== new Set(k).size ? (G ? ', υπάρχει επανάληψη' : ', has repeats') : ''})</div>`;
+    const need = G ? 'Βάλε πρώτα σωστή λέξη RAMROD' : 'Enter a valid RAMROD word first';
+    const e = $('re').value.toUpperCase();
+    $('reO').textContent = !e ? '' : !v ? need : (() => { const enc = e.replace(/\d/g, d => k[(+d + 9) % 10]); return enc + '\n' + say(enc.replace(/[^A-Z0-9]/g, '')); })();
+    const d = $('rd').value.toUpperCase();
+    $('rdO').textContent = !d ? '' : !v ? need : d.replace(/[A-Z]/g, c => { const i = k.indexOf(c); return i < 0 ? c : String((i + 1) % 10); });
+    const a = $('ra1').value.toUpperCase(), b = $('ra2').value.toUpperCase();
+    if (!a || !b) $('raO').textContent = ''; else if (!v) $('raO').textContent = need; else {
+      const i = k.indexOf(a), j = k.indexOf(b);
+      $('raO').textContent = i < 0 || j < 0 ? (G ? 'Το γράμμα δεν υπάρχει στη λέξη' : 'Letter not in the word') : Math.abs(i - j) !== 2 ? (G ? 'Τα γράμματα πρέπει να έχουν ακριβώς ένα ανάμεσά τους' : 'The letters must have exactly one letter between them') : `${G ? 'Απάντηση' : 'Response'}: ${k[(i + j) / 2]} — ${PHON[k[(i + j) / 2]]}`;
+    }
+  };
+  $('sheetBody').oninput = draw;
+  $('rGen').onclick = () => { if (!ok()) return toast(G ? 'Βάλε πρώτα σωστή λέξη RAMROD' : 'Enter a valid RAMROD word first'); const k = K(), i = Math.floor(Math.random() * 8), o = $('rgO'); o.style.display = ''; o.textContent = `${G ? 'Ρώτα' : 'Ask'}: “authenticate ${PHON[k[i]]}-${PHON[k[i + 2]]}”\n${G ? 'Σωστή απάντηση' : 'Correct response'}: ${PHON[k[i + 1]]}`; };
+  $('rBk').onclick = () => { try { sessionStorage.removeItem('fs_ram'); } catch (e) {} menu('calc'); };
+  draw();
+}
+
 let lastCat = null;
 function menu(cat) {
   lastCat = cat || null;
@@ -878,22 +918,22 @@ function menu(cat) {
     jfo: () => b('mSu', '📋 Situation update (TEFACHR)', 'Βήμα 1 · Απειλή, εχθρός, φίλιοι, πυροβολικό, κίνδυνοι') + b('mJt', '🎯 JFO target brief', 'Βήμα 2 · Γραμμές 4–8 + remarks / restrictions') + b('mBd', '💥 BDA (SALT-R)', 'Βήμα 3 · Αποτέλεσμα της προσβολής'),
     air: () => b('mCk2', '✈ Check-in αεροσκάφους', 'Τι λέει το αεροσκάφος: οπλισμός, playtime, abort code') + b('mCs', '✈ CAS 9-line', 'Game plan + 9-line') + b('mBd', '💥 BDA (SALT-R)', 'Αποτέλεσμα της προσβολής') + b('mAb', '✖ ABORT ABORT ABORT', 'Διακοπή εμπλοκής αμέσως'),
     heli: () => b('mC5', '🚁 RW CAS 5-line', 'Ελικόπτερο υπό JTAC') + b('mCc', '🚁 CCA — κάρτα NATO (παρατηρητής)', '5 γραμμές') + b('mCk', '🚁 CCA check-in από ελικόπτερο', 'Συγκέντρωση πληροφοριών αεροσκάφους') + b('mCl', '🚁 CCA — «Attack when ready»', 'That is your target…') + b('mCa', '🚁 Army attack aviation / SOF CFF', 'Κλήση πυρός σε ελικόπτερο') + b('mAb', '✖ ABORT ABORT ABORT', 'Διακοπή εμπλοκής αμέσως'),
-    med: () => b('mCv', '🚑 MEDEVAC 9-line', 'Ασθενείς, εξοπλισμός, ασφάλεια, σήμανση'),
-    calc: () => b('tPol', '🧭 Στόχος με πυξίδα', 'Αζιμούθιο + απόσταση → MGRS στόχου') + b('tConv', '📏 Μετατροπές', 'Mils/μοίρες, MGRS/lat-long, απόσταση με mils'),
+    med: () => b('mCv', '🚑 MEDEVAC 9-line', 'Ασθενείς, εξοπλισμός, ασφάλεια, σήμανση') + b('mMi', '🩹 MIST AT', 'Τραυματίας: μηχανισμός, τραύματα, ζωτικά σημεία, θεραπεία'),
+    calc: () => b('tPol', '🧭 Στόχος με πυξίδα', 'Αζιμούθιο + απόσταση → MGRS στόχου') + b('tConv', '📏 Μετατροπές', 'Mils/μοίρες, MGRS/lat-long, απόσταση με mils') + b('tRam', '🔒 RAMROD', 'Κωδικοποίηση grid / συχνότητας, authentication, abort code'),
     ref: () => b('tBrv', '📖 Brevity', 'Λεξικό όρων με αναζήτηση: TALLY, CONTACT, CLEARED HOT…') + b('tLas', '⚡ Laser', 'Κωδικός PRF, ζώνες επίθεσης, κλήσεις laser handoff') + b('tRed', '⚠ REDs — αποστάσεις κινδύνου', 'Danger close ανά όπλο, κύκλος στον χάρτη'),
-    rep: () => b('mSa', '🔎 SALUTE report', 'Αναφορά εχθρού: μέγεθος, δραστηριότητα, θέση, μονάδα, ώρα, εξοπλισμός') + b('mBd', '💥 BDA (SALT-R)', 'Αποτέλεσμα πυρών: μέγεθος, δραστηριότητα, θέση, ώρα'),
+    rep: () => b('mSa', '🔎 SALUTE report', 'Αναφορά εχθρού: μέγεθος, δραστηριότητα, θέση, μονάδα, ώρα, εξοπλισμός') + b('mSp', '🔎 SPOTREP', 'Άμεση αναφορά εχθρού με εκτίμηση') + b('mSi', '📋 SITREP', 'Κατάσταση μονάδας: θέση, εχθρός, φίλιοι, απώλειες, εφοδιασμός') + b('mUx', '🚧 UXO 9-line', 'Μη εκραγέν πυρομαχικό / IED') + b('mBd', '💥 BDA (SALT-R)', 'Αποτέλεσμα πυρών: μέγεθος, δραστηριότητα, θέση, ώρα'),
   };
   const root = b('mOl', '🧭 Observer line-up', 'Προς JTAC: θέση, στάση, σήμανση, εξοπλισμός')
     + b('c_jfo', SUBCAT.jfo, 'Situation update, target brief, BDA')
-    + b('c_art', SUBCAT.art, 'Call for Fire, διορθώσεις, end of mission') + b('c_air', SUBCAT.air, 'Check-in, CAS 9-line, BDA, abort') + b('c_heli', SUBCAT.heli, 'RW CAS 5-line, CCA NATO, check-in, attack') + b('c_med', SUBCAT.med, 'MEDEVAC 9-line') + b('c_rep', SUBCAT.rep, 'SALUTE, BDA')
-    + '<div class="grp" style="margin:14px 0 6px">Εργαλεία</div>' + b('mH', '⏱ Ιστορικό', 'Τα μηνύματα που έχεις ετοιμάσει') + b('mP', '📌 Σημεία', 'IP/BP και γνωστά σημεία για τις φόρμες') + b('c_calc', SUBCAT.calc, 'Στόχος με πυξίδα, μετατροπές') + b('c_ref', SUBCAT.ref, 'Brevity, laser, REDs') + (isApp() ? '' : b('mI', '⬇ Εγκατάσταση εφαρμογής', 'Βάλε το Support στο κινητό σαν κανονική εφαρμογή'));
+    + b('c_art', SUBCAT.art, 'Call for Fire, διορθώσεις, end of mission') + b('c_air', SUBCAT.air, 'Check-in, CAS 9-line, BDA, abort') + b('c_heli', SUBCAT.heli, 'RW CAS 5-line, CCA NATO, check-in, attack') + b('c_med', SUBCAT.med, 'MEDEVAC 9-line, MIST') + b('c_rep', SUBCAT.rep, 'SALUTE, SPOTREP, SITREP, UXO, BDA')
+    + '<div class="grp" style="margin:14px 0 6px">Εργαλεία</div>' + b('mH', '⏱ Ιστορικό', 'Τα μηνύματα που έχεις ετοιμάσει') + b('mP', '📌 Σημεία', 'IP/BP και γνωστά σημεία για τις φόρμες') + b('c_calc', SUBCAT.calc, 'Στόχος με πυξίδα, μετατροπές, RAMROD') + b('c_ref', SUBCAT.ref, 'Brevity, laser, REDs') + (isApp() ? '' : b('mI', '⬇ Εγκατάσταση εφαρμογής', 'Βάλε το Support στο κινητό σαν κανονική εφαρμογή'));
   sheet(`<div class="menu"><h3>${cat ? 'Support › ' + SUBCAT[cat] : '🎯 Support'}</h3>${cat ? SUB[cat]() + '<button class="b" id="mBack">← Πίσω</button>' : root}</div>`);
   if (!cat) document.body.classList.add('atmenu');
   const on = (id, f) => { if ($(id)) $(id).onclick = f; };
   Object.keys(SUBCAT).forEach(k => on('c_' + k, () => menu(k)));
   on('mBack', () => menu());
   on('mH', histSheet); on('mP', ptsSheet); on('mI', installApp); on('mS', settings);
-  on('mCv', casevacSheet); on('mSa', () => briefSheet('sal')); on('tPol', () => polarSheet()); on('tConv', convSheet); on('tBrv', () => brevSheet()); on('tLas', laserSheet); on('tRed', redsSheet);
+  on('mCv', casevacSheet); on('mSa', () => briefSheet('sal')); on('tPol', () => polarSheet()); on('tConv', convSheet); on('tBrv', () => brevSheet()); on('tLas', laserSheet); on('tRed', redsSheet); on('tRam', ramrodSheet); on('mSp', () => briefSheet('spr')); on('mSi', () => briefSheet('sit2')); on('mUx', () => briefSheet('uxo')); on('mMi', () => briefSheet('mist'));
   on('mCf', () => briefSheet('cff')); on('mAd', () => briefSheet('adj')); on('mEm', () => briefSheet('eom'));
   on('mCs', () => briefSheet('cas')); on('mOl', () => briefSheet('olu'));
   on('mSu', () => briefSheet('sit')); on('mJt', () => briefSheet('jtb')); on('mBd', () => briefSheet('bda')); on('mCk2', () => briefSheet('ack'));
@@ -939,6 +979,53 @@ const BRIEFS = {
     ['U', 'Unit / uniform', ['Military uniform, unit unknown', 'Camouflage uniform', 'Civilian clothes', 'Mixed military / civilian', 'Insignia / markings (in Other)']],
     ['T!', 'Time observed (DTG)', '@dtg'],
     ['E', 'Equipment', 'chk:Small arms|Machine guns|RPG / anti-tank weapons|Mortars|Artillery|Wheeled vehicles|Armoured vehicles|Tanks|Air defence|Radios / antennas|Drones']] },
+  spr: { title: '🔎 SPOTREP', head: 'SPOT REPORT', mk: '', f: [
+    ['1', 'DTG of report', '@dtg'],
+    ['2', 'Reporting unit (callsign)', '@me'],
+    ['3!', 'Size', ['1 person', '2–5 persons', '6–10 persons (squad)', '~30 persons (platoon)', '~100 persons (company)', '1 vehicle', '2–5 vehicles', 'More than 5 vehicles']],
+    ['4!', 'Activity', ['Moving', 'Stationary', 'Digging in', 'Attacking', 'Defending', 'Patrolling', 'Observing', 'Assembling', 'Withdrawing', 'Emplacing weapons']],
+    ['5!', 'Location', 'T'],
+    ['6', 'Unit / uniform', ['Military uniform, unit unknown', 'Camouflage uniform', 'Civilian clothes', 'Mixed military / civilian', 'Insignia / markings (in Other)']],
+    ['7!', 'Time observed (DTG)', '@dtg'],
+    ['8', 'Equipment', 'chk:Small arms|Machine guns|RPG / anti-tank weapons|Mortars|Artillery|Wheeled vehicles|Armoured vehicles|Tanks|Air defence|Radios / antennas|Drones'],
+    ['9', 'Sender’s assessment', ['Recon / probing', 'Preparing to attack', 'Defensive posture', 'Withdrawing', 'Unknown intent']],
+    ['10', 'Narrative', null, 'e.g. moving south along the road towards OP 2'],
+    ['11', 'Authentication', null, 'if required']] },
+  sit2: { title: '📋 SITREP', head: 'SITUATION REPORT', mk: '', f: [
+    ['1', 'DTG', '@dtg'],
+    ['2', 'Unit (callsign)', '@me'],
+    ['3!', 'Own location', 'T'],
+    ['4!', 'Enemy situation', null, 'e.g. no contact / small-arms fire from the north'],
+    ['5!', 'Own situation / activity', ['Static — OP / defending', 'Moving', 'In contact', 'Patrolling', 'Resting / resupplying', 'Mission complete']],
+    ['6', 'Casualties (KIA / WIA / MIA)', null, 'e.g. 0 / 1 / 0'],
+    ['7', 'Ammunition', ['Green', 'Amber', 'Red', 'Black']],
+    ['7', 'Water / food', ['Green', 'Amber', 'Red', 'Black']],
+    ['7', 'Fuel / batteries', ['Green', 'Amber', 'Red', 'Black']],
+    ['8', 'Next actions / intentions', null, 'e.g. hold position until 1800, then move to OP 3'],
+    ['9', 'Requests / remarks', null, 'e.g. need water resupply']] },
+  uxo: { title: '🚧 UXO 9-line', head: 'UXO 9-LINE REPORT', mk: '', note: 'Do not touch or move the item. Do not transmit near a suspected IED. Mark, clear the area and report.', f: [
+    ['1!', 'DTG item discovered', '@dtg'],
+    ['2!', 'Reporting unit and location (grid)', 'T'],
+    ['2', 'Reporting unit (callsign)', '@me'],
+    ['3', 'Contact method (frequency / callsign / POC)', null, 'e.g. 45.250 / ALPHA-1'],
+    ['4!', 'Type of ordnance', ['Dropped (bomb / submunition)', 'Projected (shell / mortar / rocket)', 'Placed (mine / IED)', 'Thrown (grenade)', 'Unknown']],
+    ['4', 'Number of items / description', null, 'e.g. 1 × mortar round ~80 mm, fins visible'],
+    ['5', 'CBRN contamination', ['None', 'Suspected', 'Confirmed']],
+    ['6', 'Resources threatened', null, 'e.g. main supply route, nearby houses'],
+    ['7', 'Impact on mission', null, 'e.g. route blocked, patrol halted'],
+    ['8', 'Protective measures taken', 'chk:Area cordoned|Marked|Personnel evacuated|Traffic stopped|Cover established'],
+    ['9!', 'Recommended priority', ['IMMEDIATE — stops the mission / threatens life', 'INDIRECT — slows the mission', 'MINOR — reduces mission capability', 'NO THREAT — little or no effect']]] },
+  mist: { title: '🩹 MIST AT', head: 'MIST AT REPORT', mk: '', f: [
+    ['A', 'Patient (ID / age / sex)', null, 'e.g. ALPHA-1-3, ~25, M'],
+    ['T!', 'Time of injury', '@dtg'],
+    ['M!', 'Mechanism of injury', 'chk:Gunshot|Blast / IED|Fragmentation|Fall|Vehicle crash|Burn|Crush|Other'],
+    ['I!', 'Injuries', null, 'e.g. GSW left thigh, heavy bleeding'],
+    ['S', 'Level of consciousness (AVPU)', ['A — Alert', 'V — responds to Voice', 'P — responds to Pain', 'U — Unresponsive']],
+    ['S', 'Pulse (/min)', null, 'e.g. 110'],
+    ['S', 'Breathing (/min)', null, 'e.g. 22'],
+    ['S', 'Other signs (BP, SpO2, skin)', null, 'e.g. pale, sweating'],
+    ['T', 'Treatment given', 'chk:Tourniquet|Haemostatic dressing|Pressure dressing|Chest seal|Needle decompression|NPA|IV / IO|Analgesia|Antibiotics|Hypothermia prevention'],
+    ['T', 'Tourniquet time / other notes', null, 'e.g. TQ 1432']] },
   olu: { title: '🧭 Observer line-up', head: 'OBSERVER LINE-UP', mk: '', noTag: 1, note: 'Pass the position only to the JTAC. Friendly grids should not go out on an unsecure net. Number of targets = number of CAS 9-lines.', f: [
     ['L~', 'JTAC / FAC(A) callsign', null, 'e.g. Axeman 21'],
     ['L~', 'JFO callsign', '@me'],

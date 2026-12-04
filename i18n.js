@@ -7,6 +7,24 @@
   if (L !== 'en') return;
 
   const D = {
+    'Κωδικοποίηση grid / συχνότητας, authentication, abort code': 'Encode grid / frequency, authentication, abort code',
+    'Στόχος με πυξίδα, μετατροπές, RAMROD': 'Compass target, conversions, RAMROD',
+    'Τραυματίας: μηχανισμός, τραύματα, ζωτικά σημεία, θεραπεία': 'Casualty: mechanism, injuries, vital signs, treatment',
+    'Άμεση αναφορά εχθρού με εκτίμηση': 'Immediate enemy report with assessment',
+    'Κατάσταση μονάδας: θέση, εχθρός, φίλιοι, απώλειες, εφοδιασμός': 'Unit status: location, enemy, friendly, casualties, supply',
+    'Μη εκραγέν πυρομαχικό / IED': 'Unexploded ordnance / IED',
+    'MEDEVAC 9-line, MIST': 'MEDEVAC 9-line, MIST',
+    'SALUTE, SPOTREP, SITREP, UXO, BDA': 'SALUTE, SPOTREP, SITREP, UXO, BDA',
+    'Λέξη RAMROD': 'RAMROD word',
+    'π.χ. BLACKHORSE': 'e.g. BLACKHORSE',
+    'Κωδικοποίηση (grid, συχνότητα)': 'Encode (grid, frequency)',
+    'π.χ. YJ 123789 ή 251.5': 'e.g. YJ 123789 or 251.5',
+    'Αποκωδικοποίηση': 'Decode',
+    'π.χ. YJ REAINT': 'e.g. YJ REAINT',
+    '1ο γράμμα': '1st letter',
+    '2ο γράμμα': '2nd letter',
+    '🎲 Νέα πρόκληση (challenge)': '🎲 New challenge',
+    'Νέα πρόκληση (challenge)': 'New challenge',
     // top bar, map
     'Ρυθμίσεις': 'Settings', 'Γλώσσα / Language': 'Language', 'Εμφάνιση': 'Appearance', 'ΣΚΟΥΡΟ': 'Dark', 'ΑΝΟΙΧΤΟ': 'Light', 'ΑΥΤΟΜΑΤΟ': 'Auto', 'Επιλογή σημείου': 'Pick a point', 'Άκυρο': 'Cancel', 'Εγώ': 'Me', 'Η θέση μου': 'My position',
     'Δορυφόρος': 'Satellite', 'Τοπογραφικός': 'Topographic', 'Επιλογή': 'Select', 'Χωρίς GPS': 'No GPS', 'GPS κλειστό': 'GPS off',
