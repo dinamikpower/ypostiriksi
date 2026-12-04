@@ -269,10 +269,10 @@ html.light #mapv,html.light #mapv .b,html.light #mtop .t{color:#e8eaed}html.ligh
 html.light .bw .bd,html.light .rw .bd{color:#4a535d}html.light .bw .bg,html.light .rw .bg{color:#b06a00}
 #sheetBody .row:not(:has(input,select,textarea)),#sheetBody>.b,#sheetBody .card>.b{margin-bottom:10px}#sheetBody .card>.row:last-child,#sheetBody .card>.b:last-child,#sheetBody>:last-child{margin-bottom:0}.mvs{margin:6px 0!important}#sheet label:not(.tg)+.row:not(:has(input,select)),#sheet label:not(.tg)+.seg,#sheet label:not(.tg)+.b,#sheet label:not(.tg)+pre{margin-top:6px}#sheet .muted+label:not(.tg){display:inline-block;margin-top:10px}
 .rt{border-collapse:collapse;width:100%;margin:4px 0 12px;text-align:center;font-size:14px}.rt td{border:1px solid var(--ln);padding:5px 0}.rt tr:first-child td{color:#8a94a0;font-size:12px}.rpre{white-space:pre-wrap;font-size:14px;margin:0 0 6px;min-height:0}.rpre:empty{display:none}
-.tbig{font:800 64px/1.1 ui-monospace,Menlo,monospace;text-align:center;margin:6px 0 2px;letter-spacing:1px}.tbig.hot,#totC.hot{color:#ff5050!important}.tbig.past{color:#8a94a0}#top #nightB{padding:4px 8px}
+.tbig{font:800 64px/1.1 ui-monospace,Menlo,monospace;text-align:center;margin:6px 0 2px;letter-spacing:1px}.tbig.hot,#totC.hot{color:#ff5050!important}.tbig.past{color:#8a94a0}
 </style></head>
 <body>
-<div id="top"><button class="b" id="home" aria-label="Ρυθμίσεις">⚙</button><div class="ttl" id="ttl" style="white-space:nowrap;cursor:pointer" aria-label="Πίσω"></div><span class="chip" id="totC" style="display:none;cursor:pointer;color:#7fd08a" data-notr></span><button class="b" id="nightB" aria-label="Νυχτερινό">🌙</button><span class="chip" id="gps">📍 GPS…</span></div>
+<div id="top"><button class="b" id="home" aria-label="Ρυθμίσεις">⚙</button><div class="ttl" id="ttl" style="white-space:nowrap;cursor:pointer" aria-label="Πίσω"></div><span class="chip" id="totC" style="display:none;cursor:pointer;color:#7fd08a" data-notr></span><span class="chip" id="gps">📍 GPS…</span></div>
 <div id="swb">‹</div><div id="sheet"><div id="sheetBody"></div></div>
 <div id="toast"></div>
 <div id="pick"><div class="pk" id="pk"></div></div>
@@ -1423,7 +1423,7 @@ function casevacSheet() {
   };
 }
 
-$('home').onclick = () => settings(); $('totC').onclick = timerSheet; $('nightB').onclick = () => { const t = store.get('theme', 'dark'); if (t === 'night') store.set('theme', store.get('theme0', 'dark')); else { store.set('theme0', t); store.set('theme', 'night'); } applyTheme(); if ($('thm')) $('thm').querySelectorAll('.b').forEach(x => x.classList.toggle('on', x.dataset.th === store.get('theme'))); }; $('ttl').onclick = () => goBack();
+$('home').onclick = () => settings(); $('totC').onclick = timerSheet; $('ttl').onclick = () => goBack();
 // Custom picker (same style as the app, with icons) instead of the phone's native list
 function pickIcon(v, t) {
   if (v === '') return '✕'; if (v === '__map') return '🗺'; if (v === '__mgrs') return '▦'; if (v === '__o') return '✎';
