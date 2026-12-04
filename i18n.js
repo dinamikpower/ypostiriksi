@@ -8,7 +8,7 @@
 
   const D = {
     // top bar, map
-    'Ρυθμίσεις': 'Settings', 'Γλώσσα / Language': 'Language', 'Εμφάνιση': 'Appearance', 'ΣΚΟΥΡΟ': 'Dark', 'ΑΝΟΙΧΤΟ': 'Light', 'ΑΥΤΟΜΑΤΟ': 'Auto', 'Επιλογή σημείου': 'Pick a point', 'Άκυρο': 'Cancel', 'Εγώ': 'Me',
+    'Ρυθμίσεις': 'Settings', 'Γλώσσα / Language': 'Language', 'Εμφάνιση': 'Appearance', 'ΣΚΟΥΡΟ': 'Dark', 'ΑΝΟΙΧΤΟ': 'Light', 'ΑΥΤΟΜΑΤΟ': 'Auto', 'Επιλογή σημείου': 'Pick a point', 'Άκυρο': 'Cancel', 'Εγώ': 'Me', 'Η θέση μου': 'My position',
     'Δορυφόρος': 'Satellite', 'Τοπογραφικός': 'Topographic', 'Επιλογή': 'Select', 'Χωρίς GPS': 'No GPS', 'GPS κλειστό': 'GPS off',
     'Σύρε τον χάρτη — το σημείο είναι στο κόκκινο σταυρόνημα': 'Drag the map — the point is under the red crosshair',
     'Ο χάρτης δεν φορτώθηκε': 'The map did not load', 'Κλείσιμο': 'Close',

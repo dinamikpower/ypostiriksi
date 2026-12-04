@@ -701,7 +701,7 @@ const compassStop = () => { if (typeof compOn === 'function') compOn(); compOn =
 function polarSheet() {
   const unit = store.get('pu', 'deg');
   sheet(`<h3>🧭 Στόχος με πυξίδα</h3><div class="muted" style="font-size:12px">Από τη θέση σου, το αζιμούθιο και την απόσταση βγαίνει το MGRS του στόχου.</div>
-  <label>Θέση παρατηρητή (MGRS ή σημείο)</label><div class="row"><input id="po" value="${cur ? esc(Geo.toMGRS(cur.lat, cur.lon)) : ''}" style="flex:1" list="poL"><button class="b" id="poMe" style="flex:0 0 auto">Εγώ</button><button class="b" id="poMap" style="flex:0 0 auto">🗺</button></div>
+  <label>Θέση παρατηρητή (MGRS ή σημείο)</label><div class="row"><input id="po" value="${cur ? esc(Geo.toMGRS(cur.lat, cur.lon)) : ''}" style="flex:1" list="poL"><button class="b" id="poMe" style="flex:0 0 auto" aria-label="Η θέση μου">📍</button><button class="b" id="poMap" style="flex:0 0 auto">🗺</button></div>
   <datalist id="poL">${savedPts().map(p => `<option value="${esc(p.n)}">`).join('')}</datalist>
   <label>Αζιμούθιο προς τον στόχο (μαγνητικό)</label><div class="row"><input id="pa" inputmode="decimal" placeholder="${unit === 'mil' ? 'π.χ. 1100' : 'π.χ. 062'}" style="flex:1"><div class="seg" id="pu" style="flex:0 0 auto"><button class="b ${unit === 'deg' ? 'on' : ''}" data-u="deg">°</button><button class="b ${unit === 'mil' ? 'on' : ''}" data-u="mil">mils</button></div></div>
   <button class="b" id="pc" style="width:100%;margin-top:6px">🧭 Μέτρηση με την πυξίδα του κινητού</button>
@@ -737,7 +737,7 @@ function polarSheet() {
 function convSheet() {
   sheet(`<h3>📏 Μετατροπές</h3>
   <div class="card"><h4>Mils ↔ μοίρες (NATO 6400)</h4><div class="row"><input id="cM" inputmode="decimal" placeholder="mils"><input id="cD" inputmode="decimal" placeholder="μοίρες"></div></div>
-  <div class="card"><h4>MGRS ↔ lat / long</h4><input id="cC" placeholder="MGRS ή 38.0012, 23.7321" autocapitalize="characters"><div class="row" style="margin-top:6px"><button class="b" id="cMe">Εγώ</button><button class="b" id="cMap">🗺</button></div><div class="calc" id="cCo" data-notr style="display:none"></div></div>
+  <div class="card"><h4>MGRS ↔ lat / long</h4><input id="cC" placeholder="MGRS ή 38.0012, 23.7321" autocapitalize="characters"><div class="row" style="margin-top:6px"><button class="b" id="cMe" aria-label="Η θέση μου">📍</button><button class="b" id="cMap">🗺</button></div><div class="calc" id="cCo" data-notr style="display:none"></div></div>
   <div class="card"><h4>Απόσταση με mils</h4><div class="muted" style="font-size:12px">Απόσταση (m) = μέγεθος στόχου (m) × 1000 ÷ mils</div><div class="row" style="margin-top:6px"><input id="cW" inputmode="decimal" placeholder="Μέγεθος (m)"><input id="cA" inputmode="decimal" placeholder="mils"></div><div class="res" id="cR"></div>
   <div class="muted" style="font-size:11px">Τυπικά μεγέθη: άνθρωπος ύψος 1,8 m · τζιπ μήκος ~4,5 m · άρμα μήκος ~7 m · στύλος ΔΕΗ ~9 m</div></div>
   <button class="b" id="cBk">← Πίσω</button>`);
@@ -1026,9 +1026,9 @@ function casevacSheet() {
   // seg: buttons to pick from (multi = can pick several). step: − / + counter.
   const seg = (id, opts, multi, def) => `<div class="seg mv" id="${id}" data-m="${multi ? 1 : 0}">${opts.map(([c, t]) => `<button class="b ${c === def ? 'on' : ''}" data-v="${c}" data-t="${esc(t)}">${c === '-' ? '' : c + ' · '}${esc(t)}</button>`).join('')}</div>`;
   const step = (id, t) => `<div class="mvs"><span>${t}</span><button class="b" data-s="${id}" data-d="-1">−</button><b id="${id}">0</b><button class="b" data-s="${id}" data-d="1">+</button></div>`;
-  sheet(`<style>.mv .b{flex:1 1 auto;text-align:left}.mvs{display:flex;align-items:center;gap:8px;margin:4px 0}.mvs span{flex:1;font-size:14px}.mvs .b{width:44px;min-height:40px;font-size:20px;padding:0}.mvs b{width:28px;text-align:center;font-size:18px}#cvw{color:#f5a623;font-size:12px;min-height:14px}</style>
+  sheet(`<style>.mv .b{flex:1 1 auto;text-align:left}.mvs{display:flex;align-items:center;gap:8px;margin:4px 0}.mvs span{flex:1;font-size:14px}.mvs .b{width:44px;min-height:40px;font-size:20px;padding:0}.mvs b{width:28px;text-align:center;font-size:18px}#cvHere .ic,#cvMap .ic,#poMe .ic,#poMap .ic{width:22px;height:22px}#cvw{color:#f5a623;font-size:12px;min-height:14px}</style>
 <h3>🚑 9-line MEDEVAC</h3>
-<label>1. Τοποθεσία παραλαβής (MGRS)</label><div class="row"><input id="cv1" value="${esc(here)}" style="flex:1"><button class="b" id="cvHere" style="flex:0 0 auto">Εγώ</button><button class="b" id="cvMap" style="flex:0 0 auto">🗺</button></div>
+<label>1. Τοποθεσία παραλαβής (MGRS)</label><div class="row"><input id="cv1" value="${esc(here)}" style="flex:1"><button class="b" id="cvHere" style="flex:0 0 auto" aria-label="Η θέση μου">📍</button><button class="b" id="cvMap" style="flex:0 0 auto">🗺</button></div>
 <label>2. Συχνότητα / Callsign</label><div class="row"><input id="cv2f" placeholder="Συχνότητα (προαιρ.)" inputmode="decimal"><input id="cv2" value="${esc(me.callsign)}"></div>
 <label>3. Ασθενείς κατά προτεραιότητα</label>${step('cv3A', 'A · Urgent (≤ 1 ώρα)')}${step('cv3B', 'B · Urgent-Surgical')}${step('cv3C', 'C · Priority (≤ 4 ώρες)')}${step('cv3D', 'D · Routine (≤ 24 ώρες)')}${step('cv3E', 'E · Convenience')}
 <label>4. Ειδικός εξοπλισμός (ένα ή περισσότερα)</label>${seg('cv4', [['A', 'Κανένας'], ['B', 'Hoist'], ['C', 'Extraction'], ['D', 'Ventilator']], 1, 'A')}
