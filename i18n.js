@@ -7,6 +7,15 @@
   if (L !== 'en') return;
 
   const D = {
+    'Checklists, brevity, laser, REDs': 'Checklists, brevity, laser, REDs',
+    'Σειρά διαδικασιών: JFO, CAS, CFF, MEDEVAC, πριν την αποστολή': 'Procedures in order: JFO, CAS, CFF, MEDEVAC, before the mission',
+    '✅ Checklist — σειρά διαδικασίας': '✅ Checklist — procedure in order',
+    'Checklist — σειρά διαδικασίας': 'Checklist — procedure in order',
+    'Βήμα-βήμα από την κλήση μέχρι το end of mission': 'Step by step from the call to end of mission',
+    'Βήμα-βήμα από την επαφή με JTAC μέχρι το BDA': 'Step by step from JTAC contact to BDA',
+    'CAS execution template: check-in → brief → attack → BDA': 'CAS execution template: check-in → brief → attack → BDA',
+    'Ασφάλεια → πρώτες βοήθειες → MIST → 9-line → HLZ': 'Security → first aid → MIST → 9-line → HLZ',
+    '↺ Από την αρχή': '↺ Start over',
     'Χρονόμετρο ώρας πρόσκρουσης με ειδοποιήσεις': 'Impact-time timer with alerts',
     'Πυξίδα, μετατροπές, TOT/TTT, RAMROD': 'Compass, conversions, TOT/TTT, RAMROD',
     'λεπτά': 'min',

@@ -270,6 +270,8 @@ html.light .bw .bd,html.light .rw .bd{color:#4a535d}html.light .bw .bg,html.ligh
 #sheetBody .row:not(:has(input,select,textarea)),#sheetBody>.b,#sheetBody .card>.b{margin-bottom:10px}#sheetBody .card>.row:last-child,#sheetBody .card>.b:last-child,#sheetBody>:last-child{margin-bottom:0}.mvs{margin:6px 0!important}#sheet label:not(.tg)+.row:not(:has(input,select)),#sheet label:not(.tg)+.seg,#sheet label:not(.tg)+.b,#sheet label:not(.tg)+pre{margin-top:6px}#sheet .muted+label:not(.tg){display:inline-block;margin-top:10px}
 .rt{border-collapse:collapse;width:100%;margin:4px 0 12px;text-align:center;font-size:14px}.rt td{border:1px solid var(--ln);padding:5px 0}.rt tr:first-child td{color:#8a94a0;font-size:12px}.rpre{white-space:pre-wrap;font-size:14px;margin:0 0 6px;min-height:0}.rpre:empty{display:none}
 .tbig{font:800 64px/1.1 ui-monospace,Menlo,monospace;text-align:center;margin:6px 0 2px;letter-spacing:1px}.tbig.hot,#totC.hot{color:#ff5050!important}.tbig.past{color:#8a94a0}
+.clp{height:6px;border-radius:3px;background:#2a2a2a;margin:12px 0 4px;overflow:hidden}.clp>div{height:100%;background:var(--g)}.cls{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--ln);border-radius:12px;margin-bottom:8px;cursor:pointer}.cls .t{font-weight:700}.cls .s{color:#9aa4b0;font-size:13px;margin-top:2px}.cls .clc{flex:0 0 30px;height:30px;border-radius:50%;border:2px solid #5a5a5a;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px}.cls.ok{opacity:.55}.cls.ok .clc{background:var(--g);border-color:var(--g);color:#000}.cls.nx{border-color:var(--g);box-shadow:0 0 0 1px var(--g) inset}.cls.nx .clc{border-color:var(--g);color:#7fd08a}.cls .cla{margin-top:8px;min-height:36px;padding:6px 12px;font-size:13px}html.light .clp{background:#e1e4e1}html.light .cls .s{color:#5b6570}
+#thm{flex-wrap:wrap}#thm .b{flex:1 1 40%}
 </style></head>
 <body>
 <div id="top"><button class="b" id="home" aria-label="Ρυθμίσεις">⚙</button><div class="ttl" id="ttl" style="white-space:nowrap;cursor:pointer" aria-label="Πίσω"></div><span class="chip" id="totC" style="display:none;cursor:pointer;color:#7fd08a" data-notr></span><span class="chip" id="gps">📍 GPS…</span></div>
@@ -965,32 +967,121 @@ function timerSheet() {
   totTick();
 }
 
+// Checklists: procedures step by step. Each step: [Greek title, English title, Greek detail, English detail, action].
+// Action: 'b:key' opens a form, 'f:name' opens a tool. Ticks are saved per checklist.
+const CHECKLISTS = {
+  jfo: ['🧭 JFO → JTAC (CAS)', '🧭 JFO → JTAC (CAS)', 'Ο JFO δίνει στον JTAC ό,τι χρειάζεται για την προσβολή. Τον έλεγχο της επίθεσης τον κάνει ο JTAC.', 'The JFO gives the JTAC what is needed for the attack. The JTAC controls the attack.', [
+    ['Επαφή με JTAC / FAC(A)', 'Contact the JTAC / FAC(A)', 'Δήλωσε «I am a JFO». Αν το δίκτυο δεν είναι ασφαλές, κάνε authentication.', 'State “I am a JFO”. Authenticate if the net is not secure.', 'f:ramrodSheet'],
+    ['Observer line-up', 'Observer line-up', 'Θέση, στάση, σήμανση και εξοπλισμός σου.', 'Your position, posture, marking and equipment.', 'b:olu'],
+    ['Situation update (TEFACHR)', 'Situation update (TEFACHR)', 'Απειλή, εχθρός, φίλιοι, πυροβολικό, κίνδυνοι, remarks.', 'Threat, enemy, friendlies, artillery, hazards, remarks.', 'b:sit'],
+    ['Εντοπισμός στόχου', 'Locate the target', 'Grid από τον χάρτη ή από αζιμούθιο + απόσταση. Ύψος και περιγραφή.', 'Grid from the map or from bearing + distance. Elevation and description.', 'f:polarSheet'],
+    ['Έλεγχος αποστάσεων ασφαλείας', 'Check safety distances', 'Απόσταση φίλιων από τον στόχο σε σχέση με τα REDs / danger close.', 'Distance of friendlies from the target against the REDs / danger close.', 'f:redsSheet'],
+    ['JFO target brief', 'JFO target brief', 'Γραμμές 4–8, remarks και restrictions.', 'Lines 4–8, remarks and restrictions.', 'b:jtb'],
+    ['Σήμανση στόχου / φίλιων', 'Mark target / friendlies', 'Laser (κωδικός), IR, καπνός. Πες στον JTAC τι σήμανση θα δει.', 'Laser (code), IR, smoke. Tell the JTAC which mark to expect.', 'f:laserSheet'],
+    ['Βοήθεια στο correlation', 'Help with correlation', 'Περιγραφή του στόχου από γνωστά σημεία, απαντήσεις στις ερωτήσεις του JTAC.', 'Describe the target from known features and answer the JTAC’s questions.', ''],
+    ['Παρακολούθηση της επίθεσης', 'Observe the attack', 'Αν κινδυνεύουν φίλιοι: ABORT ×3. Διορθώσεις ως κατεύθυνση + μέτρα από την τελευταία πρόσκρουση.', 'If friendlies are at risk: ABORT ×3. Corrections as direction + metres from the last impact.', ''],
+    ['BDA', 'BDA', 'Αποτέλεσμα της προσβολής (SALT-R) στον JTAC.', 'Result of the attack (SALT-R) to the JTAC.', 'b:bda']]],
+  cas: ['✈ CAS — σειρά εκτέλεσης (JTAC)', '✈ CAS — execution template (JTAC)', 'Η σειρά του CAS execution template (JP 3-09.3), από το check-in του αεροσκάφους μέχρι την αποχώρησή του.', 'The CAS execution template (JP 3-09.3), from aircraft check-in to departure.', [
+    ['Routing / safety of flight', 'Routing / safety of flight', '«Maintain / proceed…», άλλα αεροσκάφη στην περιοχή, απειλές, καιρός.', '“Maintain / proceed…”, other aircraft on station, threats, weather.', ''],
+    ['Check-in αεροσκάφους (MNPOPCA)', 'Aircraft check-in (MNPOPCA)', 'Mission number, αεροσκάφη, θέση/ύψος, οπλισμός, playtime, δυνατότητες, abort code.', 'Mission number, aircraft, position/altitude, ordnance, playtime, capabilities, abort code.', 'b:ack'],
+    ['Situation update', 'Situation update', 'Απειλή, εχθρός, φίλιοι, πυροβολικό, κίνδυνοι.', 'Threat, enemy, friendlies, artillery, hazards.', 'b:sit'],
+    ['Game plan', 'Game plan', 'Type of control, method of attack, οπλισμός / αποτέλεσμα.', 'Type of control, method of attack, ordnance / effects.', 'b:cas'],
+    ['CAS brief (9-line)', 'CAS brief (9-line)', 'Οι 9 γραμμές.', 'The 9 lines.', 'b:cas'],
+    ['Remarks / restrictions', 'Remarks / restrictions', 'Final attack headings, laser, danger close, SEAD, TOT/TTT.', 'Final attack headings, laser, danger close, SEAD, TOT/TTT.', ''],
+    ['Readbacks', 'Readbacks', 'Γραμμές 4, 6 και restrictions. Σύγκρινέ τα με αυτά που έδωσες.', 'Lines 4, 6 and restrictions. Check them against what you passed.', ''],
+    ['Correlation', 'Correlation', 'Βεβαιώσου ότι το αεροσκάφος βλέπει τον σωστό στόχο και τους φίλιους.', 'Make sure the aircraft has the correct target and the friendlies.', ''],
+    ['Attack', 'Attack', 'IN → CLEARED HOT / CONTINUE DRY / ABORT. Χρονόμετρο για TOT/TTT.', 'IN → CLEARED HOT / CONTINUE DRY / ABORT. Timer for TOT/TTT.', 'f:timerSheet'],
+    ['Assess', 'Assess effectiveness', 'Πέτυχε το αποτέλεσμα; Νέα επίθεση ή διορθώσεις.', 'Was the effect achieved? Re-attack or corrections.', ''],
+    ['BDA', 'BDA', 'Αποτέλεσμα στο αεροσκάφος και στον διοικητή.', 'Result to the aircraft and to the commander.', 'b:bda'],
+    ['Routing / safety of flight', 'Routing / safety of flight', 'Egress, νέα αποστολή ή check-out.', 'Egress, new tasking or check-out.', '']]],
+  noj: ['⚠ CAS χωρίς JTAC', '⚠ CAS without a JTAC', 'Από το JFIRE: όταν δεν υπάρχει JTAC ή FAC(A). Προχώρα με προσοχή. Την ευθύνη για την ασφάλεια τη σηκώνει κυρίως το πλήρωμα.', 'From JFIRE: when no JTAC or FAC(A) is available. Proceed with caution. The aircrew carries most of the responsibility for safety.', [
+    ['Αμφίδρομη επικοινωνία', 'Two-way communication', 'Πες στο αεροσκάφος «I am not a JTAC» ή «I am a JFO».', 'Tell the aircraft “I am not a JTAC” or “I am a JFO”.', ''],
+    ['Ζήτα JTAC / FAC(A)', 'Try to get a JTAC / FAC(A)', 'Ζήτα από ανώτερο κλιμάκιο να σου δώσει JTAC.', 'Ask a higher echelon for an assigned JTAC.', ''],
+    ['Μέσα σήμανσης', 'Marking devices', 'Ετοίμασε σήμανση για τους φίλιους και τον στόχο.', 'Prepare to mark friendly positions and the target.', ''],
+    ['Στοιχεία για το 9-line', '9-line information', 'Θέσεις φίλιων, θέση, περιγραφή και ύψος στόχου. Αν δεν μπορείς, δώσε τον στόχο ως κατεύθυνση + απόσταση από τους φίλιους.', 'Friendly positions, target location, description and elevation. If unable, pass the target as direction + distance from the friendlies.', 'b:cas'],
+    ['Visual reconnaissance pass', 'Visual reconnaissance pass', 'Περιέγραψε την περιοχή και σήμανε στόχο και φίλιους για να ταιριάξει η εικόνα.', 'Describe the target area and mark target and friendlies to help correlation.', ''],
+    ['Σχέδιο', 'Plan', 'Συμφωνήστε πώς γίνεται abort (ABORT ×3) και πώς δίνεις διορθώσεις.', 'Agree how to abort (ABORT ×3) and how you will give corrections.', ''],
+    ['Κάλυψη', 'Take cover', 'Όλοι οι φίλιοι σε κάλυψη πριν την επίθεση.', 'All friendlies in cover before the attack.', ''],
+    ['Σήμανση στόχου', 'Mark the target', 'Τροχιοδεικτικά, όλμοι, καπνός, ομαδικά όπλα.', 'Tracer, mortars, smoke, crew-served weapons.', ''],
+    ['Προσβολή', 'Engage', 'Διορθώσεις ως κύρια κατεύθυνση + απόσταση από την τελευταία πρόσκρουση, μέχρι να επιτευχθεί ο σκοπός του διοικητή.', 'Corrections as cardinal direction + distance from the last impacts until the commander’s intent is met.', '']]],
+  cff: ['🎯 Call for Fire', '🎯 Call for Fire', 'Πυροβολικό / όλμοι: από την κλήση μέχρι το τέλος αποστολής.', 'Artillery / mortars: from the call to end of mission.', [
+    ['Observer ID και warning order', 'Observer ID and warning order', 'Ποιος καλεί και τι αποστολή (adjust fire / fire for effect).', 'Who is calling and the type of mission (adjust fire / fire for effect).', 'b:cff'],
+    ['Θέση στόχου', 'Target location', 'Grid, polar ή shift από γνωστό σημείο.', 'Grid, polar or shift from a known point.', 'f:polarSheet'],
+    ['Περιγραφή και method of engagement', 'Description and method of engagement', 'Τι είναι ο στόχος, βλήμα, danger close αν ισχύει.', 'What the target is, ammunition, danger close if it applies.', 'b:cff'],
+    ['Method of fire and control', 'Method of fire and control', 'At my command, TOT, κ.λπ.', 'At my command, TOT, etc.', ''],
+    ['Message to observer', 'Message to observer', 'Η FDC δίνει μονάδα, βολές, αριθμό στόχου. Κάνε readback.', 'The FDC gives the firing unit, rounds and target number. Read it back.', ''],
+    ['SHOT / SPLASH', 'SHOT / SPLASH', 'Το SPLASH λέγεται 5″ πριν την πρόσκρουση. Παρατήρησε την πρόσκρουση.', 'SPLASH is called 5 seconds before impact. Observe the impact.', 'f:timerSheet'],
+    ['Διορθώσεις', 'Adjustments', 'Left/Right, Add/Drop από τη γραμμή παρατηρητή–στόχου μέχρι να είσαι πάνω στον στόχο.', 'Left/Right, Add/Drop on the observer–target line until on target.', 'b:adj'],
+    ['Fire for effect', 'Fire for effect', 'Όταν είσαι πάνω στον στόχο.', 'When the adjustment is on target.', ''],
+    ['End of mission / BDA', 'End of mission / BDA', 'Τέλος αποστολής και αποτέλεσμα.', 'End of mission and result.', 'b:eom']]],
+  med: ['🚑 Τραυματίας / MEDEVAC', '🚑 Casualty / MEDEVAC', 'Από τη στιγμή του τραυματισμού μέχρι την παράδοση του τραυματία.', 'From the moment of injury to handover of the casualty.', [
+    ['Ασφάλεια', 'Security', 'Πρώτα επιβολή πυρός και κάλυψη. Μην γίνεις κι εσύ τραυματίας.', 'Win the firefight and take cover first. Do not become a casualty.', ''],
+    ['Πρώτες βοήθειες (MARCH)', 'First aid (MARCH)', 'Μεγάλη αιμορραγία (TQ), αεραγωγός, αναπνοή, κυκλοφορία, υποθερμία / κεφάλι.', 'Massive haemorrhage (TQ), airway, respiration, circulation, hypothermia / head.', ''],
+    ['MIST AT', 'MIST AT', 'Μηχανισμός, τραύματα, ζωτικά σημεία, θεραπεία. Γράψε την ώρα του TQ.', 'Mechanism, injuries, signs, treatment. Note the TQ time.', 'b:mist'],
+    ['MEDEVAC 9-line', 'MEDEVAC 9-line', 'Θέση, συχνότητα, ασθενείς ανά προτεραιότητα, εξοπλισμός, ασφάλεια, σήμανση.', 'Location, frequency, patients by precedence, equipment, security, marking.', 'f:casevacSheet'],
+    ['Προετοιμασία HLZ', 'Prepare the HLZ', 'Ασφάλεια, σήμανση (καπνός / IR), εμπόδια, άνεμος.', 'Security, marking (smoke / IR), obstacles, wind.', ''],
+    ['Παράδοση', 'Handover', 'Δώσε το MIST AT στο ιατρικό προσωπικό, μαζί με την ώρα του TQ.', 'Give the MIST AT to the medical crew, including the TQ time.', '']]],
+  pre: ['📋 Πριν την αποστολή', '📋 Before the mission', 'Pre-combat checks (JP 3-09.3).', 'Pre-combat checks (JP 3-09.3).', [
+    ['Αποστολή', 'Mission', 'Αποστολή, πρόθεση διοικητή, σχέδιο ελιγμού και πυρών.', 'Mission, commander’s intent, scheme of manoeuvre and fires.', ''],
+    ['Γραφικά', 'Graphics', 'FSCMs, ACMs, IP/BP, CPs, NAI/TAI, triggers.', 'FSCMs, ACMs, IP/BP, CPs, NAI/TAI, triggers.', 'f:ptsSheet'],
+    ['Σήμανση φίλιων', 'Friendly marking', 'Πώς σημαίνουμε φίλιους μέρα και νύχτα.', 'How friendlies are marked by day and by night.', ''],
+    ['Στόχοι και laser', 'Targets and laser', 'Target list, priority targets, κωδικοί laser.', 'Target list, priority targets, laser codes.', 'f:laserSheet'],
+    ['Επικοινωνίες', 'Communications', 'Συχνότητες, callsigns, authentication / RAMROD της ημέρας.', 'Frequencies, callsigns, authentication / RAMROD of the day.', 'f:ramrodSheet'],
+    ['Εξοπλισμός', 'Equipment', 'NVG, IR pointer, LRF / designator, IR strobe, chemlights, VS-17, GLINT, καπνοί, πυξίδα, GPS, ασύρματος, εφεδρικές μπαταρίες.', 'NVG, IR pointer, LRF / designator, IR strobe, chemlights, VS-17, GLINT, smoke, compass, GPS, radio, spare batteries.', ''],
+    ['Εφαρμογή', 'App', 'Callsign στις Ρυθμίσεις, offline χάρτης της περιοχής, IP/BP στα Σημεία.', 'Callsign in Settings, offline map of the area, IP/BP in Points.', 'f:settings']]]
+};
+const CL_FN = { ramrodSheet: () => ramrodSheet(), polarSheet: () => polarSheet(), redsSheet: () => redsSheet(), laserSheet: () => laserSheet(), timerSheet: () => timerSheet(), casevacSheet: () => casevacSheet(), ptsSheet: () => ptsSheet(), settings: () => settings() };
+function checklistMenu(back) {
+  const G = window.LANG !== 'en';
+  sheet(`<h3>✅ Checklists</h3><div class="muted" style="font-size:12px;margin-bottom:10px" data-notr>${G ? 'Η σειρά κάθε διαδικασίας βήμα-βήμα. Τσεκάρεις όσα έκανες, και από κάθε βήμα ανοίγει η σωστή φόρμα.' : 'Each procedure step by step. Tick what you have done; each step opens the right form.'}</div><div class="menu">${Object.entries(CHECKLISTS).map(([k, c]) => { const d = store.get('cl_' + k, []).length, n = c[4].length; return `<button class="b" data-cl="${k}" data-notr>${G ? c[0] : c[1]}<div class="muted">${d ? `${d}/${n} ✓` : `${n} ${G ? 'βήματα' : 'steps'}`}</div></button>`; }).join('')}<button class="b" id="clBk">← Πίσω</button></div>`);
+  $('sheetBody').querySelectorAll('[data-cl]').forEach(b => b.onclick = () => checklistSheet(b.dataset.cl, back || 'ref'));
+  $('clBk').onclick = () => menu(back || 'ref');
+}
+function checklistSheet(key, back) {
+  const G = window.LANG !== 'en', C = CHECKLISTS[key], S = C[4];
+  lastCat = 'cl:' + key + ':' + (back || 'ref');
+  const done = new Set(store.get('cl_' + key, []));
+  const next = S.findIndex((_, i) => !done.has(i));
+  sheet(`<h3 data-notr>${G ? C[0] : C[1]}</h3><div class="muted" style="font-size:12px" data-notr>${G ? C[2] : C[3]}</div>
+  <div class="clp"><div style="width:${Math.round(done.size / S.length * 100)}%"></div></div><div class="muted" style="font-size:12px;text-align:right;margin-bottom:6px" data-notr>${done.size}/${S.length}${done.size === S.length ? (G ? ' · ολοκληρώθηκε' : ' · complete') : ''}</div>
+  ${S.map((s, i) => `<div class="cls${done.has(i) ? ' ok' : ''}${i === next ? ' nx' : ''}" data-i="${i}" data-notr><div class="clc">${done.has(i) ? '✓' : i + 1}</div><div class="grow"><div class="t">${G ? s[0] : s[1]}</div><div class="s">${G ? s[2] : s[3]}</div>${s[4] ? `<button class="b cla" data-a="${s[4]}">${G ? 'Άνοιγμα' : 'Open'} →</button>` : ''}</div></div>`).join('')}
+  <div class="row" style="margin-top:12px"><button class="b" id="clR">↺ Από την αρχή</button><button class="b" id="clB">← Πίσω</button></div>`);
+  $('sheetBody').querySelectorAll('.cls').forEach(el => el.onclick = e => {
+    const a = e.target.closest('[data-a]');
+    if (a) { const [t, v] = a.dataset.a.split(':'); if (!done.has(+el.dataset.i)) { done.add(+el.dataset.i); store.set('cl_' + key, [...done]); } return t === 'b' ? briefSheet(v) : CL_FN[v](); }
+    const i = +el.dataset.i; done.has(i) ? done.delete(i) : done.add(i); store.set('cl_' + key, [...done]); const y = scrollY; checklistSheet(key, back); scrollTo(0, y);
+  });
+  $('clR').onclick = () => { store.set('cl_' + key, []); checklistSheet(key, back); };
+  $('clB').onclick = () => { lastCat = null; checklistMenu(back); };
+}
+
 let lastCat = null;
 function menu(cat) {
+  if (typeof lastCat === 'string' && lastCat.startsWith('cl:')) { const [, k, bk] = lastCat.split(':'); return checklistSheet(k, bk); }
   lastCat = cat || null;
   const b = (id, t, sub) => `<button class="b" id="${id}">${t}${sub ? `<div class="muted">${sub}</div>` : ''}</button>`;
   const SUBCAT = { jfo: '🧭 JFO → JTAC', art: '🎯 Πυροβολικό / Όλμοι', air: '✈ Αεροσκάφος', heli: '🚁 Ελικόπτερο', med: '🚑 Ιατρική', rep: '🔎 Αναφορές', calc: '📏 Υπολογισμοί', ref: '📖 Βοηθήματα' };
   const SUB = {
-    art: () => b('mCf', '🎯 Call for Fire — Πυροβολικό / Όλμοι', 'Παρατηρητής → FDC') + b('mAd', '🎯 Διορθώσεις βολής', 'Left/Right, Add/Drop') + b('mEm', '🎯 End of mission', 'Τέλος αποστολής + BDA'),
-    jfo: () => b('mSu', '📋 Situation update (TEFACHR)', 'Βήμα 1 · Απειλή, εχθρός, φίλιοι, πυροβολικό, κίνδυνοι') + b('mJt', '🎯 JFO target brief', 'Βήμα 2 · Γραμμές 4–8 + remarks / restrictions') + b('mBd', '💥 BDA (SALT-R)', 'Βήμα 3 · Αποτέλεσμα της προσβολής'),
-    air: () => b('mCk2', '✈ Check-in αεροσκάφους', 'Τι λέει το αεροσκάφος: οπλισμός, playtime, abort code') + b('mCs', '✈ CAS 9-line', 'Game plan + 9-line') + b('mBd', '💥 BDA (SALT-R)', 'Αποτέλεσμα της προσβολής') + b('mAb', '✖ ABORT ABORT ABORT', 'Διακοπή εμπλοκής αμέσως'),
+    art: () => b('kF', '✅ Checklist — σειρά διαδικασίας', 'Βήμα-βήμα από την κλήση μέχρι το end of mission') + b('mCf', '🎯 Call for Fire — Πυροβολικό / Όλμοι', 'Παρατηρητής → FDC') + b('mAd', '🎯 Διορθώσεις βολής', 'Left/Right, Add/Drop') + b('mEm', '🎯 End of mission', 'Τέλος αποστολής + BDA'),
+    jfo: () => b('kJ', '✅ Checklist — σειρά διαδικασίας', 'Βήμα-βήμα από την επαφή με JTAC μέχρι το BDA') + b('mSu', '📋 Situation update (TEFACHR)', 'Βήμα 1 · Απειλή, εχθρός, φίλιοι, πυροβολικό, κίνδυνοι') + b('mJt', '🎯 JFO target brief', 'Βήμα 2 · Γραμμές 4–8 + remarks / restrictions') + b('mBd', '💥 BDA (SALT-R)', 'Βήμα 3 · Αποτέλεσμα της προσβολής'),
+    air: () => b('kA', '✅ Checklist — σειρά διαδικασίας', 'CAS execution template: check-in → brief → attack → BDA') + b('mCk2', '✈ Check-in αεροσκάφους', 'Τι λέει το αεροσκάφος: οπλισμός, playtime, abort code') + b('mCs', '✈ CAS 9-line', 'Game plan + 9-line') + b('mBd', '💥 BDA (SALT-R)', 'Αποτέλεσμα της προσβολής') + b('mAb', '✖ ABORT ABORT ABORT', 'Διακοπή εμπλοκής αμέσως'),
     heli: () => b('mC5', '🚁 RW CAS 5-line', 'Ελικόπτερο υπό JTAC') + b('mCc', '🚁 CCA — κάρτα NATO (παρατηρητής)', '5 γραμμές') + b('mCk', '🚁 CCA check-in από ελικόπτερο', 'Συγκέντρωση πληροφοριών αεροσκάφους') + b('mCl', '🚁 CCA — «Attack when ready»', 'That is your target…') + b('mCa', '🚁 Army attack aviation / SOF CFF', 'Κλήση πυρός σε ελικόπτερο') + b('mAb', '✖ ABORT ABORT ABORT', 'Διακοπή εμπλοκής αμέσως'),
-    med: () => b('mCv', '🚑 MEDEVAC 9-line', 'Ασθενείς, εξοπλισμός, ασφάλεια, σήμανση') + b('mMi', '🩹 MIST AT', 'Τραυματίας: μηχανισμός, τραύματα, ζωτικά σημεία, θεραπεία'),
+    med: () => b('kM', '✅ Checklist — σειρά διαδικασίας', 'Ασφάλεια → πρώτες βοήθειες → MIST → 9-line → HLZ') + b('mCv', '🚑 MEDEVAC 9-line', 'Ασθενείς, εξοπλισμός, ασφάλεια, σήμανση') + b('mMi', '🩹 MIST AT', 'Τραυματίας: μηχανισμός, τραύματα, ζωτικά σημεία, θεραπεία'),
     calc: () => b('tPol', '🧭 Στόχος με πυξίδα', 'Αζιμούθιο + απόσταση → MGRS στόχου') + b('tConv', '📏 Μετατροπές', 'Mils/μοίρες, MGRS/lat-long, απόσταση με mils') + b('tTot', '⏱ TOT / TTT', 'Χρονόμετρο ώρας πρόσκρουσης με ειδοποιήσεις') + b('tRam', '🔒 RAMROD', 'Κωδικοποίηση grid / συχνότητας, authentication, abort code'),
-    ref: () => b('tBrv', '📖 Brevity', 'Λεξικό όρων με αναζήτηση: TALLY, CONTACT, CLEARED HOT…') + b('tLas', '⚡ Laser', 'Κωδικός PRF, ζώνες επίθεσης, κλήσεις laser handoff') + b('tRed', '⚠ REDs — αποστάσεις κινδύνου', 'Danger close ανά όπλο, κύκλος στον χάρτη'),
+    ref: () => b('tChk', '✅ Checklists', 'Σειρά διαδικασιών: JFO, CAS, CFF, MEDEVAC, πριν την αποστολή') + b('tBrv', '📖 Brevity', 'Λεξικό όρων με αναζήτηση: TALLY, CONTACT, CLEARED HOT…') + b('tLas', '⚡ Laser', 'Κωδικός PRF, ζώνες επίθεσης, κλήσεις laser handoff') + b('tRed', '⚠ REDs — αποστάσεις κινδύνου', 'Danger close ανά όπλο, κύκλος στον χάρτη'),
     rep: () => b('mSa', '🔎 SALUTE report', 'Αναφορά εχθρού: μέγεθος, δραστηριότητα, θέση, μονάδα, ώρα, εξοπλισμός') + b('mSp', '🔎 SPOTREP', 'Άμεση αναφορά εχθρού με εκτίμηση') + b('mSi', '📋 SITREP', 'Κατάσταση μονάδας: θέση, εχθρός, φίλιοι, απώλειες, εφοδιασμός') + b('mUx', '🚧 UXO 9-line', 'Μη εκραγέν πυρομαχικό / IED') + b('mBd', '💥 BDA (SALT-R)', 'Αποτέλεσμα πυρών: μέγεθος, δραστηριότητα, θέση, ώρα'),
   };
   const root = b('mOl', '🧭 Observer line-up', 'Προς JTAC: θέση, στάση, σήμανση, εξοπλισμός')
     + b('c_jfo', SUBCAT.jfo, 'Situation update, target brief, BDA')
     + b('c_art', SUBCAT.art, 'Call for Fire, διορθώσεις, end of mission') + b('c_air', SUBCAT.air, 'Check-in, CAS 9-line, BDA, abort') + b('c_heli', SUBCAT.heli, 'RW CAS 5-line, CCA NATO, check-in, attack') + b('c_med', SUBCAT.med, 'MEDEVAC 9-line, MIST') + b('c_rep', SUBCAT.rep, 'SALUTE, SPOTREP, SITREP, UXO, BDA')
-    + '<div class="grp" style="margin:14px 0 6px">Εργαλεία</div>' + b('mH', '⏱ Ιστορικό', 'Τα μηνύματα που έχεις ετοιμάσει') + b('mP', '📌 Σημεία', 'IP/BP και γνωστά σημεία για τις φόρμες') + b('c_calc', SUBCAT.calc, 'Πυξίδα, μετατροπές, TOT/TTT, RAMROD') + b('c_ref', SUBCAT.ref, 'Brevity, laser, REDs') + (isApp() ? '' : b('mI', '⬇ Εγκατάσταση εφαρμογής', 'Βάλε το Support στο κινητό ή στο tablet σαν κανονική εφαρμογή'));
+    + '<div class="grp" style="margin:14px 0 6px">Εργαλεία</div>' + b('mH', '⏱ Ιστορικό', 'Τα μηνύματα που έχεις ετοιμάσει') + b('mP', '📌 Σημεία', 'IP/BP και γνωστά σημεία για τις φόρμες') + b('c_calc', SUBCAT.calc, 'Πυξίδα, μετατροπές, TOT/TTT, RAMROD') + b('c_ref', SUBCAT.ref, 'Checklists, brevity, laser, REDs') + (isApp() ? '' : b('mI', '⬇ Εγκατάσταση εφαρμογής', 'Βάλε το Support στο κινητό ή στο tablet σαν κανονική εφαρμογή'));
   sheet(`<div class="menu"><h3>${cat ? 'Support › ' + SUBCAT[cat] : '🎯 Support'}</h3>${cat ? SUB[cat]() + '<button class="b" id="mBack">← Πίσω</button>' : root}</div>`);
   if (!cat) document.body.classList.add('atmenu');
   const on = (id, f) => { if ($(id)) $(id).onclick = f; };
   Object.keys(SUBCAT).forEach(k => on('c_' + k, () => menu(k)));
   on('mBack', () => menu());
   on('mH', histSheet); on('mP', ptsSheet); on('mI', installApp); on('mS', settings);
-  on('mCv', casevacSheet); on('mSa', () => briefSheet('sal')); on('tPol', () => polarSheet()); on('tConv', convSheet); on('tBrv', () => brevSheet()); on('tLas', laserSheet); on('tRed', redsSheet); on('tRam', ramrodSheet); on('tTot', timerSheet); on('mSp', () => briefSheet('spr')); on('mSi', () => briefSheet('sit2')); on('mUx', () => briefSheet('uxo')); on('mMi', () => briefSheet('mist'));
+  on('mCv', casevacSheet); on('mSa', () => briefSheet('sal')); on('tPol', () => polarSheet()); on('tConv', convSheet); on('tBrv', () => brevSheet()); on('tLas', laserSheet); on('tRed', redsSheet); on('tRam', ramrodSheet); on('tChk', () => checklistMenu('ref')); on('kJ', () => checklistSheet('jfo', 'jfo')); on('kA', () => checklistSheet('cas', 'air')); on('kF', () => checklistSheet('cff', 'art')); on('kM', () => checklistSheet('med', 'med')); on('tTot', timerSheet); on('mSp', () => briefSheet('spr')); on('mSi', () => briefSheet('sit2')); on('mUx', () => briefSheet('uxo')); on('mMi', () => briefSheet('mist'));
   on('mCf', () => briefSheet('cff')); on('mAd', () => briefSheet('adj')); on('mEm', () => briefSheet('eom'));
   on('mCs', () => briefSheet('cas')); on('mOl', () => briefSheet('olu'));
   on('mSu', () => briefSheet('sit')); on('mJt', () => briefSheet('jtb')); on('mBd', () => briefSheet('bda')); on('mCk2', () => briefSheet('ack'));
