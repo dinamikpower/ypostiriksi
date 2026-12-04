@@ -193,7 +193,9 @@ pre#out{white-space:pre-wrap;word-break:break-word;background:#0d0d0d;border:1px
 #mbar .b{flex:1 1 auto;background:#000d;min-height:46px;padding:6px 8px;font-size:12px}
 #mbar .b.on{background:#5aa469;color:#000;border-color:#5aa469}
 .calc{background:#0f1a12;border:1px solid #234d2e;border-radius:10px;padding:8px 10px;margin:6px 0 2px;font-size:13px;color:#cfe8d4}
-.calc b{color:#fff}.calc .x{color:#8a94a0;font-size:11px}
+.calc b{color:#fff}.calc .dc{color:#ff6b6b;font-weight:800}.ovt{background:#000c!important;color:#fff!important;border:0!important;box-shadow:none!important;font:700 12px -apple-system,Roboto,sans-serif!important;padding:2px 6px!important}.ovt:before{display:none}
+.rd{font:800 26px/1.35 ui-monospace,Menlo,monospace;color:#fff;background:#111;border:2px solid var(--ac,#7fd08a);border-radius:14px;padding:18px 14px;min-height:120px;white-space:pre-wrap;word-break:break-word}.rdn{font:500 14px ui-monospace,Menlo,monospace;color:#8a94a0;padding:6px 4px;white-space:pre-wrap;min-height:22px}
+.big{font:800 44px ui-monospace,Menlo,monospace;text-align:center;color:#fff;margin:6px 0}.res{font:800 22px ui-monospace,Menlo,monospace;color:#fff;text-align:center;margin:4px 0}.card{background:#111;border:1px solid var(--ln);border-radius:12px;padding:10px 12px;margin:10px 0}.card h4{margin:0 0 6px;font-size:14px}.calc .x{color:#8a94a0;font-size:11px}
 .autot{color:#5aa469;text-transform:none;letter-spacing:0;margin-left:4px}
 .leaflet-container{font:inherit}
 html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
@@ -242,6 +244,11 @@ body:not(.atmenu) #ttl:before{content:'‹ ';color:#7fd08a;font-weight:800}
     fmtDist: m => m < 1000 ? Math.round(m) + ' m' : (m / 1000).toFixed(m < 10000 ? 2 : 1) + ' km',
     fmtBrg: d => String(Math.round(d) % 360).padStart(3, '0') + '° ' + CARD[Math.round(d / 45) % 8],
     mils: d => Math.round(d * 6400 / 360) % 6400,
+    dest(a, brg, d) { // [lat,lon], true bearing, metres -> [lat,lon]
+      const r = d / R, b = rad(brg), la = rad(a[0]), lo = rad(a[1]);
+      const la2 = Math.asin(Math.sin(la) * Math.cos(r) + Math.cos(la) * Math.sin(r) * Math.cos(b));
+      return [deg(la2), deg(lo + Math.atan2(Math.sin(b) * Math.sin(r) * Math.cos(la), Math.cos(r) - Math.sin(la) * Math.sin(la2)))];
+    },
     toUTM(lat, lon) {
       const a = 6378137, f = 1 / 298.257223563, k0 = 0.9996, e2 = f * (2 - f), ep2 = e2 / (1 - e2);
       let zone = Math.floor((lon + 180) / 6) + 1;
@@ -267,7 +274,7 @@ body:not(.atmenu) #ttl:before{content:'‹ ';color:#7fd08a;font-weight:800}
     fmtCoord(lat, lon, f) {
       if (f === 'mgrs') return Geo.toMGRS(lat, lon);
       if (f === 'dms') {
-        const d = (v, p, n) => { const h = v < 0 ? n : p; v = Math.abs(v); const D = Math.floor(v), m = Math.floor((v - D) * 60), s = ((v - D) * 60 - m) * 60; return `${D}°${String(m).padStart(2, '0')}'${s.toFixed(1).padStart(4, '0')}"${h}`; };
+        const d = (v, p, n) => { const h = v < 0 ? n : p, t = Math.round(Math.abs(v) * 36000); const D = Math.floor(t / 36000), m = Math.floor(t % 36000 / 600), s = t % 600 / 10; return `${D}°${String(m).padStart(2, '0')}'${s.toFixed(1).padStart(4, '0')}"${h}`; };
         return d(lat, 'N', 'S') + ' ' + d(lon, 'E', 'W');
       }
       return lat.toFixed(5) + ', ' + lon.toFixed(5);
@@ -362,23 +369,24 @@ const TILES = {
   sat: { n: 'Δορυφόρος', u: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', max: 19, a: 'Esri' },
   topo: { n: 'Τοπογραφικός', u: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', max: 17, a: 'OpenTopoMap (CC-BY-SA)' },
 };
-let LM = null, LL = null, Lpts = null, Lme = null, mapCb = null, mapCancel = null;
+let LM = null, LL = null, Lpts = null, Lov = null, ovNow = null, Lme = null, mapCb = null, mapCancel = null;
 function setLayer(k) {
   if (LL) LM.removeLayer(LL);
   const T = TILES[k]; LL = L.tileLayer(T.u, { maxZoom: 19, maxNativeZoom: T.max, subdomains: 'abc', crossOrigin: true, attribution: T.a }).addTo(LM);
   store.set('layer', k); $('mL').textContent = '🗺 ' + T.n;
 }
 function mapRead() {
+  if (ovNow) { $('mG').textContent = Geo.toMGRS(ovNow.T[0], ovNow.T[1]); $('mS').textContent = 'Στόχος'; return; }
   const c = LM.getCenter(), ll = [c.lat, c.lng]; $('mG').textContent = Geo.toMGRS(ll[0], ll[1]);
   $('mS').textContent = cur ? 'Από εμένα: ' + pad3(magBrg([cur.lat, cur.lon], ll)) + '° μαγν. · ' + fmtM(Geo.dist([cur.lat, cur.lon], ll)) : 'Σύρε τον χάρτη — το σημείο είναι στο κόκκινο σταυρόνημα';
 }
-function openMap(title, cb, start, cancel) {
+function openMap(title, cb, start, cancel, ov) {
   if (typeof L === 'undefined') { toast('Ο χάρτης δεν φορτώθηκε'); return; }
   mapCb = cb; mapCancel = cancel || null; $('mT').textContent = title; $('mapv').style.display = 'block'; $('mOk').style.display = cb ? '' : 'none'; $('mX').textContent = cb ? '✕ Άκυρο' : '✕ Κλείσιμο';
   if (!LM) {
     LM = L.map('lmap', { zoomControl: false, attributionControl: true });
     setLayer(store.get('layer', 'sat'));
-    Lpts = L.layerGroup().addTo(LM);
+    Lpts = L.layerGroup().addTo(LM); Lov = L.layerGroup().addTo(LM);
     LM.on('move', mapRead); LM.on('moveend', () => store.set('view', [LM.getCenter().lat, LM.getCenter().lng, LM.getZoom()]));
     $('mX').onclick = () => { closeMap(); if (mapCancel) mapCancel(); };
     $('mOk').onclick = () => { const c = LM.getCenter(), f = mapCb; closeMap(); if (f) f([c.lat, c.lng]); };
@@ -391,9 +399,23 @@ function openMap(title, cb, start, cancel) {
   Lpts.clearLayers();
   savedPts().forEach(p => { const ll = Geo.parseCoord(p.g); if (ll) L.circleMarker(ll, { radius: 7, color: '#000', weight: 2, fillColor: '#e0a800', fillOpacity: 1 }).bindTooltip(p.n, { permanent: true, direction: 'right', offset: [8, 0] }).addTo(Lpts); });
   if (cur) L.circleMarker([cur.lat, cur.lon], { radius: 8, color: '#fff', weight: 2, fillColor: '#3aa0ff', fillOpacity: 1 }).addTo(Lpts);
-  setTimeout(() => { LM.invalidateSize(); mapRead(); }, 50);
+  Lov.clearLayers(); ovNow = ov && !cb ? ov : null; $('mcross').style.display = ov && !cb ? 'none' : '';
+  if (ov) drawOverlay(ov);
+  setTimeout(() => { LM.invalidateSize(); if (ov) { const b = [ov.T, ov.O, ov.I].filter(Boolean); if (b.length > 1) LM.fitBounds(L.latLngBounds(b).pad(0.25), { maxZoom: 17 }); else LM.setView(ov.T, 15); } mapRead(); }, 60);
 }
 function closeMap() { $('mapv').style.display = 'none'; mapCb = null; }
+// Lines observer→target, IP→target and distance rings around the target
+function drawOverlay(ov) {
+  const T = ov.T, tip = (l, t) => l.bindTooltip(t, { permanent: true, direction: 'center', className: 'ovt' });
+  (ov.rings || []).forEach(([r, t, red]) => {
+    L.polygon(Geo.circle(T[0], T[1], r), { color: red ? '#ff4d4d' : '#ffd24d', weight: 2, dashArray: '6 6', fill: !!red, fillOpacity: 0.08 }).addTo(Lov);
+    tip(L.marker(Geo.dest(T, 0, r), { opacity: 0, interactive: false }), t).addTo(Lov);
+  });
+  const seg = (A, col, who) => { const t = `${who}: ${pad3(magBrg(A, T))}° μαγν. · ${fmtM(Geo.dist(A, T))}`; L.polyline([A, T], { color: col, weight: 3, dashArray: '10 6' }).addTo(Lov); tip(L.marker([(A[0] + T[0]) / 2, (A[1] + T[1]) / 2], { opacity: 0, interactive: false }), t).addTo(Lov); L.circleMarker(A, { radius: 7, color: '#000', weight: 2, fillColor: col, fillOpacity: 1 }).addTo(Lov); };
+  if (ov.I) seg(ov.I, '#4dd2ff', 'IP/BP');
+  if (ov.O) seg(ov.O, '#ffb020', ov.oName || 'Παρατηρητής');
+  L.circleMarker(T, { radius: 9, color: '#fff', weight: 2, fillColor: '#ff3b3b', fillOpacity: 1 }).bindTooltip('Στόχος', { permanent: true, direction: 'right', offset: [10, 0] }).addTo(Lov);
+}
 // Pre-download the visible area (current zoom +3) for use without signal
 async function offlineArea() {
   const k = store.get('layer', 'sat'), T = TILES[k], z0 = LM.getZoom(), b = LM.getBounds(), list = [];
@@ -483,6 +505,7 @@ function chatText(text) {
 function showResult(title, text, edit) {
   sheet(`<h3>${esc(title)}</h3>${fireCard(text)}<details id="raw" style="margin-top:8px"><summary class="muted" style="font-size:12px">Κείμενο όπως θα αντιγραφεί</summary><pre id="out">${esc(text)}</pre></details>
   <div class="row" style="margin:10px 0"><button class="b on" id="rCopy">📋 Αντιγραφή</button>${navigator.share ? '<button class="b" id="rShare">➤ Αποστολή</button>' : ''}</div>
+  <button class="b" id="rRadio" style="width:100%;margin:0 0 10px">🎙 Ανάγνωση στον ασύρματο</button>
   <div class="row" style="margin:0 0 10px"><button class="b" id="rImg">📷 Ως εικόνα</button><button class="b" id="rChat">💬 Για Viber</button></div>
   <div class="row">${edit ? '<button class="b" id="rEdit">✎ Διόρθωση</button>' : ''}<button class="b" id="rHome">☰ Μενού</button></div>`);
   $('rCopy').onclick = async () => {
@@ -498,6 +521,7 @@ function showResult(title, text, edit) {
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast('Η εικόνα αποθηκεύτηκε');
   };
   if (edit) $('rEdit').onclick = edit;
+  $('rRadio').onclick = () => radioSheet(text, () => showResult(title, text, edit));
   $('rHome').onclick = () => menu();
 }
 
@@ -579,6 +603,96 @@ function settings() {
   })();
 }
 
+// Radio readout: one line at a time, big, keeps the screen on
+let wakeL = null;
+const wake = on => { try { if (on && navigator.wakeLock) navigator.wakeLock.request('screen').then(w => wakeL = w).catch(() => {}); else if (wakeL) { wakeL.release(); wakeL = null; } } catch (e) {} };
+function radioSheet(text, back) {
+  const L_ = String(text).split('\n').map(x => x.trim()).filter(Boolean); let i = 0;
+  sheet(`<h3>🎙 Ανάγνωση στον ασύρματο</h3><div class="muted" style="font-size:12px;margin-bottom:6px">Διάβασε τη γραμμή και πάτα «Επόμενη» (ή πάτα πάνω στη γραμμή).</div>
+  <div class="muted" id="rdP" style="text-align:right;font-size:13px"></div><div class="rdn" id="rdPrev" data-notr></div><div class="rd" id="rdL" data-notr></div><div class="rdn" id="rdNext" data-notr></div>
+  <div class="row" id="rdNav" style="margin-top:10px"><button class="b" id="rdB">‹ Προηγούμενη</button><button class="b on" id="rdF">✔ Επόμενη</button></div>
+  <div id="rdEnd" style="display:none"><div class="calc" style="font-size:15px;text-align:center;margin:10px 0">Τέλος μηνύματος — περίμενε το readback</div>
+  <div class="row"><button class="b on" id="rdOk">✔ Readback σωστό</button><button class="b" id="rdAg">↺ Από την αρχή</button></div></div>
+  <div class="row" style="margin-top:10px"><button class="b" id="rdX">← Πίσω</button></div>`);
+  const draw = () => {
+    const end = i >= L_.length; $('rdEnd').style.display = end ? '' : 'none'; $('rdNav').style.display = end ? 'none' : '';
+    $('rdP').textContent = end ? `${L_.length} / ${L_.length}` : `${i + 1} / ${L_.length}`;
+    $('rdL').textContent = end ? '✔' : L_[i]; $('rdPrev').textContent = i > 0 ? L_[i - 1] : ''; $('rdNext').textContent = L_[i + 1] || '';
+    $('rdB').disabled = i === 0;
+  };
+  $('rdF').onclick = $('rdL').onclick = () => { if (i < L_.length) { i++; draw(); } };
+  $('rdB').onclick = () => { if (i > 0) { i--; draw(); } };
+  $('rdAg').onclick = () => { i = 0; draw(); };
+  $('rdOk').onclick = () => { wake(false); toast('Readback σωστό'); back(); };
+  $('rdX').onclick = () => { wake(false); back(); };
+  wake(true); draw();
+}
+
+// Target from observer position + azimuth (phone compass or typed) + distance
+let compOn = false, compH = null;
+function compassStart(cb) {
+  const on = e => { let h = e.webkitCompassHeading != null ? e.webkitCompassHeading : (e.absolute || e.type === 'deviceorientationabsolute') && e.alpha != null ? 360 - e.alpha : null; if (h == null) return; h = norm(h + ((screen.orientation && screen.orientation.angle) || window.orientation || 0)); compH = h; cb(h); };
+  const go = () => { const ev = 'ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation'; window.addEventListener(ev, on); compOn = () => window.removeEventListener(ev, on); };
+  if (window.DeviceOrientationEvent && DeviceOrientationEvent.requestPermission) DeviceOrientationEvent.requestPermission().then(r => r === 'granted' ? go() : toast('Δεν δόθηκε άδεια για πυξίδα')).catch(() => toast('Δεν δόθηκε άδεια για πυξίδα'));
+  else if (window.DeviceOrientationEvent) go(); else toast('Η συσκευή δεν έχει πυξίδα');
+}
+const compassStop = () => { if (typeof compOn === 'function') compOn(); compOn = false; };
+function polarSheet() {
+  const unit = store.get('pu', 'deg');
+  sheet(`<h3>🧭 Στόχος με πυξίδα</h3><div class="muted" style="font-size:12px">Από τη θέση σου, το αζιμούθιο και την απόσταση βγαίνει το MGRS του στόχου.</div>
+  <label>Θέση παρατηρητή (MGRS ή σημείο)</label><div class="row"><input id="po" value="${cur ? esc(Geo.toMGRS(cur.lat, cur.lon)) : ''}" style="flex:1" list="poL"><button class="b" id="poMe" style="flex:0 0 auto">Εγώ</button><button class="b" id="poMap" style="flex:0 0 auto">🗺</button></div>
+  <datalist id="poL">${savedPts().map(p => `<option value="${esc(p.n)}">`).join('')}</datalist>
+  <label>Αζιμούθιο προς τον στόχο (μαγνητικό)</label><div class="row"><input id="pa" inputmode="decimal" placeholder="${unit === 'mil' ? 'π.χ. 1100' : 'π.χ. 062'}" style="flex:1"><div class="seg" id="pu" style="flex:0 0 auto"><button class="b ${unit === 'deg' ? 'on' : ''}" data-u="deg">°</button><button class="b ${unit === 'mil' ? 'on' : ''}" data-u="mil">mils</button></div></div>
+  <button class="b" id="pc" style="width:100%;margin-top:6px">🧭 Μέτρηση με την πυξίδα του κινητού</button>
+  <div id="pcw" class="card" style="display:none"><div class="muted" style="font-size:12px">Κράτα το κινητό οριζόντια, με την πάνω άκρη προς τον στόχο.</div><div class="big" id="pcH">—</div><div class="muted" id="pcM" style="text-align:center"></div>
+  <div class="row"><button class="b on" id="pcLock">✔ Κλείδωμα</button><button class="b" id="pcX">✕ Κλείσιμο</button></div><div class="muted" style="font-size:11px;margin-top:6px">Η πυξίδα του κινητού έχει απόκλιση μερικών μοιρών. Για ακριβή βολή μέτρησε με πυξίδα/κιάλια.</div></div>
+  <label>Απόσταση (m)</label><input id="pd" inputmode="numeric" placeholder="π.χ. 1200">
+  <div class="calc" id="pr" style="margin-top:12px"><span class="x">Συμπλήρωσε θέση, αζιμούθιο και απόσταση</span></div>
+  <label>Όνομα για αποθήκευση</label><input id="pn" value="${window.LANG === 'en' ? 'TARGET' : 'ΣΤΟΧΟΣ'} ${savedPts().filter(p => /^(ΣΤΟΧΟΣ|TARGET) \d+$/.test(p.n)).length + 1}" autocapitalize="characters">
+  <div class="row" style="margin-top:8px"><button class="b on" id="pSave">📌 Αποθήκευση ως σημείο</button><button class="b" id="pCopy">📋 Αντιγραφή</button></div>
+  <div class="row"><button class="b" id="pMap2">🗺 Στον χάρτη</button><button class="b" id="pBk">← Πίσω</button></div>`);
+  let U = unit, res = null;
+  const calc = () => {
+    const O = toLL($('po').value.trim()), a = parseFloat(($('pa').value || '').replace(',', '.')), d = parseFloat(($('pd').value || '').replace(',', '.'));
+    if (!O || isNaN(a) || !(d > 0)) { res = null; $('pr').innerHTML = `<span class="x">${!O && $('po').value.trim() ? 'Λάθος θέση παρατηρητή' : 'Συμπλήρωσε θέση, αζιμούθιο και απόσταση'}</span>`; return; }
+    const mag = U === 'mil' ? a * 360 / 6400 : a, T = Geo.dest(O, norm(mag + decl()), d); res = { O, T, mag };
+    $('pr').innerHTML = `<div class="res" data-notr>${esc(Geo.toMGRS(T[0], T[1]))}</div><div style="text-align:center">${pad3(mag)}° μαγν. · ${Math.round(norm(mag) * 6400 / 360) % 6400} mils · ${fmtM(d)}</div><div class="x" style="text-align:center">Απόκλιση ${decl() > 0 ? '+' : ''}${decl()}° (Ρυθμίσεις)</div>`;
+  };
+  $('sheetBody').oninput = $('sheetBody').onchange = calc;
+  $('pu').onclick = e => { const b = e.target.closest('[data-u]'); if (!b || b.dataset.u === U) return; const a = parseFloat(($('pa').value || '').replace(',', '.')); U = b.dataset.u; store.set('pu', U); $('pu').querySelectorAll('.b').forEach(x => x.classList.toggle('on', x === b)); if (!isNaN(a)) $('pa').value = U === 'mil' ? Math.round(a * 6400 / 360) : (a * 360 / 6400).toFixed(1); $('pa').placeholder = U === 'mil' ? 'π.χ. 1100' : 'π.χ. 062'; calc(); };
+  $('poMe').onclick = () => { if (cur) { $('po').value = Geo.toMGRS(cur.lat, cur.lon); calc(); } else toast('Δεν υπάρχει θέση GPS'); };
+  $('poMap').onclick = () => openMap('Θέση παρατηρητή', ll => { $('po').value = Geo.toMGRS(ll[0], ll[1]); calc(); }, toLL($('po').value));
+  $('pc').onclick = () => { $('pcw').style.display = ''; compassStart(h => { $('pcH').textContent = pad3(h) + '°'; $('pcM').textContent = (Math.round(h * 6400 / 360) % 6400) + ' mils · μαγν.'; }); };
+  $('pcLock').onclick = () => { if (compH == null) return toast('Δεν υπάρχει ένδειξη πυξίδας'); $('pa').value = U === 'mil' ? Math.round(compH * 6400 / 360) % 6400 : Math.round(compH); compassStop(); $('pcw').style.display = 'none'; calc(); };
+  $('pcX').onclick = () => { compassStop(); $('pcw').style.display = 'none'; };
+  $('pCopy').onclick = async () => { if (!res) return toast('Δεν υπάρχει αποτέλεσμα'); try { await navigator.clipboard.writeText(Geo.toMGRS(res.T[0], res.T[1])); toast('Αντιγράφηκε'); } catch (e) { toast(Geo.toMGRS(res.T[0], res.T[1]), 5000); } };
+  $('pSave').onclick = () => { if (!res) return toast('Δεν υπάρχει αποτέλεσμα'); const n = $('pn').value.trim().toUpperCase(); if (!n) return toast('Βάλε όνομα'); const a = savedPts().filter(p => p.n !== n); a.push({ n, g: Geo.toMGRS(res.T[0], res.T[1]) }); store.set('pts', a); toast('Αποθηκεύτηκε στα Σημεία'); };
+  $('pMap2').onclick = () => { if (!res) return toast('Δεν υπάρχει αποτέλεσμα'); openMap('Παρατηρητής → στόχος', null, null, null, { T: res.T, O: res.O, oName: 'Παρατηρητής' }); };
+  $('pBk').onclick = () => { compassStop(); menu(); };
+  calc();
+}
+
+// Converters: mils/degrees, MGRS/lat-long, range with the mil relation
+function convSheet() {
+  sheet(`<h3>📏 Μετατροπές</h3>
+  <div class="card"><h4>Mils ↔ μοίρες (NATO 6400)</h4><div class="row"><input id="cM" inputmode="decimal" placeholder="mils"><input id="cD" inputmode="decimal" placeholder="μοίρες"></div></div>
+  <div class="card"><h4>MGRS ↔ lat / long</h4><input id="cC" placeholder="MGRS ή 38.0012, 23.7321" autocapitalize="characters"><div class="row" style="margin-top:6px"><button class="b" id="cMe">Εγώ</button><button class="b" id="cMap">🗺</button></div><div class="calc" id="cCo" data-notr style="display:none"></div></div>
+  <div class="card"><h4>Απόσταση με mils</h4><div class="muted" style="font-size:12px">Απόσταση (m) = μέγεθος στόχου (m) × 1000 ÷ mils</div><div class="row" style="margin-top:6px"><input id="cW" inputmode="decimal" placeholder="Μέγεθος (m)"><input id="cA" inputmode="decimal" placeholder="mils"></div><div class="res" id="cR"></div>
+  <div class="muted" style="font-size:11px">Τυπικά μεγέθη: άνθρωπος ύψος 1,8 m · τζιπ μήκος ~4,5 m · άρμα μήκος ~7 m · στύλος ΔΕΗ ~9 m</div></div>
+  <button class="b" id="cBk">← Πίσω</button>`);
+  const num = id => parseFloat(($(id).value || '').replace(',', '.'));
+  $('cM').oninput = () => { const m = num('cM'); $('cD').value = isNaN(m) ? '' : +(m * 360 / 6400).toFixed(2); };
+  $('cD').oninput = () => { const d = num('cD'); $('cM').value = isNaN(d) ? '' : Math.round(d * 6400 / 360); };
+  const co = () => { const v = $('cC').value.trim(), ll = v && (Geo.parseCoord(v) || toLL(v)); const o = $('cCo'); o.style.display = v ? '' : 'none'; if (!v) return;
+    o.innerHTML = ll ? `MGRS: <b>${esc(Geo.toMGRS(ll[0], ll[1]))}</b><br>Lat/Long: <b>${ll[0].toFixed(5)}, ${ll[1].toFixed(5)}</b><br>DMS: <b>${esc(Geo.fmtCoord(ll[0], ll[1], 'dms'))}</b>` : '<span class="x">—</span>'; };
+  $('cC').oninput = co;
+  $('cMe').onclick = () => { if (!cur) return toast('Δεν υπάρχει θέση GPS'); $('cC').value = Geo.toMGRS(cur.lat, cur.lon); co(); };
+  $('cMap').onclick = () => openMap('Επιλογή σημείου', ll => { $('cC').value = Geo.toMGRS(ll[0], ll[1]); co(); }, toLL($('cC').value));
+  const rg = () => { const w = num('cW'), a = num('cA'); $('cR').textContent = w > 0 && a > 0 ? (w * 1000 / a >= 1000 ? (w / a).toFixed(2) + ' km' : Math.round(w * 1000 / a) + ' m') : ''; };
+  $('cW').oninput = $('cA').oninput = rg;
+  $('cBk').onclick = () => menu();
+}
+
 function menu(cat) {
   const b = (id, t, sub) => `<button class="b" id="${id}">${t}${sub ? `<div class="muted">${sub}</div>` : ''}</button>`;
   const SUBCAT = { art: '🎯 Πυροβολικό / Όλμοι', air: '✈ Αεροσκάφος', heli: '🚁 Ελικόπτερο', med: '🚑 Ιατρική' };
@@ -590,14 +704,14 @@ function menu(cat) {
   };
   const root = b('mOl', '🧭 Observer line-up', 'Προς JTAC: θέση, στάση, σήμανση, εξοπλισμός')
     + b('c_art', SUBCAT.art, 'Call for Fire, διορθώσεις, end of mission') + b('c_air', SUBCAT.air, 'CAS 9-line, abort') + b('c_heli', SUBCAT.heli, 'RW CAS 5-line, CCA NATO, check-in, attack') + b('c_med', SUBCAT.med, 'MEDEVAC 9-line')
-    + '<div class="grp" style="margin:14px 0 6px">Εργαλεία</div>' + b('mH', '⏱ Ιστορικό', 'Τα μηνύματα που έχεις ετοιμάσει') + b('mP', '📌 Σημεία', 'IP/BP και γνωστά σημεία για τις φόρμες') + b('mQ', '🔗 Μοιράσου την εφαρμογή', 'QR code για να την ανοίξουν άλλοι') + (isApp() ? '' : b('mI', '⬇ Εγκατάσταση εφαρμογής', 'Βάλε το Support στο κινητό σαν κανονική εφαρμογή'));
+    + '<div class="grp" style="margin:14px 0 6px">Εργαλεία</div>' + b('mH', '⏱ Ιστορικό', 'Τα μηνύματα που έχεις ετοιμάσει') + b('tPol', '🧭 Στόχος με πυξίδα', 'Αζιμούθιο + απόσταση → MGRS στόχου') + b('tConv', '📏 Μετατροπές', 'Mils/μοίρες, MGRS/lat-long, απόσταση με mils') + b('mP', '📌 Σημεία', 'IP/BP και γνωστά σημεία για τις φόρμες') + b('mQ', '🔗 Μοιράσου την εφαρμογή', 'QR code για να την ανοίξουν άλλοι') + (isApp() ? '' : b('mI', '⬇ Εγκατάσταση εφαρμογής', 'Βάλε το Support στο κινητό σαν κανονική εφαρμογή'));
   sheet(`<div class="menu"><h3>${cat ? 'Support › ' + SUBCAT[cat] : '🎯 Support'}</h3>${cat ? SUB[cat]() + '<button class="b" id="mBack">← Πίσω</button>' : root}</div>`);
   if (!cat) document.body.classList.add('atmenu');
   const on = (id, f) => { if ($(id)) $(id).onclick = f; };
   Object.keys(SUBCAT).forEach(k => on('c_' + k, () => menu(k)));
   on('mBack', () => menu());
   on('mH', histSheet); on('mP', ptsSheet); on('mQ', shareApp); on('mI', installApp); on('mS', settings);
-  on('mCv', casevacSheet);
+  on('mCv', casevacSheet); on('tPol', () => polarSheet()); on('tConv', convSheet);
   on('mCf', () => briefSheet('cff')); on('mAd', () => briefSheet('adj')); on('mEm', () => briefSheet('eom'));
   on('mCs', () => briefSheet('cas')); on('mOl', () => briefSheet('olu'));
   on('mCc', () => briefSheet('ccn')); on('mCk', () => briefSheet('cci')); on('mCl', () => briefSheet('ccl')); on('mCa', () => briefSheet('cca')); on('mC5', () => briefSheet('rw5'));
@@ -813,7 +927,11 @@ function briefSheet(key, draft, pickId, pickLL) {
     if (O && T) rows.push(`Από ${oName}: <b>${pad3(magBrg(O, T))}° μαγν.</b> · <b>${gridMils(O, T)} mils</b> · <b>${fmtM(Geo.dist(O, T))}</b>`);
     if (I && T) rows.push(`IP/BP → στόχος: <b>${C.ipHdg}</b> μαγν. · <b>${fmtM(Geo.dist(I, T))}</b> (${(Geo.dist(I, T) / 1852).toFixed(1)} nm)`);
     if (O && T && A.fill && Object.values(A.fill).includes('friend')) rows.push(`Φίλιοι από στόχο: <b>${C.friend[0]} ${C.friend[1]}</b>`);
-    box.innerHTML = rows.length ? rows.join('<br>') + `<div class="x">Απόκλιση ${decl() > 0 ? '+' : ''}${decl()}° (Ρυθμίσεις)</div>` : '<span class="x">Διάλεξε στόχο (και θέση/IP) για αυτόματους υπολογισμούς</span>';
+    if (key === 'cff' && O && T && Geo.dist(O, T) < 600) rows.push(`<span class="dc">⚠ Κάτω από 600 m — DANGER CLOSE</span>`);
+    box._ov = T ? { T, O, I, oName: oName === 'παρατηρητή' ? 'Παρατηρητής' : 'Εγώ', rings: key === 'cff' ? [[600, '600 m · danger close', 1]] : [[500, '500 m'], [1000, '1 km']] } : null;
+    if (T) rows.push(`<button class="b" id="calcMap" style="margin-top:6px;width:100%">🗺 Δες τα στον χάρτη</button>`);
+    box.onclick = e => { if (e.target.closest('#calcMap') && box._ov) openMap('Παρατηρητής → στόχος', null, null, null, box._ov); };
+    box.innerHTML = rows.length ? rows.join('<br>').replace(/<br>(<button)/, '$1') + `<div class="x">Απόκλιση ${decl() > 0 ? '+' : ''}${decl()}° (Ρυθμίσεις)</div>` : '<span class="x">Διάλεξε στόχο (και θέση/IP) για αυτόματους υπολογισμούς</span>';
   };
   $('sheetBody').onchange = recalc; $('sheetBody').oninput = e => { if (/_d$|_o$/.test(e.target.id)) recalc(); };
   recalc();
