@@ -68,7 +68,7 @@
     'Γραμμές 4–8 + remarks / restrictions': 'Lines 4–8 + remarks / restrictions',
     'Αποτέλεσμα της προσβολής': 'Result of the attack', 'Αποτέλεσμα πυρών: μέγεθος, δραστηριότητα, θέση, ώρα': 'Effects of fires: size, activity, location, time',
     'Check-in αεροσκάφους': 'Aircraft check-in', 'Τι λέει το αεροσκάφος: οπλισμός, playtime, abort code': 'What the aircrew passes: ordnance, playtime, abort code',
-    'Check-in, CAS 9-line, BDA, abort': 'Check-in, CAS 9-line, BDA, abort', 'ΚΛΗΣΗ': 'CALL',
+    'Check-in, CAS 9-line, BDA, abort': 'Check-in, CAS 9-line, BDA, abort', 'ΚΛΗΣΗ': 'CALL', 'Υπολογισμοί': 'Calculators', 'Βοηθήματα': 'Reference', 'Στόχος με πυξίδα, μετατροπές': 'Target by compass, converters', 'Brevity, laser, REDs': 'Brevity, laser, REDs',
     'Λεξικό όρων με αναζήτηση: TALLY, CONTACT, CLEARED HOT…': 'Searchable glossary: TALLY, CONTACT, CLEARED HOT…',
     'Κωδικός PRF, ζώνες επίθεσης, κλήσεις laser handoff': 'PRF code, attack zones, laser handoff calls',
     'REDs — αποστάσεις κινδύνου': 'REDs — risk-estimate distances', 'Danger close ανά όπλο, κύκλος στον χάρτη': 'Danger close per weapon, ring on the map',

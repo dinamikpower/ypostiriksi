@@ -732,7 +732,7 @@ function polarSheet() {
   $('pCopy').onclick = async () => { if (!res) return toast('Δεν υπάρχει αποτέλεσμα'); try { await navigator.clipboard.writeText(Geo.toMGRS(res.T[0], res.T[1])); toast('Αντιγράφηκε'); } catch (e) { toast(Geo.toMGRS(res.T[0], res.T[1]), 5000); } };
   $('pSave').onclick = () => { if (!res) return toast('Δεν υπάρχει αποτέλεσμα'); const n = $('pn').value.trim().toUpperCase(); if (!n) return toast('Βάλε όνομα'); const a = savedPts().filter(p => p.n !== n); a.push({ n, g: Geo.toMGRS(res.T[0], res.T[1]) }); store.set('pts', a); toast('Αποθηκεύτηκε στα Σημεία'); };
   $('pMap2').onclick = () => { if (!res) return toast('Δεν υπάρχει αποτέλεσμα'); openMap('Παρατηρητής → στόχος', null, null, null, { T: res.T, O: res.O, oName: 'Παρατηρητής' }); };
-  $('pBk').onclick = () => { compassStop(); menu(); };
+  $('pBk').onclick = () => { compassStop(); menu('calc'); };
   calc();
 }
 
@@ -754,7 +754,7 @@ function convSheet() {
   $('cMap').onclick = () => openMap('Επιλογή σημείου', ll => { $('cC').value = Geo.toMGRS(ll[0], ll[1]); co(); }, toLL($('cC').value));
   const rg = () => { const w = num('cW'), a = num('cA'); $('cR').textContent = w > 0 && a > 0 ? (w * 1000 / a >= 1000 ? (w / a).toFixed(2) + ' km' : Math.round(w * 1000 / a) + ' m') : ''; };
   $('cW').oninput = $('cA').oninput = rg;
-  $('cBk').onclick = () => menu();
+  $('cBk').onclick = () => menu('calc');
 }
 
 // ===== Reference: brevity, laser, REDs (data in ref.js) =====
@@ -774,7 +774,7 @@ function brevSheet(cat, q) {
   };
   $('bq').oninput = draw;
   $('bc').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; $('bc').querySelectorAll('.b').forEach(x => x.classList.toggle('on', x === b)); draw(); };
-  $('bBk').onclick = () => menu();
+  $('bBk').onclick = () => menu('ref');
   draw();
 }
 
@@ -837,7 +837,7 @@ function laserSheet() {
   $('llMap').onclick = () => { if (!cur) return toast('Χρειάζεται θέση GPS για τη LTL'); openMap('Στόχος', ll => { $('ll').value = p3(magBrg([cur.lat, cur.lon], ll)); draw(); }); };
   $('lCp').onclick = async () => { try { await navigator.clipboard.writeText($('lp').textContent); toast('Αντιγράφηκε'); } catch (e) { toast('Δεν έγινε αντιγραφή'); } };
   $('lBr').onclick = () => brevSheet('Laser');
-  $('lBk').onclick = () => menu();
+  $('lBk').onclick = () => menu('ref');
   code();
 }
 
@@ -863,7 +863,7 @@ function redsSheet() {
   };
   $('rq').oninput = draw;
   $('rl').onclick = e => { if (e.target.closest('#rClr')) { store.set('red', ''); draw(); return; } const b = e.target.closest('[data-n]'); if (!b) return; store.set('red', b.dataset.n); toast('Επιλέχθηκε: ' + b.dataset.n); draw(); };
-  $('rBk').onclick = () => menu();
+  $('rBk').onclick = () => menu('ref');
   draw();
 }
 
@@ -871,19 +871,21 @@ let lastCat = null;
 function menu(cat) {
   lastCat = cat || null;
   const b = (id, t, sub) => `<button class="b" id="${id}">${t}${sub ? `<div class="muted">${sub}</div>` : ''}</button>`;
-  const SUBCAT = { jfo: '🧭 JFO → JTAC', art: '🎯 Πυροβολικό / Όλμοι', air: '✈ Αεροσκάφος', heli: '🚁 Ελικόπτερο', med: '🚑 Ιατρική', rep: '🔎 Αναφορές' };
+  const SUBCAT = { jfo: '🧭 JFO → JTAC', art: '🎯 Πυροβολικό / Όλμοι', air: '✈ Αεροσκάφος', heli: '🚁 Ελικόπτερο', med: '🚑 Ιατρική', rep: '🔎 Αναφορές', calc: '📏 Υπολογισμοί', ref: '📖 Βοηθήματα' };
   const SUB = {
     art: () => b('mCf', '🎯 Call for Fire — Πυροβολικό / Όλμοι', 'Παρατηρητής → FDC') + b('mAd', '🎯 Διορθώσεις βολής', 'Left/Right, Add/Drop') + b('mEm', '🎯 End of mission', 'Τέλος αποστολής + BDA'),
     jfo: () => b('mSu', '📋 Situation update (TEFACHR)', 'Βήμα 1 · Απειλή, εχθρός, φίλιοι, πυροβολικό, κίνδυνοι') + b('mJt', '🎯 JFO target brief', 'Βήμα 2 · Γραμμές 4–8 + remarks / restrictions') + b('mBd', '💥 BDA (SALT-R)', 'Βήμα 3 · Αποτέλεσμα της προσβολής'),
     air: () => b('mCk2', '✈ Check-in αεροσκάφους', 'Τι λέει το αεροσκάφος: οπλισμός, playtime, abort code') + b('mCs', '✈ CAS 9-line', 'Game plan + 9-line') + b('mBd', '💥 BDA (SALT-R)', 'Αποτέλεσμα της προσβολής') + b('mAb', '✖ ABORT ABORT ABORT', 'Διακοπή εμπλοκής αμέσως'),
     heli: () => b('mC5', '🚁 RW CAS 5-line', 'Ελικόπτερο υπό JTAC') + b('mCc', '🚁 CCA — κάρτα NATO (παρατηρητής)', '5 γραμμές') + b('mCk', '🚁 CCA check-in από ελικόπτερο', 'Συγκέντρωση πληροφοριών αεροσκάφους') + b('mCl', '🚁 CCA — «Attack when ready»', 'That is your target…') + b('mCa', '🚁 Army attack aviation / SOF CFF', 'Κλήση πυρός σε ελικόπτερο') + b('mAb', '✖ ABORT ABORT ABORT', 'Διακοπή εμπλοκής αμέσως'),
     med: () => b('mCv', '🚑 MEDEVAC 9-line', 'Ασθενείς, εξοπλισμός, ασφάλεια, σήμανση'),
+    calc: () => b('tPol', '🧭 Στόχος με πυξίδα', 'Αζιμούθιο + απόσταση → MGRS στόχου') + b('tConv', '📏 Μετατροπές', 'Mils/μοίρες, MGRS/lat-long, απόσταση με mils'),
+    ref: () => b('tBrv', '📖 Brevity', 'Λεξικό όρων με αναζήτηση: TALLY, CONTACT, CLEARED HOT…') + b('tLas', '⚡ Laser', 'Κωδικός PRF, ζώνες επίθεσης, κλήσεις laser handoff') + b('tRed', '⚠ REDs — αποστάσεις κινδύνου', 'Danger close ανά όπλο, κύκλος στον χάρτη'),
     rep: () => b('mSa', '🔎 SALUTE report', 'Αναφορά εχθρού: μέγεθος, δραστηριότητα, θέση, μονάδα, ώρα, εξοπλισμός') + b('mBd', '💥 BDA (SALT-R)', 'Αποτέλεσμα πυρών: μέγεθος, δραστηριότητα, θέση, ώρα'),
   };
   const root = b('mOl', '🧭 Observer line-up', 'Προς JTAC: θέση, στάση, σήμανση, εξοπλισμός')
     + b('c_jfo', SUBCAT.jfo, 'Situation update, target brief, BDA')
     + b('c_art', SUBCAT.art, 'Call for Fire, διορθώσεις, end of mission') + b('c_air', SUBCAT.air, 'Check-in, CAS 9-line, BDA, abort') + b('c_heli', SUBCAT.heli, 'RW CAS 5-line, CCA NATO, check-in, attack') + b('c_med', SUBCAT.med, 'MEDEVAC 9-line') + b('c_rep', SUBCAT.rep, 'SALUTE, BDA')
-    + '<div class="grp" style="margin:14px 0 6px">Εργαλεία</div>' + b('mH', '⏱ Ιστορικό', 'Τα μηνύματα που έχεις ετοιμάσει') + b('tPol', '🧭 Στόχος με πυξίδα', 'Αζιμούθιο + απόσταση → MGRS στόχου') + b('tConv', '📏 Μετατροπές', 'Mils/μοίρες, MGRS/lat-long, απόσταση με mils') + b('tBrv', '📖 Brevity', 'Λεξικό όρων με αναζήτηση: TALLY, CONTACT, CLEARED HOT…') + b('tLas', '⚡ Laser', 'Κωδικός PRF, ζώνες επίθεσης, κλήσεις laser handoff') + b('tRed', '⚠ REDs — αποστάσεις κινδύνου', 'Danger close ανά όπλο, κύκλος στον χάρτη') + b('mP', '📌 Σημεία', 'IP/BP και γνωστά σημεία για τις φόρμες') + (isApp() ? '' : b('mI', '⬇ Εγκατάσταση εφαρμογής', 'Βάλε το Support στο κινητό σαν κανονική εφαρμογή'));
+    + '<div class="grp" style="margin:14px 0 6px">Εργαλεία</div>' + b('mH', '⏱ Ιστορικό', 'Τα μηνύματα που έχεις ετοιμάσει') + b('mP', '📌 Σημεία', 'IP/BP και γνωστά σημεία για τις φόρμες') + b('c_calc', SUBCAT.calc, 'Στόχος με πυξίδα, μετατροπές') + b('c_ref', SUBCAT.ref, 'Brevity, laser, REDs') + (isApp() ? '' : b('mI', '⬇ Εγκατάσταση εφαρμογής', 'Βάλε το Support στο κινητό σαν κανονική εφαρμογή'));
   sheet(`<div class="menu"><h3>${cat ? 'Support › ' + SUBCAT[cat] : '🎯 Support'}</h3>${cat ? SUB[cat]() + '<button class="b" id="mBack">← Πίσω</button>' : root}</div>`);
   if (!cat) document.body.classList.add('atmenu');
   const on = (id, f) => { if ($(id)) $(id).onclick = f; };
