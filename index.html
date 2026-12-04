@@ -637,8 +637,8 @@ function shareApp() {
 const isApp = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 async function installApp() {
   if (instEv) { instEv.prompt(); const r = await instEv.userChoice.catch(() => null); instEv = null; if (r && r.outcome === 'accepted') toast('Το Support εγκαταστάθηκε'); menu(); return; }
-  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent), android = /Android/.test(navigator.userAgent);
-  sheet(`<h3>⬇ Εγκατάσταση εφαρμογής</h3>${ios ? `<div class="li"><div class="grow"><div class="t">iPhone (Safari)</div><div class="s">1. Πάτα το κουμπί Κοινοποίηση (τετράγωνο με βέλος)<br>2. «Προσθήκη στην οθόνη Αφετηρίας»<br>3. «Προσθήκη» — εμφανίζεται ως Support</div></div></div>` : `<div class="li"><div class="grow"><div class="t">Android (Chrome)</div><div class="s">1. Πάτα το μενού ⋮ πάνω δεξιά<br>2. «Εγκατάσταση εφαρμογής» (ή «Προσθήκη στην αρχική οθόνη» → Εγκατάσταση)<br>3. Το Support μπαίνει στο συρτάρι εφαρμογών σαν κανονικό app</div></div></div>${android ? '' : '<div class="muted" style="margin-top:8px">Σε υπολογιστή: εικονίδιο εγκατάστασης στη γραμμή διευθύνσεων του Chrome/Edge.</div>'}`}
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), android = /Android/.test(navigator.userAgent);
+  sheet(`<h3>⬇ Εγκατάσταση εφαρμογής</h3>${ios ? `<div class="li"><div class="grow"><div class="t">iPhone / iPad (Safari)</div><div class="s">1. Πάτα το κουμπί Κοινοποίηση (τετράγωνο με βέλος — κάτω στο iPhone, πάνω δεξιά στο iPad)<br>2. «Προσθήκη στην οθόνη Αφετηρίας»<br>3. «Προσθήκη» — εμφανίζεται ως Support</div></div></div>` : `<div class="li"><div class="grow"><div class="t">Android (Chrome)</div><div class="s">1. Πάτα το μενού ⋮ πάνω δεξιά<br>2. «Εγκατάσταση εφαρμογής» (ή «Προσθήκη στην αρχική οθόνη» → Εγκατάσταση)<br>3. Το Support μπαίνει στο συρτάρι εφαρμογών σαν κανονικό app</div></div></div>${android ? '' : '<div class="muted" style="margin-top:8px">Σε υπολογιστή: εικονίδιο εγκατάστασης στη γραμμή διευθύνσεων του Chrome/Edge.</div>'}`}
   <div class="row" style="margin-top:12px"><button class="b" id="iBack">← Πίσω</button></div>`);
   $('iBack').onclick = () => menu();
 }
@@ -660,10 +660,10 @@ function settings() {
   $('sMap').onclick = () => openMap('Κάνε zoom στην περιοχή και πάτα ⬇ Offline', null);
   $('sClr').onclick = async () => { if (confirm('Διαγραφή όλων των αποθηκευμένων χαρτών;')) { await caches.delete('ypo-tiles'); settings(); } };
   (async () => {
-    const st = matchMedia('(display-mode: standalone)').matches || navigator.standalone, ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+    const st = matchMedia('(display-mode: standalone)').matches || navigator.standalone, ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     let n = 0; try { n = (await (await caches.open('ypo-tiles')).keys()).length; } catch (e) {}
     const sw = navigator.serviceWorker && navigator.serviceWorker.controller;
-    $('offInfo').innerHTML = (st ? '✔ Εγκατεστημένη ως εφαρμογή.' : ios ? 'Για εγκατάσταση στο iPhone: Safari → κουμπί Κοινοποίηση → «Προσθήκη στην οθόνη Αφετηρίας».' : instEv ? 'Πάτα «Εγκατάσταση» για να μπει σαν εφαρμογή.' : 'Για εγκατάσταση: μενού του browser → «Εγκατάσταση εφαρμογής» / «Προσθήκη στην αρχική οθόνη».')
+    $('offInfo').innerHTML = (st ? '✔ Εγκατεστημένη ως εφαρμογή.' : ios ? 'Για εγκατάσταση σε iPhone / iPad: Safari → κουμπί Κοινοποίηση → «Προσθήκη στην οθόνη Αφετηρίας».' : instEv ? 'Πάτα «Εγκατάσταση» για να μπει σαν εφαρμογή.' : 'Για εγκατάσταση: μενού του browser → «Εγκατάσταση εφαρμογής» / «Προσθήκη στην αρχική οθόνη».')
       + '<br>' + (sw ? '✔ Η εφαρμογή δουλεύει χωρίς σήμα.' : 'Άνοιξέ την μία φορά με σήμα για να αποθηκευτεί για offline.')
       + '<br>Χάρτες offline: <b>' + n + '</b> πλακίδια.';
   })();
@@ -926,7 +926,7 @@ function menu(cat) {
   const root = b('mOl', '🧭 Observer line-up', 'Προς JTAC: θέση, στάση, σήμανση, εξοπλισμός')
     + b('c_jfo', SUBCAT.jfo, 'Situation update, target brief, BDA')
     + b('c_art', SUBCAT.art, 'Call for Fire, διορθώσεις, end of mission') + b('c_air', SUBCAT.air, 'Check-in, CAS 9-line, BDA, abort') + b('c_heli', SUBCAT.heli, 'RW CAS 5-line, CCA NATO, check-in, attack') + b('c_med', SUBCAT.med, 'MEDEVAC 9-line, MIST') + b('c_rep', SUBCAT.rep, 'SALUTE, SPOTREP, SITREP, UXO, BDA')
-    + '<div class="grp" style="margin:14px 0 6px">Εργαλεία</div>' + b('mH', '⏱ Ιστορικό', 'Τα μηνύματα που έχεις ετοιμάσει') + b('mP', '📌 Σημεία', 'IP/BP και γνωστά σημεία για τις φόρμες') + b('c_calc', SUBCAT.calc, 'Στόχος με πυξίδα, μετατροπές, RAMROD') + b('c_ref', SUBCAT.ref, 'Brevity, laser, REDs') + (isApp() ? '' : b('mI', '⬇ Εγκατάσταση εφαρμογής', 'Βάλε το Support στο κινητό σαν κανονική εφαρμογή'));
+    + '<div class="grp" style="margin:14px 0 6px">Εργαλεία</div>' + b('mH', '⏱ Ιστορικό', 'Τα μηνύματα που έχεις ετοιμάσει') + b('mP', '📌 Σημεία', 'IP/BP και γνωστά σημεία για τις φόρμες') + b('c_calc', SUBCAT.calc, 'Στόχος με πυξίδα, μετατροπές, RAMROD') + b('c_ref', SUBCAT.ref, 'Brevity, laser, REDs') + (isApp() ? '' : b('mI', '⬇ Εγκατάσταση εφαρμογής', 'Βάλε το Support στο κινητό ή στο tablet σαν κανονική εφαρμογή'));
   sheet(`<div class="menu"><h3>${cat ? 'Support › ' + SUBCAT[cat] : '🎯 Support'}</h3>${cat ? SUB[cat]() + '<button class="b" id="mBack">← Πίσω</button>' : root}</div>`);
   if (!cat) document.body.classList.add('atmenu');
   const on = (id, f) => { if ($(id)) $(id).onclick = f; };

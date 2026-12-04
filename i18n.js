@@ -7,6 +7,7 @@
   if (L !== 'en') return;
 
   const D = {
+    'iPhone / iPad (Safari)': 'iPhone / iPad (Safari)', '1. Πάτα το κουμπί Κοινοποίηση (τετράγωνο με βέλος — κάτω στο iPhone, πάνω δεξιά στο iPad)': '1. Tap the Share button (square with arrow — bottom on iPhone, top right on iPad)',
     'Κωδικοποίηση grid / συχνότητας, authentication, abort code': 'Encode grid / frequency, authentication, abort code',
     'Στόχος με πυξίδα, μετατροπές, RAMROD': 'Compass target, conversions, RAMROD',
     'Τραυματίας: μηχανισμός, τραύματα, ζωτικά σημεία, θεραπεία': 'Casualty: mechanism, injuries, vital signs, treatment',
@@ -63,7 +64,7 @@
     'Διαγραφή χαρτών': 'Delete maps', 'Αποθήκευση': 'Save', 'Αποθηκεύτηκε': 'Saved',
     'Διαγραφή όλων των αποθηκευμένων χαρτών;': 'Delete all saved maps?',
     'Εγκατεστημένη ως εφαρμογή.': 'Installed as an app.',
-    'Για εγκατάσταση στο iPhone: Safari → κουμπί Κοινοποίηση → «Προσθήκη στην οθόνη Αφετηρίας».': 'To install on iPhone: Safari → Share button → “Add to Home Screen”.',
+    'Για εγκατάσταση σε iPhone / iPad: Safari → κουμπί Κοινοποίηση → «Προσθήκη στην οθόνη Αφετηρίας».': 'To install on iPhone / iPad: Safari → Share button → “Add to Home Screen”.',
     'Πάτα «Εγκατάσταση» για να μπει σαν εφαρμογή.': 'Tap “Install” to add it as an app.',
     'Για εγκατάσταση: μενού του browser → «Εγκατάσταση εφαρμογής» / «Προσθήκη στην αρχική οθόνη».': 'To install: browser menu → “Install app” / “Add to Home screen”.',
     'Η εφαρμογή δουλεύει χωρίς σήμα.': 'The app works without signal.',
@@ -107,7 +108,7 @@
     'Εργαλεία': 'Tools', 'Τα μηνύματα που έχεις ετοιμάσει': 'Messages you have prepared',
     'IP/BP και γνωστά σημεία για τις φόρμες': 'IP/BPs and known points for the forms',
     'QR code για να την ανοίξουν άλλοι': 'QR code so others can open it',
-    'Βάλε το Support στο κινητό σαν κανονική εφαρμογή': 'Put Support on your phone as a regular app',
+    'Βάλε το Support στο κινητό ή στο tablet σαν κανονική εφαρμογή': 'Put Support on your phone or tablet as a regular app',
     // forms
     'Μέθοδος εντοπισμού στόχου': 'Target location method', 'Target location (grid, ελάχ. 6 ψηφία)': 'Target location (grid, min. 6 digits)',
     'Μέγεθος / δραστηριότητα / προστασία': 'Size / activity / degree of protection',
