@@ -272,7 +272,7 @@ html.light .bw .bd,html.light .rw .bd{color:#4a535d}html.light .bw .bg,html.ligh
 .tbig{font:800 64px/1.1 ui-monospace,Menlo,monospace;text-align:center;margin:6px 0 2px;letter-spacing:1px}.tbig.hot,#totC.hot{color:#ff5050!important}.tbig.past{color:#8a94a0}
 .clp{height:6px;border-radius:3px;background:#2a2a2a;margin:12px 0 4px;overflow:hidden}.clp>div{height:100%;background:var(--g)}.cls{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--ln);border-radius:12px;margin-bottom:8px;cursor:pointer}.cls .t{font-weight:700}.cls .s{color:#9aa4b0;font-size:13px;margin-top:2px}.cls .clc{flex:0 0 30px;height:30px;border-radius:50%;border:2px solid #5a5a5a;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px}.cls.ok{opacity:.55}.cls.ok .clc{background:var(--g);border-color:var(--g);color:#000}.cls.nx{border-color:var(--g);box-shadow:0 0 0 1px var(--g) inset}.cls.nx .clc{border-color:var(--g);color:#7fd08a}.cls .cla{margin-top:8px;min-height:36px;padding:6px 12px;font-size:13px}html.light .clp{background:#e1e4e1}html.light .cls .s{color:#5b6570}
 #thm{flex-wrap:wrap}#thm .b{flex:1 1 40%}
-#pbar{display:flex;gap:8px;align-items:stretch;margin:-4px 0 14px;padding:8px;border:1px solid var(--g);border-radius:12px;background:#0d1a0d}#pbar>.b{flex:0 0 44px;min-height:52px;padding:0;font-size:26px;margin:0}#pbar>.b:disabled{opacity:.3}.pbt{flex:1;min-width:0;cursor:pointer}.pbk{font-size:11px;color:#7fd08a;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pbs{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:2px 0 5px}.pbl{height:4px;background:#2a2a2a;border-radius:2px;overflow:hidden}.pbl>div{height:100%;background:var(--g)}.pcard{font-size:15px;line-height:1.5;padding:14px;border:1px solid var(--ln);border-radius:12px;margin:8px 0 14px}.pw{border:1px solid #d08a1a;background:#2a1d08;color:#ffd27f;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.45;margin:0 0 10px}.psd{margin:0 0 10px}.psd>summary{cursor:pointer;color:#7fd08a;font-weight:700;font-size:14px;padding:6px 0;list-style-position:inside}.psay{font-family:ui-monospace,Menlo,monospace;white-space:pre-wrap;background:#0f0f0f;border:1px solid var(--ln);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.5;margin-top:4px;user-select:text}.cls .pw,.cls .psd{margin:8px 0 0;font-size:13px}html.light .pw{background:#fff4e0;color:#7a4a00}html.light .psay{background:#f4f5f4}html.light #pbar{background:#eef7ee}html.light .pbl{background:#e1e4e1}
+#pbar{display:flex;gap:8px;align-items:stretch;margin:-4px 0 14px;padding:8px;border:1px solid var(--g);border-radius:12px;background:#0d1a0d}#pbar>.b{flex:0 0 44px;min-height:52px;padding:0;font-size:26px;margin:0}#pbar>.b:disabled{opacity:.3}.pbt{flex:1;min-width:0;cursor:pointer}.pbk{font-size:11px;color:#7fd08a;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pbs{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:2px 0 5px}.pbl{height:4px;background:#2a2a2a;border-radius:2px;overflow:hidden}.pbl>div{height:100%;background:var(--g)}.pcard{font-size:15px;line-height:1.5;padding:14px;border:1px solid var(--ln);border-radius:12px;margin:8px 0 14px}.pw{border:1px solid #d08a1a;background:#2a1d08;color:#ffd27f;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.45;margin:0 0 10px}.psd{margin:0 0 10px}.psd>summary{cursor:pointer;color:#7fd08a;font-weight:700;font-size:14px;padding:6px 0;list-style-position:inside}.psay{font-family:ui-monospace,Menlo,monospace;white-space:pre-wrap;background:#0f0f0f;border:1px solid var(--ln);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.5;margin-top:4px;user-select:text}.cls .pw,.cls .psd{margin:8px 0 0;font-size:13px}html.light .pw{background:#fff4e0;color:#7a4a00}html.light .psay{background:#f4f5f4}.pres{border:1px solid var(--g);border-radius:12px;padding:10px 12px;margin:0 0 12px;background:#0d1a0d}.pres .t{font-weight:700}.pres .s{color:#9aa4b0;font-size:13px;margin:2px 0 8px}.pres .row .b{margin:0}html.light .pres{background:#eef7ee}html.light #pbar{background:#eef7ee}html.light .pbl{background:#e1e4e1}
 </style></head>
 <body>
 <div id="top"><button class="b" id="home" aria-label="Ρυθμίσεις">⚙</button><div class="ttl" id="ttl" style="white-space:nowrap;cursor:pointer" aria-label="Πίσω"></div><span class="chip" id="totC" style="display:none;cursor:pointer;color:#7fd08a" data-notr></span><span class="chip" id="gps">📍 GPS…</span></div>
@@ -1142,9 +1142,14 @@ function checklistSheet(key, back) {
 
 // Guided procedure: a checklist that drives the forms. Bar on top shows the step; finishing a form moves to the next step.
 // Grids found along the way (observer, target) are carried into the next forms.
-const procGet = () => store.get('proc', null), procSet = p => store.set('proc', p);
+// A saved procedure is only "live" after the user starts or resumes it in this session. On app start it waits in the menu.
+let procLive = false;
+const procStored = () => { const P = store.get('proc', null); if (P && Date.now() - P.id > 12 * 3600e3) { store.set('proc', null); return null; } return P; };
+const procGet = () => procLive ? store.get('proc', null) : null, procSet = p => store.set('proc', p);
+function procResume() { const P = procStored(); if (!P) return menu(); procLive = true; procGo(P.i); }
+function procDrop() { procSet(null); procLive = false; menu(); }
 let curForm = null;
-function procStart(key, back) { procSet({ key, i: 0, done: [], id: Date.now(), back: back || null, pd: {} }); procGo(0); }
+function procStart(key, back) { procLive = true; procSet({ key, i: 0, done: [], id: Date.now(), back: back || null, pd: {} }); procGo(0); }
 function procGo(i) {
   const P = procGet(); if (!P) return; const S = CHECKLISTS[P.key][4];
   if (i >= S.length) return procSummary();
@@ -1166,7 +1171,7 @@ function procOverview() {
   ${S.map((s, i) => `<div class="cls${done.has(i) ? ' ok' : ''}${i === P.i ? ' nx' : ''}" data-i="${i}" data-notr><div class="clc">${done.has(i) ? '✓' : i + 1}</div><div class="grow"><div class="t">${G ? s[0] : s[1]}</div><div class="s">${G ? s[2] : s[3]}</div></div></div>`).join('')}
   <div class="row" style="margin-top:12px"><button class="b" id="poM">☰ Μενού</button><button class="b warn" id="poX">✕ Τέλος διαδικασίας</button></div>`);
   $('sheetBody').querySelectorAll('.cls').forEach(e => e.onclick = () => procGo(+e.dataset.i));
-  $('poM').onclick = () => { lastCat = null; menu(); };
+  $('poM').onclick = () => { lastCat = null; procLive = false; if ($('pbar')) $('pbar').remove(); if ($('pbx')) $('pbx').remove(); menu(); };
   $('poX').onclick = procEnd;
 }
 function procSummary() {
@@ -1182,7 +1187,7 @@ function procSummary() {
   if ($('psC')) $('psC').onclick = async () => { try { if (navigator.share) await navigator.share({ text: all }); else { await navigator.clipboard.writeText(all); toast('Αντιγράφηκε'); } } catch (e) {} };
   $('psO').onclick = procOverview; $('psX').onclick = procEnd;
 }
-function procEnd() { const P = procGet(); procSet(null); lastCat = null; if ($('pbar')) $('pbar').remove(); if ($('pbx')) $('pbx').remove(); menu(P && P.back ? P.back : undefined); }
+function procEnd() { const P = procGet(); procSet(null); procLive = false; lastCat = null; if ($('pbar')) $('pbar').remove(); if ($('pbx')) $('pbx').remove(); menu(P && P.back ? P.back : undefined); }
 function procBar() {
   const P = procGet(), sb = $('sheetBody'); if (!P || !sb || $('pbar')) return;
   const G = window.LANG !== 'en', C = CHECKLISTS[P.key], S = C[4], s = S[P.i] || S[S.length - 1];
@@ -1228,7 +1233,10 @@ function menu(cat) {
     + b('c_jfo', SUBCAT.jfo, 'Situation update, target brief, BDA')
     + b('c_art', SUBCAT.art, 'Call for Fire, διορθώσεις, end of mission') + b('c_air', SUBCAT.air, 'Check-in, CAS 9-line, BDA, abort') + b('c_heli', SUBCAT.heli, 'RW CAS 5-line, CCA NATO, check-in, attack') + b('c_med', SUBCAT.med, 'MARCH PAWS, MEDEVAC 9-line, MIST') + b('c_rep', SUBCAT.rep, 'SALUTE, SPOTREP, SITREP, UXO, BDA')
     + '<div class="grp" style="margin:14px 0 6px">Εργαλεία</div>' + b('mH', '⏱ Ιστορικό', 'Τα μηνύματα που έχεις ετοιμάσει') + b('mP', '📌 Σημεία', 'IP/BP και γνωστά σημεία για τις φόρμες') + b('c_calc', SUBCAT.calc, 'Πυξίδα, μετατροπές, TOT/TTT, RAMROD') + b('c_ref', SUBCAT.ref, 'Checklist, brevity, laser, REDs') + (isApp() ? '' : b('mI', '⬇ Εγκατάσταση εφαρμογής', 'Βάλε το Support στο κινητό ή στο tablet σαν κανονική εφαρμογή'));
-  sheet(`<div class="menu"><h3>${cat ? 'Support › ' + SUBCAT[cat] : '🎯 Support'}</h3>${cat ? SUB[cat]() + '<button class="b" id="mBack">← Πίσω</button>' : root}</div>`);
+  const PS = !cat && procStored(), GL = window.LANG !== 'en';
+  const resume = PS && CHECKLISTS[PS.key] ? `<div class="pres" data-notr><div class="t">⏸ ${GL ? 'Διαδικασία σε παύση' : 'Procedure paused'}</div><div class="s">${GL ? CHECKLISTS[PS.key][0] : CHECKLISTS[PS.key][1]} · ${Math.min(PS.i + 1, CHECKLISTS[PS.key][4].length)}/${CHECKLISTS[PS.key][4].length}</div><div class="row"><button class="b on" id="pRs">▶ ${GL ? 'Συνέχεια' : 'Resume'}</button><button class="b" id="pRx">✕ ${GL ? 'Κλείσιμο' : 'Close'}</button></div></div>` : '';
+  sheet(`<div class="menu"><h3>${cat ? 'Support › ' + SUBCAT[cat] : '🎯 Support'}</h3>${resume}${cat ? SUB[cat]() + '<button class="b" id="mBack">← Πίσω</button>' : root}</div>`);
+  if ($('pRs')) { $('pRs').onclick = procResume; $('pRx').onclick = procDrop; }
   if (!cat) document.body.classList.add('atmenu');
   const on = (id, f) => { if ($(id)) $(id).onclick = f; };
   Object.keys(SUBCAT).forEach(k => on('c_' + k, () => menu(k)));
