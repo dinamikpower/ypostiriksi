@@ -29,7 +29,7 @@
     // share, install
     'Μοιράσου την εφαρμογή': 'Share the app',
     'Σκάναρε το QR με την κάμερα του κινητού. Ανοίγει το Support και μετά «Προσθήκη στην αρχική οθόνη».': 'Scan the QR code with the phone camera. It opens Support; then choose “Add to Home screen”.',
-    'Αντιγραφή link': 'Copy link', 'Το Support εγκαταστάθηκε': 'Support installed', 'Εγκατάσταση εφαρμογής': 'Install app',
+    'Αντιγραφή link': 'Copy link', 'QR code / link για άλλους': 'QR code / link for others', 'Το Support εγκαταστάθηκε': 'Support installed', 'Εγκατάσταση εφαρμογής': 'Install app',
     '1. Πάτα το κουμπί Κοινοποίηση (τετράγωνο με βέλος)': '1. Tap the Share button (square with an arrow)',
     '2. «Προσθήκη στην οθόνη Αφετηρίας»': '2. “Add to Home Screen”',
     '3. «Προσθήκη» — εμφανίζεται ως Support': '3. “Add” — it appears as Support',

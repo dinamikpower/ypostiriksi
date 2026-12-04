@@ -619,7 +619,7 @@ function shareApp() {
   try { QR.draw($('qrc'), APP_URL, 480); } catch (e) { $('qrc').style.display = 'none'; }
   $('qCopy').onclick = async () => { try { await navigator.clipboard.writeText(APP_URL); toast('Αντιγράφηκε'); } catch (e) { toast(APP_URL, 5000); } };
   if ($('qShare')) $('qShare').onclick = () => navigator.share({ title: 'Support', text: 'Support — φόρμες υποστήριξης (CAS, CFF, MEDEVAC)', url: APP_URL }).catch(() => {});
-  $('qBack').onclick = () => menu();
+  $('qBack').onclick = () => settings();
 }
 const isApp = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 async function installApp() {
@@ -636,9 +636,11 @@ function settings() {
   <label>Μαγνητική απόκλιση (°, + = Ανατολική)</label><input id="dc" inputmode="decimal" value="${esc(String(store.get('decl', 5.5)))}"><div class="muted" style="font-size:12px;margin-top:4px">Για Ελλάδα περίπου +5,5°. Χρησιμοποιείται στα headings (μαγνητικά).</div>
   <label>Εγκατάσταση & offline</label><div class="muted" style="font-size:13px;line-height:1.5" id="offInfo">…</div>
   <div class="row" style="margin-top:6px">${instEv ? '<button class="b" id="sInst">⬇ Εγκατάσταση</button>' : ''}<button class="b" id="sMap">🗺 Χάρτης / offline περιοχή</button><button class="b warn" id="sClr">🗑 Διαγραφή χαρτών</button></div>
+  <label>Μοιράσου την εφαρμογή</label><button class="b" id="sQr" style="width:100%">🔗 QR code / link για άλλους</button>
   <div class="row"><button class="b on" id="sOk">Αποθήκευση</button><button class="b" id="sBack">← Πίσω</button></div>`);
   $('sOk').onclick = () => { store.set('cs', $('cs').value.trim().toUpperCase()); const d = parseFloat(($('dc').value || '').replace(',', '.')); if (!isNaN(d)) store.set('decl', d); toast('Αποθηκεύτηκε'); menu(); };
   $('sBack').onclick = () => menu();
+  $('sQr').onclick = shareApp;
   $('thm').onclick = e => { const b = e.target.closest('[data-th]'); if (!b) return; store.set('theme', b.dataset.th); applyTheme(); $('thm').querySelectorAll('.b').forEach(x => x.classList.toggle('on', x === b)); };
   document.querySelectorAll('[data-lg]').forEach(b => b.onclick = () => { if (b.dataset.lg === (window.LANG || 'el')) return; store.set('lang', b.dataset.lg); location.reload(); });
   if ($('sInst')) $('sInst').onclick = async () => { instEv.prompt(); await instEv.userChoice.catch(() => {}); instEv = null; settings(); };
@@ -758,13 +760,13 @@ function menu(cat) {
   };
   const root = b('mOl', '🧭 Observer line-up', 'Προς JTAC: θέση, στάση, σήμανση, εξοπλισμός')
     + b('c_art', SUBCAT.art, 'Call for Fire, διορθώσεις, end of mission') + b('c_air', SUBCAT.air, 'CAS 9-line, abort') + b('c_heli', SUBCAT.heli, 'RW CAS 5-line, CCA NATO, check-in, attack') + b('c_med', SUBCAT.med, 'MEDEVAC 9-line') + b('c_rep', SUBCAT.rep, 'SALUTE')
-    + '<div class="grp" style="margin:14px 0 6px">Εργαλεία</div>' + b('mH', '⏱ Ιστορικό', 'Τα μηνύματα που έχεις ετοιμάσει') + b('tPol', '🧭 Στόχος με πυξίδα', 'Αζιμούθιο + απόσταση → MGRS στόχου') + b('tConv', '📏 Μετατροπές', 'Mils/μοίρες, MGRS/lat-long, απόσταση με mils') + b('mP', '📌 Σημεία', 'IP/BP και γνωστά σημεία για τις φόρμες') + b('mQ', '🔗 Μοιράσου την εφαρμογή', 'QR code για να την ανοίξουν άλλοι') + (isApp() ? '' : b('mI', '⬇ Εγκατάσταση εφαρμογής', 'Βάλε το Support στο κινητό σαν κανονική εφαρμογή'));
+    + '<div class="grp" style="margin:14px 0 6px">Εργαλεία</div>' + b('mH', '⏱ Ιστορικό', 'Τα μηνύματα που έχεις ετοιμάσει') + b('tPol', '🧭 Στόχος με πυξίδα', 'Αζιμούθιο + απόσταση → MGRS στόχου') + b('tConv', '📏 Μετατροπές', 'Mils/μοίρες, MGRS/lat-long, απόσταση με mils') + b('mP', '📌 Σημεία', 'IP/BP και γνωστά σημεία για τις φόρμες') + (isApp() ? '' : b('mI', '⬇ Εγκατάσταση εφαρμογής', 'Βάλε το Support στο κινητό σαν κανονική εφαρμογή'));
   sheet(`<div class="menu"><h3>${cat ? 'Support › ' + SUBCAT[cat] : '🎯 Support'}</h3>${cat ? SUB[cat]() + '<button class="b" id="mBack">← Πίσω</button>' : root}</div>`);
   if (!cat) document.body.classList.add('atmenu');
   const on = (id, f) => { if ($(id)) $(id).onclick = f; };
   Object.keys(SUBCAT).forEach(k => on('c_' + k, () => menu(k)));
   on('mBack', () => menu());
-  on('mH', histSheet); on('mP', ptsSheet); on('mQ', shareApp); on('mI', installApp); on('mS', settings);
+  on('mH', histSheet); on('mP', ptsSheet); on('mI', installApp); on('mS', settings);
   on('mCv', casevacSheet); on('mSa', () => briefSheet('sal')); on('tPol', () => polarSheet()); on('tConv', convSheet);
   on('mCf', () => briefSheet('cff')); on('mAd', () => briefSheet('adj')); on('mEm', () => briefSheet('eom'));
   on('mCs', () => briefSheet('cas')); on('mOl', () => briefSheet('olu'));
