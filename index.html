@@ -142,7 +142,7 @@ h3{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:800;let
 
 #firelist{max-height:52vh;overflow:auto;margin-bottom:10px;display:flex;flex-direction:column;gap:10px}
 .fc{background:#111;border:1px solid #2a2a2a;border-left:4px solid var(--fc,#d9a400);border-radius:8px;padding:10px 12px}
-.fc.cas{--fc:#e0a800}.fc.cca{--fc:#3aa0ff}.fc.cff{--fc:#35c46a}.fc.med,.fc.abort{--fc:#ff3b30}
+.fc.cas{--fc:#e0a800}.fc.cca{--fc:#3aa0ff}.fc.cff{--fc:#35c46a}.fc.med,.fc.abort{--fc:#ff3b30}.fc.rep{--fc:#c58cff}
 .fhd{display:flex;align-items:center;gap:8px}
 .ftag{background:var(--fc);color:#000;font-weight:700;font-size:11px;letter-spacing:.6px;padding:2px 7px;border-radius:4px}
 .fwho{font-weight:600;flex:1;font-size:14px}.ftm{color:#8a94a0;font-size:12px}
@@ -168,7 +168,7 @@ pre#out{white-space:pre-wrap;word-break:break-word;background:#0d0d0d;border:1px
 .ic{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em;flex:none}
 #top .b .ic{width:20px;height:20px}
 .fc{background:#111;border:1px solid #2a2a2a;border-left:4px solid var(--fc,#d9a400);border-radius:8px;padding:10px 12px}
-.fc.cas{--fc:#e0a800}.fc.cca{--fc:#3aa0ff}.fc.cff{--fc:#35c46a}.fc.med,.fc.abort{--fc:#ff3b30}
+.fc.cas{--fc:#e0a800}.fc.cca{--fc:#3aa0ff}.fc.cff{--fc:#35c46a}.fc.med,.fc.abort{--fc:#ff3b30}.fc.rep{--fc:#c58cff}
 .fhd{display:flex;align-items:center;gap:8px}
 .ftag{background:var(--fc);color:#000;font-weight:700;font-size:11px;letter-spacing:.6px;padding:2px 7px;border-radius:4px}
 .fwho{font-weight:600;flex:1;font-size:14px}.ftm{color:#8a94a0;font-size:12px}
@@ -339,6 +339,8 @@ let cur = null, briefPick = null;
 const closeSheet = () => menu(), setMode = () => {};
 let tt; function toast(t, ms = 2600) { const e = $('toast'); e.textContent = '📍 ' + t; e.style.display = 'block'; clearTimeout(tt); tt = setTimeout(() => e.style.display = 'none', ms); }
 function sheet(h) { document.body.classList.remove('atmenu'); const sb = $('sheetBody'); sb.onchange = sb.oninput = null; sb.innerHTML = h; window.scrollTo(0, 0); }
+// Date-time group in Zulu, e.g. 041221ZDEC26
+const dtg = (d = new Date()) => String(d.getUTCDate()).padStart(2, '0') + String(d.getUTCHours()).padStart(2, '0') + String(d.getUTCMinutes()).padStart(2, '0') + 'Z' + ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'][d.getUTCMonth()] + String(d.getUTCFullYear()).slice(2);
 const savedPts = () => store.get('pts', []);
 
 // GPS
@@ -434,10 +436,10 @@ async function offlineArea() {
 }
 
 // Readable card (same layout as WebTAK Fires)
-const FC = { cas: '#e0a800', cca: '#3aa0ff', cff: '#35c46a', med: '#ff3b30', abort: '#ff3b30' };
+const FC = { cas: '#e0a800', cca: '#3aa0ff', cff: '#35c46a', med: '#ff3b30', abort: '#ff3b30', rep: '#c58cff' };
 function fireParse(text) {
   const lines = String(text || '').split('\n'), title = lines[0] || '';
-  const kind = /OBSERVER LINE-UP/.test(title) ? ['cca', 'OBSERVER LINE-UP'] : /ABORT/.test(title) ? ['abort', 'ABORT'] : /MEDEVAC/.test(title) ? ['med', 'MEDEVAC'] : /RW CAS/.test(title) ? ['cas', 'RW CAS 5-LINE'] : /CAS 9/.test(title) ? ['cas', 'CAS 9-LINE'] : /CCA/.test(title) ? ['cca', 'CCA'] : /CALL FOR FIRE/.test(title) ? ['cff', 'CALL FOR FIRE'] : /ΔΙΟΡΘΩΣΕΙΣ/.test(title) ? ['cff', 'ADJUST'] : /END OF MISSION/.test(title) ? ['cff', 'END OF MISSION'] : ['cas', 'FIRES'];
+  const kind = /SALUTE/.test(title) ? ['rep', 'SALUTE'] : /OBSERVER LINE-UP/.test(title) ? ['cca', 'OBSERVER LINE-UP'] : /ABORT/.test(title) ? ['abort', 'ABORT'] : /MEDEVAC/.test(title) ? ['med', 'MEDEVAC'] : /RW CAS/.test(title) ? ['cas', 'RW CAS 5-LINE'] : /CAS 9/.test(title) ? ['cas', 'CAS 9-LINE'] : /CCA/.test(title) ? ['cca', 'CCA'] : /CALL FOR FIRE/.test(title) ? ['cff', 'CALL FOR FIRE'] : /ΔΙΟΡΘΩΣΕΙΣ/.test(title) ? ['cff', 'ADJUST'] : /END OF MISSION/.test(title) ? ['cff', 'END OF MISSION'] : ['cas', 'FIRES'];
   const sub = title.replace(/^ABORT.*/, '');
   const MEDL = ['Pickup location', 'Frequency / callsign', 'Patients by precedence', 'Special equipment', 'Litter / ambulatory', 'Security at site', 'Marking method', 'Nationality / status', 'Terrain / obstacles'];
   const rows = [];
@@ -698,15 +700,16 @@ let lastCat = null;
 function menu(cat) {
   lastCat = cat || null;
   const b = (id, t, sub) => `<button class="b" id="${id}">${t}${sub ? `<div class="muted">${sub}</div>` : ''}</button>`;
-  const SUBCAT = { art: '🎯 Πυροβολικό / Όλμοι', air: '✈ Αεροσκάφος', heli: '🚁 Ελικόπτερο', med: '🚑 Ιατρική' };
+  const SUBCAT = { art: '🎯 Πυροβολικό / Όλμοι', air: '✈ Αεροσκάφος', heli: '🚁 Ελικόπτερο', med: '🚑 Ιατρική', rep: '🔎 Αναφορές' };
   const SUB = {
     art: () => b('mCf', '🎯 Call for Fire — Πυροβολικό / Όλμοι', 'Παρατηρητής → FDC') + b('mAd', '🎯 Διορθώσεις βολής', 'Left/Right, Add/Drop') + b('mEm', '🎯 End of mission', 'Τέλος αποστολής + BDA'),
     air: () => b('mCs', '✈ CAS 9-line', 'Game plan + 9-line') + b('mAb', '✖ ABORT ABORT ABORT', 'Διακοπή εμπλοκής αμέσως'),
     heli: () => b('mC5', '🚁 RW CAS 5-line', 'Ελικόπτερο υπό JTAC') + b('mCc', '🚁 CCA — κάρτα NATO (παρατηρητής)', '5 γραμμές') + b('mCk', '🚁 CCA check-in από ελικόπτερο', 'Συγκέντρωση πληροφοριών αεροσκάφους') + b('mCl', '🚁 CCA — «Attack when ready»', 'That is your target…') + b('mCa', '🚁 Army attack aviation / SOF CFF', 'Κλήση πυρός σε ελικόπτερο') + b('mAb', '✖ ABORT ABORT ABORT', 'Διακοπή εμπλοκής αμέσως'),
     med: () => b('mCv', '🚑 MEDEVAC 9-line', 'Ασθενείς, εξοπλισμός, ασφάλεια, σήμανση'),
+    rep: () => b('mSa', '🔎 SALUTE report', 'Αναφορά εχθρού: μέγεθος, δραστηριότητα, θέση, μονάδα, ώρα, εξοπλισμός'),
   };
   const root = b('mOl', '🧭 Observer line-up', 'Προς JTAC: θέση, στάση, σήμανση, εξοπλισμός')
-    + b('c_art', SUBCAT.art, 'Call for Fire, διορθώσεις, end of mission') + b('c_air', SUBCAT.air, 'CAS 9-line, abort') + b('c_heli', SUBCAT.heli, 'RW CAS 5-line, CCA NATO, check-in, attack') + b('c_med', SUBCAT.med, 'MEDEVAC 9-line')
+    + b('c_art', SUBCAT.art, 'Call for Fire, διορθώσεις, end of mission') + b('c_air', SUBCAT.air, 'CAS 9-line, abort') + b('c_heli', SUBCAT.heli, 'RW CAS 5-line, CCA NATO, check-in, attack') + b('c_med', SUBCAT.med, 'MEDEVAC 9-line') + b('c_rep', SUBCAT.rep, 'SALUTE')
     + '<div class="grp" style="margin:14px 0 6px">Εργαλεία</div>' + b('mH', '⏱ Ιστορικό', 'Τα μηνύματα που έχεις ετοιμάσει') + b('tPol', '🧭 Στόχος με πυξίδα', 'Αζιμούθιο + απόσταση → MGRS στόχου') + b('tConv', '📏 Μετατροπές', 'Mils/μοίρες, MGRS/lat-long, απόσταση με mils') + b('mP', '📌 Σημεία', 'IP/BP και γνωστά σημεία για τις φόρμες') + b('mQ', '🔗 Μοιράσου την εφαρμογή', 'QR code για να την ανοίξουν άλλοι') + (isApp() ? '' : b('mI', '⬇ Εγκατάσταση εφαρμογής', 'Βάλε το Support στο κινητό σαν κανονική εφαρμογή'));
   sheet(`<div class="menu"><h3>${cat ? 'Support › ' + SUBCAT[cat] : '🎯 Support'}</h3>${cat ? SUB[cat]() + '<button class="b" id="mBack">← Πίσω</button>' : root}</div>`);
   if (!cat) document.body.classList.add('atmenu');
@@ -714,7 +717,7 @@ function menu(cat) {
   Object.keys(SUBCAT).forEach(k => on('c_' + k, () => menu(k)));
   on('mBack', () => menu());
   on('mH', histSheet); on('mP', ptsSheet); on('mQ', shareApp); on('mI', installApp); on('mS', settings);
-  on('mCv', casevacSheet); on('tPol', () => polarSheet()); on('tConv', convSheet);
+  on('mCv', casevacSheet); on('mSa', () => briefSheet('sal')); on('tPol', () => polarSheet()); on('tConv', convSheet);
   on('mCf', () => briefSheet('cff')); on('mAd', () => briefSheet('adj')); on('mEm', () => briefSheet('eom'));
   on('mCs', () => briefSheet('cas')); on('mOl', () => briefSheet('olu'));
   on('mCc', () => briefSheet('ccn')); on('mCk', () => briefSheet('cci')); on('mCl', () => briefSheet('ccl')); on('mCa', () => briefSheet('cca')); on('mC5', () => briefSheet('rw5'));
@@ -751,6 +754,14 @@ const BRIEFS = {
     ['R*', 'DANGER CLOSE', ['No', 'Yes — initials of commander in Other']],
     ['R*', 'Time on target / time to target', ['Immediately', 'Specify in Other']],
     ['R', 'Other remarks', ['None', 'Bad weather', 'Night', 'Terrain hazards', 'Civilians nearby']]] },
+  sal: { title: '🔎 SALUTE report', head: 'SALUTE REPORT', mk: '', f: [
+    ['S!', 'Size (personnel / vehicles)', ['1 person', '2–5 persons', '6–10 persons (squad)', '~30 persons (platoon)', '~100 persons (company)', '1 vehicle', '2–5 vehicles', 'More than 5 vehicles']],
+    ['A!', 'Activity', ['Moving', 'Stationary', 'Digging in', 'Attacking', 'Defending', 'Patrolling', 'Observing', 'Assembling', 'Withdrawing', 'Emplacing weapons']],
+    ['L!', 'Location', 'T'],
+    ['L', 'Direction of movement', ['North', 'North-east', 'East', 'South-east', 'South', 'South-west', 'West', 'North-west', 'Stationary']],
+    ['U', 'Unit / uniform', ['Military uniform, unit unknown', 'Camouflage uniform', 'Civilian clothes', 'Mixed military / civilian', 'Insignia / markings (in Other)']],
+    ['T!', 'Time observed (DTG)', '@dtg'],
+    ['E', 'Equipment', 'chk:Small arms|Machine guns|RPG / anti-tank weapons|Mortars|Artillery|Wheeled vehicles|Armoured vehicles|Tanks|Air defence|Radios / antennas|Drones']] },
   olu: { title: '🧭 Observer line-up', head: 'OBSERVER LINE-UP', mk: '', noTag: 1, note: 'Pass the position only to the JTAC. Friendly grids should not go out on an unsecure net. Number of targets = number of CAS 9-lines.', f: [
     ['L~', 'JTAC / FAC(A) callsign', null, 'e.g. Axeman 21'],
     ['L~', 'JFO callsign', '@me'],
@@ -875,6 +886,7 @@ function briefSheet(key, draft, pickId, pickLL) {
   const inp = ([t, l, o, ph], k) => {
     const lab = `<label>${t.replace(/[*!~]/g, '')}${t.includes('*') ? ' ✱' : ''}${t.includes('!') ? ' ★' : ''}${t.includes('~') ? ' ★' : ''} · ${esc(l)}${t.includes('~') ? ' <span style="color:#8a94a0;text-transform:none">(αρκεί JTAC ή JFO)</span>' : ''}</label>`;
     if (o === '@me') return lab + `<input id="bf${k}" value="${esc(me.callsign)}">`;
+    if (o === '@dtg') return lab + `<div class="row"><input id="bf${k}" value="${esc(dtg())}" autocapitalize="characters" style="flex:1"><button class="b" style="flex:0 0 auto" onclick="this.previousElementSibling.value=dtg()">Τώρα</button></div>`;
     if (o === 'pair') return lab + `<div class="row"><div style="flex:1">${sel('bf' + k + 'a', CARD)}</div><div style="flex:1">${sel('bf' + k + 'b', DISTM)}</div></div>`;
     if (typeof o === 'string' && o.startsWith('chk:')) return lab + `<div class="row" id="bf${k}" style="flex-wrap:wrap">${o.slice(4).split('|').map(x => `<label style="display:flex;gap:6px;align-items:center;margin:4px 12px 4px 0"><input type="checkbox" value="${esc(x)}" style="width:auto"> ${esc(x)}</label>`).join('')}</div>`;
     if (o === 'T') { const L_ = posList(); if (pickId === 'bf' + k && pickLL) L_.unshift(['Map point · ' + Geo.toMGRS(pickLL[0], pickLL[1]), Geo.toMGRS(pickLL[0], pickLL[1])]); return lab + sel('bf' + k, L_); }

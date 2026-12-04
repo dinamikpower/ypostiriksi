@@ -52,7 +52,8 @@
     'Άνοιξέ την μία φορά με σήμα για να αποθηκευτεί για offline.': 'Open it once with signal so it is saved for offline use.',
     'Χάρτες offline:': 'Offline maps:', 'πλακίδια.': 'tiles.',
     // menu
-    'Πυροβολικό / Όλμοι': 'Artillery / Mortars', 'Αεροσκάφος': 'Aircraft', 'Ελικόπτερο': 'Helicopter', 'Ιατρική': 'Medical',
+    'Πυροβολικό / Όλμοι': 'Artillery / Mortars', 'Αεροσκάφος': 'Aircraft', 'Ελικόπτερο': 'Helicopter', 'Ιατρική': 'Medical', 'Αναφορές': 'Reports', 'Τώρα': 'Now',
+    'Αναφορά εχθρού: μέγεθος, δραστηριότητα, θέση, μονάδα, ώρα, εξοπλισμός': 'Enemy report: size, activity, location, unit, time, equipment',
     'Call for Fire — Πυροβολικό / Όλμοι': 'Call for Fire — Artillery / Mortars', 'Παρατηρητής → FDC': 'Observer → FDC',
     'Διορθώσεις βολής': 'Fire adjustments', 'Τέλος αποστολής + BDA': 'End of mission + BDA',
     'Διακοπή εμπλοκής αμέσως': 'Abort the attack immediately', 'Ελικόπτερο υπό JTAC': 'Helicopter under JTAC control',
