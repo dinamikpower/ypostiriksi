@@ -970,6 +970,17 @@ function timerSheet() {
 
 // Checklists: procedures step by step. Each step: [Greek title, English title, Greek detail, English detail, action].
 // Action: 'b:key' opens a form, 'f:name' opens a tool. Ticks are saved per checklist.
+const TCC = [
+    ['Ασφάλεια (care under fire)', 'Security (care under fire)', 'Πρώτα επιβολή πυρός και κάλυψη. Ο τραυματίας, αν μπορεί, συνεχίζει να βάλλει και πάει μόνος του σε κάλυψη.', 'Win the firefight and get to cover first. If able, the casualty keeps fighting and moves to cover himself.', ''],
+    ['M — Μεγάλη αιμορραγία', 'M — Massive haemorrhage', 'Άκρο: τουρνικέ ψηλά και σφιχτά. Βουβωνική, μασχάλη, λαιμός: γέμισμα του τραύματος (wound packing) με αιμοστατική γάζα και πίεση. Γράψε την ώρα του TQ.', 'Limb: tourniquet high and tight. Groin, armpit, neck: wound packing with haemostatic gauze and pressure. Note the TQ time.', ''],
+    ['A — Αεραγωγός', 'A — Airway', 'Αν μιλάει, ο αεραγωγός είναι ανοιχτός. Αναίσθητος: ώθηση γνάθου / ανύψωση πηγουνιού, ρινοφαρυγγικός αεραγωγός (NPA), θέση ανάνηψης.', 'If he talks, the airway is open. Unconscious: jaw thrust / chin lift, nasopharyngeal airway (NPA), recovery position.', ''],
+    ['R — Αναπνοή', 'R — Respiration', 'Έλεγξε όλο τον θώρακα, μπροστά και πίσω. Ανοιχτό τραύμα: αεροστεγές επίθεμα (chest seal). Αναπνοή που χειροτερεύει: πιθανός πνευμοθώρακας υπό τάση, αποσυμπίεση με βελόνα μόνο από εκπαιδευμένο.', 'Check the whole chest, front and back. Open wound: chest seal. Worsening breathing: suspect tension pneumothorax, needle decompression only by a trained provider.', ''],
+    ['C — Κυκλοφορία', 'C — Circulation', 'Ξαναέλεγξε τα TQ και κάθε αιμορραγία. Σημάδια σοκ: αδύναμος ή χωρίς κερκιδικό σφυγμό, σύγχυση. Υποψία κατάγματος πυέλου: ζώνη πυέλου. IV/IO και υγρά μόνο από εκπαιδευμένο.', 'Recheck the TQs and all bleeding. Signs of shock: weak or absent radial pulse, altered mental state. Suspected pelvic fracture: pelvic binder. IV/IO and fluids only by a trained provider.', ''],
+    ['H — Υποθερμία / κεφάλι', 'H — Hypothermia / head injury', 'Πρόλαβε την υποθερμία ακόμα και όταν κάνει ζέστη: στεγνός, σκεπασμένος, μονωμένος από το έδαφος. Τραύμα κεφαλής: παρακολούθησε το επίπεδο συνείδησης.', 'Prevent hypothermia even in hot weather: dry, covered, insulated from the ground. Head injury: monitor the level of consciousness.', ''],
+    ['P — Πόνος', 'P — Pain', 'Αναλγησία σύμφωνα με το πρωτόκολλο της μονάδας σου (π.χ. combat wound medication pack). Γράψε τι δόθηκε και πότε.', 'Pain relief per your unit protocol (e.g. combat wound medication pack). Note what was given and when.', ''],
+    ['A — Αντιβίωση', 'A — Antibiotics', 'Σε κάθε ανοιχτό τραύμα μάχης, αντιβίωση σύμφωνα με το πρωτόκολλο. Γράψε την ώρα.', 'For every open combat wound, antibiotics per protocol. Note the time.', ''],
+    ['W — Τραύματα', 'W — Wounds', 'Ψάξε όλο το σώμα για τραύματα που δεν βρήκες. Κάλυψε τα τραύματα. Εγκαύματα: στεγνό καθαρό επίθεμα.', 'Sweep the whole body for missed wounds. Dress the wounds. Burns: dry clean dressing.', ''],
+    ['S — Νάρθηκας', 'S — Splinting', 'Ακινητοποίησε τα κατάγματα. Έλεγξε σφυγμό και αίσθηση κάτω από τον νάρθηκα πριν και μετά.', 'Splint fractures. Check pulse and sensation below the splint before and after.', '']];
 const CHECKLISTS = {
   jfo: ['🧭 JFO → JTAC (CAS)', '🧭 JFO → JTAC (CAS)', 'Ο JFO δίνει στον JTAC ό,τι χρειάζεται για την προσβολή. Τον έλεγχο της επίθεσης τον κάνει ο JTAC.', 'The JFO gives the JTAC what is needed for the attack. The JTAC controls the attack.', [
     ['Επαφή με JTAC / FAC(A)', 'Contact the JTAC / FAC(A)', 'Δήλωσε «I am a JFO». Αν το δίκτυο δεν είναι ασφαλές, κάνε authentication.', 'State “I am a JFO”. Authenticate if the net is not secure.', 'f:ramrodSheet'],
@@ -1026,9 +1037,9 @@ const CHECKLISTS = {
     ['Διορθώσεις', 'Adjustments', 'Left/Right, Add/Drop από τη γραμμή παρατηρητή–στόχου μέχρι να είσαι πάνω στον στόχο.', 'Left/Right, Add/Drop on the observer–target line until on target.', 'b:adj'],
     ['Fire for effect', 'Fire for effect', 'Όταν είσαι πάνω στον στόχο.', 'When the adjustment is on target.', ''],
     ['End of mission / BDA', 'End of mission / BDA', 'Τέλος αποστολής και αποτέλεσμα.', 'End of mission and result.', 'b:eom']]],
+  tcc: ['🩹 Πρώτες βοήθειες (MARCH PAWS)', '🩹 First aid (MARCH PAWS)', 'Η σειρά του TCCC: πρώτα ό,τι σκοτώνει γρηγορότερα. Φάρμακα και επεμβατικές πράξεις μόνο αν έχεις εκπαιδευτεί και σύμφωνα με το πρωτόκολλο της μονάδας σου.', 'The TCCC order: what kills fastest comes first. Medication and invasive procedures only if trained and per your unit protocol.', TCC],
   med: ['🚑 Τραυματίας / MEDEVAC', '🚑 Casualty / MEDEVAC', 'Από τη στιγμή του τραυματισμού μέχρι την παράδοση του τραυματία.', 'From the moment of injury to handover of the casualty.', [
-    ['Ασφάλεια', 'Security', 'Πρώτα επιβολή πυρός και κάλυψη. Μην γίνεις κι εσύ τραυματίας.', 'Win the firefight and take cover first. Do not become a casualty.', ''],
-    ['Πρώτες βοήθειες (MARCH)', 'First aid (MARCH)', 'Μεγάλη αιμορραγία (TQ), αεραγωγός, αναπνοή, κυκλοφορία, υποθερμία / κεφάλι.', 'Massive haemorrhage (TQ), airway, respiration, circulation, hypothermia / head.', ''],
+    ...TCC,
     ['MIST AT', 'MIST AT', 'Μηχανισμός, τραύματα, ζωτικά σημεία, θεραπεία. Γράψε την ώρα του TQ.', 'Mechanism, injuries, signs, treatment. Note the TQ time.', 'b:mist'],
     ['MEDEVAC 9-line', 'MEDEVAC 9-line', 'Θέση, συχνότητα, ασθενείς ανά προτεραιότητα, εξοπλισμός, ασφάλεια, σήμανση.', 'Location, frequency, patients by precedence, equipment, security, marking.', 'f:casevacSheet'],
     ['Προετοιμασία HLZ', 'Prepare the HLZ', 'Ασφάλεια, σήμανση (καπνός / IR), εμπόδια, άνεμος.', 'Security, marking (smoke / IR), obstacles, wind.', ''],
@@ -1080,8 +1091,12 @@ const PSAY = {
     6: { w: ['Σε danger close: οι πρώτες βολές μακριά από τους φίλιους και μετά μικρές διορθώσεις προς τα μέσα (Drop 100 → Drop 50). Ποτέ μεγάλο άλμα προς τους φίλιους.', 'Danger close: first rounds away from the friendlies, then small corrections inwards (Drop 100 → Drop 50). Never a big jump towards the friendlies.'] },
     7: { s: '“{FDC}, this is {ME}, fire for effect. Over.”' } },
   med: {
-    0: { w: ['Πρώτα επιβολή πυρός. Ένας ακόμα τραυματίας δεν βοηθάει κανέναν.', 'Fire superiority first. One more casualty helps nobody.'] },
-    4: { s: '“___ (aircraft), this is {ME}, HLZ marked by smoke. Identify colour.”\nΠιλότος / Pilot: “I see green smoke.” → “Green confirmed. Wind from ___.”', w: ['Μην πεις πρώτος το χρώμα του καπνού. Άφησε τον πιλότο να το αναγνωρίσει και μετά επιβεβαίωσε.', 'Do not say the smoke colour first. Let the pilot identify it, then confirm.'] } },
+    12: { s: '“___ (aircraft), this is {ME}, HLZ marked by smoke. Identify colour.”\nΠιλότος / Pilot: “I see green smoke.” → “Green confirmed. Wind from ___.”', w: ['Μην πεις πρώτος το χρώμα του καπνού. Άφησε τον πιλότο να το αναγνωρίσει και μετά επιβεβαίωσε.', 'Do not say the smoke colour first. Let the pilot identify it, then confirm.'] } },
+  tcc: {
+    0: { w: ['Πρώτα επιβολή πυρός. Ένας ακόμα τραυματίας δεν βοηθάει κανέναν. Υπό πυρά: μόνο τουρνικέ και μεταφορά σε κάλυψη.', 'Fire superiority first. One more casualty helps nobody. Under fire: tourniquet and move to cover only.'] },
+    1: { w: ['Σφίξε το TQ μέχρι να σταματήσει η αιμορραγία. Αν δεν σταματά, δεύτερο TQ ακριβώς πάνω από το πρώτο. Μη χαλαρώσεις το TQ: αυτό το αποφασίζει μόνο medic ή ιατρός.', 'Tighten the TQ until the bleeding stops. If it does not, a second TQ just above the first. Do not loosen the TQ: only a medic or doctor decides that.'] },
+    3: { w: ['Αναπνοή που χειροτερεύει μετά από τραύμα θώρακα είναι επείγον. Ζήτα medic και δήλωσέ το στο MEDEVAC.', 'Breathing that worsens after a chest wound is urgent. Call a medic and report it in the MEDEVAC.'] },
+    6: { w: ['Γράψε κάθε φάρμακο και την ώρα του στην κάρτα TCCC / MIST, για να το ξέρει ο επόμενος.', 'Write every drug and its time on the TCCC card / MIST so the next provider knows.'] } },
   ccp: {
     0: { s: '“{AC}, this is {ME}, loud and clear. Send your check-in.”' },
     2: { s: '“{AC}, this is {ME}, proceed to BP ___, hold. Advise when set.”', w: ['Το BP πρέπει να είναι εκτός εμβέλειας της απειλής και να μην περνάει πάνω από φίλιους.', 'The BP must be outside the threat range and must not overfly friendlies.'] },
@@ -1092,6 +1107,7 @@ const PSAY = {
     7: { s: '“ABORT, ABORT, ABORT.”\n“{AC}, from the last impact, ___ metres ___ (direction).”', w: ['Αν τα πυρά πάνε προς φίλιους ή σε λάθος στόχο: ABORT ×3 αμέσως.', 'If fire goes towards friendlies or the wrong target: ABORT ×3 at once.'] },
     9: { s: '“{AC}, re-attack, same target.”\n“{AC}, end of mission. Cleared to depart BP. Thanks for the support.”' } }
 };
+PSAY.med = Object.assign({}, PSAY.tcc, PSAY.med);
 function psayFill(t) { const P = procGet(), ac = P && P.pd && P.pd.ac; return esc(t).replace(/\{ME\}/g, esc(me.callsign) || '[callsign]').replace(/\{AC\}/g, ac ? esc(ac) : '[aircraft]').replace(/\{JTAC\}/g, '[JTAC]').replace(/\{FDC\}/g, '[FDC]'); }
 function psayHtml(key, i, open) {
   const x = (PSAY[key] || {})[i]; if (!x) return '';
@@ -1203,14 +1219,14 @@ function menu(cat) {
     jfo: () => b('kJ', '▶ Έναρξη JFO → JTAC', 'Οδηγός βήμα-βήμα: line-up → situation → target brief → BDA') + b('mSu', '📋 Situation update (TEFACHR)', 'Βήμα 1 · Απειλή, εχθρός, φίλιοι, πυροβολικό, κίνδυνοι') + b('mJt', '🎯 JFO target brief', 'Βήμα 2 · Γραμμές 4–8 + remarks / restrictions') + b('mBd', '💥 BDA (SALT-R)', 'Βήμα 3 · Αποτέλεσμα της προσβολής'),
     air: () => b('kA', '▶ Έναρξη CAS (JTAC)', 'Οδηγός βήμα-βήμα: check-in → brief → attack → BDA') + b('kN', '▶ CAS χωρίς JTAC', 'Οδηγός JFIRE όταν δεν υπάρχει JTAC / FAC(A)') + b('mCk2', '✈ Check-in αεροσκάφους', 'Τι λέει το αεροσκάφος: οπλισμός, playtime, abort code') + b('mCs', '✈ CAS 9-line', 'Game plan + 9-line') + b('mBd', '💥 BDA (SALT-R)', 'Αποτέλεσμα της προσβολής') + b('mAb', '✖ ABORT ABORT ABORT', 'Διακοπή εμπλοκής αμέσως'),
     heli: () => b('kC', '▶ Έναρξη CCA', 'Οδηγός βήμα-βήμα: check-in → BP → brief → attack → BDA') + b('mC5', '🚁 RW CAS 5-line', 'Ελικόπτερο υπό JTAC') + b('mCc', '🚁 CCA — κάρτα NATO (παρατηρητής)', '5 γραμμές') + b('mCk', '🚁 CCA check-in από ελικόπτερο', 'Συγκέντρωση πληροφοριών αεροσκάφους') + b('mCl', '🚁 CCA — «Attack when ready»', 'That is your target…') + b('mCa', '🚁 Army attack aviation / SOF CFF', 'Κλήση πυρός σε ελικόπτερο') + b('mAb', '✖ ABORT ABORT ABORT', 'Διακοπή εμπλοκής αμέσως'),
-    med: () => b('kM', '▶ Έναρξη τραυματία / MEDEVAC', 'Οδηγός βήμα-βήμα: ασφάλεια → MIST → 9-line → HLZ') + b('mCv', '🚑 MEDEVAC 9-line', 'Ασθενείς, εξοπλισμός, ασφάλεια, σήμανση') + b('mMi', '🩹 MIST AT', 'Τραυματίας: μηχανισμός, τραύματα, ζωτικά σημεία, θεραπεία'),
+    med: () => b('kT', '▶ Πρώτες βοήθειες (MARCH PAWS)', 'Βήμα-βήμα: αιμορραγία → αεραγωγός → αναπνοή → κυκλοφορία → υποθερμία → PAWS') + b('kM', '▶ Έναρξη τραυματία / MEDEVAC', 'Οδηγός βήμα-βήμα: MARCH PAWS → MIST → 9-line → HLZ') + b('mCv', '🚑 MEDEVAC 9-line', 'Ασθενείς, εξοπλισμός, ασφάλεια, σήμανση') + b('mMi', '🩹 MIST AT', 'Τραυματίας: μηχανισμός, τραύματα, ζωτικά σημεία, θεραπεία'),
     calc: () => b('tPol', '🧭 Στόχος με πυξίδα', 'Αζιμούθιο + απόσταση → MGRS στόχου') + b('tConv', '📏 Μετατροπές', 'Mils/μοίρες, MGRS/lat-long, απόσταση με mils') + b('tTot', '⏱ TOT / TTT', 'Χρονόμετρο ώρας πρόσκρουσης με ειδοποιήσεις') + b('tRam', '🔒 RAMROD', 'Κωδικοποίηση grid / συχνότητας, authentication, abort code'),
     ref: () => b('tChk', '✅ Checklist πριν την αποστολή', 'Pre-combat checks: γραφικά, σήμανση, laser, επικοινωνίες, εξοπλισμός') + b('tBrv', '📖 Brevity', 'Λεξικό όρων με αναζήτηση: TALLY, CONTACT, CLEARED HOT…') + b('tLas', '⚡ Laser', 'Κωδικός PRF, ζώνες επίθεσης, κλήσεις laser handoff') + b('tRed', '⚠ REDs — αποστάσεις κινδύνου', 'Danger close ανά όπλο, κύκλος στον χάρτη'),
     rep: () => b('mSa', '🔎 SALUTE report', 'Αναφορά εχθρού: μέγεθος, δραστηριότητα, θέση, μονάδα, ώρα, εξοπλισμός') + b('mSp', '🔎 SPOTREP', 'Άμεση αναφορά εχθρού με εκτίμηση') + b('mSi', '📋 SITREP', 'Κατάσταση μονάδας: θέση, εχθρός, φίλιοι, απώλειες, εφοδιασμός') + b('mUx', '🚧 UXO 9-line', 'Μη εκραγέν πυρομαχικό / IED') + b('mBd', '💥 BDA (SALT-R)', 'Αποτέλεσμα πυρών: μέγεθος, δραστηριότητα, θέση, ώρα'),
   };
   const root = b('mOl', '🧭 Observer line-up', 'Προς JTAC: θέση, στάση, σήμανση, εξοπλισμός')
     + b('c_jfo', SUBCAT.jfo, 'Situation update, target brief, BDA')
-    + b('c_art', SUBCAT.art, 'Call for Fire, διορθώσεις, end of mission') + b('c_air', SUBCAT.air, 'Check-in, CAS 9-line, BDA, abort') + b('c_heli', SUBCAT.heli, 'RW CAS 5-line, CCA NATO, check-in, attack') + b('c_med', SUBCAT.med, 'MEDEVAC 9-line, MIST') + b('c_rep', SUBCAT.rep, 'SALUTE, SPOTREP, SITREP, UXO, BDA')
+    + b('c_art', SUBCAT.art, 'Call for Fire, διορθώσεις, end of mission') + b('c_air', SUBCAT.air, 'Check-in, CAS 9-line, BDA, abort') + b('c_heli', SUBCAT.heli, 'RW CAS 5-line, CCA NATO, check-in, attack') + b('c_med', SUBCAT.med, 'MARCH PAWS, MEDEVAC 9-line, MIST') + b('c_rep', SUBCAT.rep, 'SALUTE, SPOTREP, SITREP, UXO, BDA')
     + '<div class="grp" style="margin:14px 0 6px">Εργαλεία</div>' + b('mH', '⏱ Ιστορικό', 'Τα μηνύματα που έχεις ετοιμάσει') + b('mP', '📌 Σημεία', 'IP/BP και γνωστά σημεία για τις φόρμες') + b('c_calc', SUBCAT.calc, 'Πυξίδα, μετατροπές, TOT/TTT, RAMROD') + b('c_ref', SUBCAT.ref, 'Checklist, brevity, laser, REDs') + (isApp() ? '' : b('mI', '⬇ Εγκατάσταση εφαρμογής', 'Βάλε το Support στο κινητό ή στο tablet σαν κανονική εφαρμογή'));
   sheet(`<div class="menu"><h3>${cat ? 'Support › ' + SUBCAT[cat] : '🎯 Support'}</h3>${cat ? SUB[cat]() + '<button class="b" id="mBack">← Πίσω</button>' : root}</div>`);
   if (!cat) document.body.classList.add('atmenu');
@@ -1218,7 +1234,7 @@ function menu(cat) {
   Object.keys(SUBCAT).forEach(k => on('c_' + k, () => menu(k)));
   on('mBack', () => menu());
   on('mH', histSheet); on('mP', ptsSheet); on('mI', installApp); on('mS', settings);
-  on('mCv', casevacSheet); on('mSa', () => briefSheet('sal')); on('tPol', () => polarSheet()); on('tConv', convSheet); on('tBrv', () => brevSheet()); on('tLas', laserSheet); on('tRed', redsSheet); on('tRam', ramrodSheet); on('tChk', () => checklistSheet('pre', 'ref')); on('kJ', () => procStart('jfo', 'jfo')); on('kA', () => procStart('cas', 'air')); on('kN', () => procStart('noj', 'air')); on('kF', () => procStart('cff', 'art')); on('kM', () => procStart('med', 'med')); on('kC', () => procStart('ccp', 'heli')); on('tTot', timerSheet); on('mSp', () => briefSheet('spr')); on('mSi', () => briefSheet('sit2')); on('mUx', () => briefSheet('uxo')); on('mMi', () => briefSheet('mist'));
+  on('mCv', casevacSheet); on('mSa', () => briefSheet('sal')); on('tPol', () => polarSheet()); on('tConv', convSheet); on('tBrv', () => brevSheet()); on('tLas', laserSheet); on('tRed', redsSheet); on('tRam', ramrodSheet); on('tChk', () => checklistSheet('pre', 'ref')); on('kJ', () => procStart('jfo', 'jfo')); on('kA', () => procStart('cas', 'air')); on('kN', () => procStart('noj', 'air')); on('kF', () => procStart('cff', 'art')); on('kM', () => procStart('med', 'med')); on('kC', () => procStart('ccp', 'heli')); on('kT', () => procStart('tcc', 'med')); on('tTot', timerSheet); on('mSp', () => briefSheet('spr')); on('mSi', () => briefSheet('sit2')); on('mUx', () => briefSheet('uxo')); on('mMi', () => briefSheet('mist'));
   on('mCf', () => briefSheet('cff')); on('mAd', () => briefSheet('adj')); on('mEm', () => briefSheet('eom'));
   on('mCs', () => briefSheet('cas')); on('mOl', () => briefSheet('olu'));
   on('mSu', () => briefSheet('sit')); on('mJt', () => briefSheet('jtb')); on('mBd', () => briefSheet('bda')); on('mCk2', () => briefSheet('ack'));
