@@ -182,7 +182,7 @@ pre#out{white-space:pre-wrap;word-break:break-word;background:#0d0d0d;border:1px
 .menu button .muted{font-weight:400;font-size:12px;text-transform:none;letter-spacing:0}
 .menu .grp{font-weight:700}
 .menu h3{font-weight:800}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
 label.tg{display:block;margin:0;padding:0;text-transform:none;letter-spacing:0;font-size:14px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .tg input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
 .tg span{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 14px;border:1px solid #333;border-radius:20px;background:#151515;color:#d8dbe0;font-weight:600;transition:background .12s,border-color .12s}
@@ -267,6 +267,7 @@ html.light .mvs b{color:#15181b}
 html.light #mapv,html.light #mapv .b,html.light #mtop .t{color:#e8eaed}html.light #mapv .b{border-color:#4a4a4a}html.light #mapv .b.on{color:#000}
 .bw .bt,.rw .bt{font-weight:700;font-size:15px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}.bk{font-weight:400;font-size:11px;color:#8a94a0;white-space:nowrap}.bw .bg,.rw .bg{color:#f5a623;font-size:13px;margin-top:4px}.bw .bd,.rw .bd{font-size:12px;color:#aab3bd;margin-top:4px;line-height:1.45}.rw{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}.rw.on{border-color:#f5a623}.seg.wrap{flex-wrap:wrap;margin:8px 0}.seg.wrap .b{flex:0 0 auto;padding:6px 10px;min-height:34px;font-size:12px}
 html.light .bw .bd,html.light .rw .bd{color:#4a535d}html.light .bw .bg,html.light .rw .bg{color:#b06a00}
+#sheetBody .row:not(:has(input,select,textarea)),#sheetBody>.b,#sheetBody .card>.b{margin-bottom:10px}#sheetBody .card>.row:last-child,#sheetBody .card>.b:last-child,#sheetBody>:last-child{margin-bottom:0}.mvs{margin:6px 0!important}#sheet label:not(.tg)+.row:not(:has(input,select)),#sheet label:not(.tg)+.seg,#sheet label:not(.tg)+.b,#sheet label:not(.tg)+pre{margin-top:6px}#sheet .muted+label:not(.tg){display:inline-block;margin-top:10px}
 </style></head>
 <body>
 <div id="top"><button class="b" id="home" aria-label="Ρυθμίσεις">⚙</button><div class="ttl" id="ttl" style="white-space:nowrap;cursor:pointer" aria-label="Πίσω"></div><span class="chip" id="gps">📍 GPS…</span></div>
@@ -606,7 +607,7 @@ function ptsSheet() {
   const p = savedPts();
   sheet(`<h3>📌 Σημεία</h3><div class="muted" style="margin-bottom:8px">Αποθήκευσε IP/BP ή γνωστά σημεία. Εμφανίζονται στις λίστες των φορμών.</div>
   ${p.map((x, i) => `<div class="li"><div class="grow"><div class="t">${esc(x.n)}</div><div class="s">${esc(x.g)}</div></div><button class="a" data-d="${i}">🗑</button></div>`).join('')}
-  <label>Όνομα</label><input id="pn" placeholder="π.χ. IP ALPHA"><label>MGRS</label><div class="row"><input id="pg" placeholder="π.χ. 34S GH 38895 07087" style="flex:3"><button class="b" id="pHere" style="flex:1">Εγώ</button><button class="b" id="pMap" style="flex:1">🗺 Χάρτης</button></div>
+  <label>Όνομα</label><input id="pn" placeholder="π.χ. IP ALPHA"><label>MGRS</label><div class="row"><input id="pg" placeholder="π.χ. 34S GH 38895 07087" style="flex:1"><button class="b ib" id="pHere" aria-label="Η θέση μου">📍</button><button class="b ib" id="pMap" aria-label="Χάρτης">🗺</button></div>
   <div class="row"><button class="b on" id="pAdd">+ Προσθήκη</button><button class="b" id="pBack">← Πίσω</button></div>`);
   $('sheetBody').querySelectorAll('[data-d]').forEach(b => b.onclick = () => { const a = savedPts(); a.splice(+b.dataset.d, 1); store.set('pts', a); ptsSheet(); });
   $('pMap').onclick = () => openMap('Νέο σημείο', ll => { $('pg').value = Geo.toMGRS(ll[0], ll[1]); }, toLL($('pg').value));
@@ -1233,7 +1234,7 @@ function casevacSheet() {
 <label>7. Σήμανση σημείου</label>${seg('cv7', [['A', 'Panels'], ['B', 'Πυροτεχνικό'], ['C', 'Καπνός'], ['D', 'Καμία'], ['E', 'Άλλο']], 0, 'C')}<input id="cv7o" placeholder="Περιγραφή σήμανσης (π.χ. IR strobe)" style="display:none">
 <label>8. Εθνικότητα / κατάσταση (ένα ή περισσότερα)</label>${seg('cv8', [['A', 'Φίλιος στρατιωτικός'], ['B', 'Φίλιος πολίτης'], ['C', 'Μη φίλιος στρατιωτικός'], ['D', 'Μη φίλιος πολίτης'], ['E', 'Αιχμάλωτος (EPW)']], 1, 'A')}
 <label>9. NBC μόλυνση</label>${seg('cv9', [['-', 'Καμία'], ['N', 'Πυρηνική'], ['B', 'Βιολογική'], ['C', 'Χημική']], 1, '-')}<input id="cv9t" placeholder="Έδαφος / εμπόδια (προαιρ., π.χ. καλώδια)">
-<label>Προεπισκόπηση</label><pre id="cvp" style="white-space:pre-wrap;font-size:12px;background:#0008;padding:8px;margin:0 0 10px;border:1px solid var(--ln)"></pre>
+<label>Προεπισκόπηση</label><pre id="cvp" style="white-space:pre-wrap;font-size:12px;background:#0008;padding:8px;margin:6px 0 10px;border:1px solid var(--ln)"></pre>
 <button class="b on" id="ok" style="width:100%">Έτοιμο μήνυμα ➜</button>`);
   const cnt = {};
   const v = id => ($(id).value || '').trim();
