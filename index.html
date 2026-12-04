@@ -282,7 +282,7 @@ html.light .bw .bd,html.light .rw .bd{color:#4a535d}html.light .bw .bg,html.ligh
 <div id="ptr"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></div>
 <div id="mapv"><div id="lmap"></div><div id="mcross"></div><div id="mtop"><div class="t" id="mT">Επιλογή σημείου</div><div class="g" id="mG">—</div><div class="s" id="mS"></div></div>
 <div id="mbar"><button class="b" id="mX">✕ Άκυρο</button><button class="b" id="mMe">◎ Εγώ</button><button class="b" id="mL">🗺 Δορυφόρος</button><button class="b" id="mDl">⬇ Offline</button><button class="b on" id="mOk">✔ Επιλογή</button></div></div>
-<script src="lib/leaflet.js"></script><script src="qr.js"></script>
+<script src="icons.js"></script><script src="lib/leaflet.js"></script><script src="qr.js"></script>
 <script>// Geo helpers (browser global `Geo`, also usable from Node for tests)
 (function (root) {
   const R = 6371008.8, rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
@@ -1807,5 +1807,5 @@ let instEv = null; addEventListener('beforeinstallprompt', e => { e.preventDefau
 addEventListener('appinstalled', () => { instEv = null; toast('Το Support εγκαταστάθηκε'); if (document.body.classList.contains('atmenu')) menu(); });
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
-<script src="ref.js"></script><script src="i18n.js"></script><script src="icons.js"></script>
+<script src="ref.js"></script><script src="i18n.js"></script>
 </body></html>
