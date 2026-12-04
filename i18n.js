@@ -7,6 +7,21 @@
   if (L !== 'en') return;
 
   const D = {
+    'Χρονόμετρο ώρας πρόσκρουσης με ειδοποιήσεις': 'Impact-time timer with alerts',
+    'Πυξίδα, μετατροπές, TOT/TTT, RAMROD': 'Compass, conversions, TOT/TTT, RAMROD',
+    'λεπτά': 'min',
+    'δευτ.': 'sec',
+    'π.χ. 1432': 'e.g. 1432',
+    'Ορισμός': 'Set',
+    '🔔 Ήχος: ΝΑΙ': '🔔 Sound: ON',
+    '🔕 Ήχος: ΟΧΙ': '🔕 Sound: OFF',
+    'Ήχος: ΝΑΙ': 'Sound: ON',
+    'Ήχος: ΟΧΙ': 'Sound: OFF',
+    '⏹ Διακοπή': '⏹ Stop',
+    'Διακοπή': 'Stop',
+    '🌙 ΝΥΧΤΑ': '🌙 Night',
+    'ΝΥΧΤΑ': 'Night',
+    'Νυχτερινό': 'Night mode',
     'iPhone / iPad (Safari)': 'iPhone / iPad (Safari)', '1. Πάτα το κουμπί Κοινοποίηση (τετράγωνο με βέλος — κάτω στο iPhone, πάνω δεξιά στο iPad)': '1. Tap the Share button (square with arrow — bottom on iPhone, top right on iPad)',
     'Κωδικοποίηση grid / συχνότητας, authentication, abort code': 'Encode grid / frequency, authentication, abort code',
     'Στόχος με πυξίδα, μετατροπές, RAMROD': 'Compass target, conversions, RAMROD',

@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#000000"><script>function applyTheme(){var t="dark";try{t=JSON.parse(localStorage.getItem("fs_theme"))||"dark"}catch(e){}var l=t==="light"||(t==="auto"&&matchMedia("(prefers-color-scheme: light)").matches);document.documentElement.classList.toggle("light",l);var m=document.querySelector("meta[name=theme-color]");if(m)m.content=l?"#ffffff":"#000000"}applyTheme();try{matchMedia("(prefers-color-scheme: light)").addEventListener("change",applyTheme)}catch(e){}</script>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#000000"><script>function applyTheme(){var t="dark";try{t=JSON.parse(localStorage.getItem("fs_theme"))||"dark"}catch(e){}var l=t==="light"||(t==="auto"&&matchMedia("(prefers-color-scheme: light)").matches);document.documentElement.classList.toggle("light",l);document.documentElement.classList.toggle("night",t==="night");var m=document.querySelector("meta[name=theme-color]");if(m)m.content=l?"#ffffff":t==="night"?"#000000":"#000000"}applyTheme();try{matchMedia("(prefers-color-scheme: light)").addEventListener("change",applyTheme)}catch(e){}</script>
 <title>Support</title><meta name="apple-mobile-web-app-title" content="Support"><meta name="application-name" content="Support"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="lib/leaflet.css"><link rel="icon" href="icon.svg?v=2"><link rel="apple-touch-icon" href="icon-180.png?v=2">
 <style>
 :root{--tp:30px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#1a1a1a;color:#e8eaed;font:16px system-ui,-apple-system,sans-serif;overscroll-behavior:none}
-html.night{filter:sepia(1) saturate(6) hue-rotate(-52deg) brightness(.72)}
+html.night body:after{content:'';position:fixed;inset:-50px;background:#d01010;mix-blend-mode:multiply;pointer-events:none;z-index:2147483647}html.night .leaflet-tile-pane{filter:grayscale(1) brightness(.75)}
 #map{position:fixed;inset:0}
 button,select,input{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -269,9 +269,10 @@ html.light #mapv,html.light #mapv .b,html.light #mtop .t{color:#e8eaed}html.ligh
 html.light .bw .bd,html.light .rw .bd{color:#4a535d}html.light .bw .bg,html.light .rw .bg{color:#b06a00}
 #sheetBody .row:not(:has(input,select,textarea)),#sheetBody>.b,#sheetBody .card>.b{margin-bottom:10px}#sheetBody .card>.row:last-child,#sheetBody .card>.b:last-child,#sheetBody>:last-child{margin-bottom:0}.mvs{margin:6px 0!important}#sheet label:not(.tg)+.row:not(:has(input,select)),#sheet label:not(.tg)+.seg,#sheet label:not(.tg)+.b,#sheet label:not(.tg)+pre{margin-top:6px}#sheet .muted+label:not(.tg){display:inline-block;margin-top:10px}
 .rt{border-collapse:collapse;width:100%;margin:4px 0 12px;text-align:center;font-size:14px}.rt td{border:1px solid var(--ln);padding:5px 0}.rt tr:first-child td{color:#8a94a0;font-size:12px}.rpre{white-space:pre-wrap;font-size:14px;margin:0 0 6px;min-height:0}.rpre:empty{display:none}
+.tbig{font:800 64px/1.1 ui-monospace,Menlo,monospace;text-align:center;margin:6px 0 2px;letter-spacing:1px}.tbig.hot,#totC.hot{color:#ff5050!important}.tbig.past{color:#8a94a0}#top #nightB{padding:4px 8px}
 </style></head>
 <body>
-<div id="top"><button class="b" id="home" aria-label="Ρυθμίσεις">⚙</button><div class="ttl" id="ttl" style="white-space:nowrap;cursor:pointer" aria-label="Πίσω"></div><span class="chip" id="gps">📍 GPS…</span></div>
+<div id="top"><button class="b" id="home" aria-label="Ρυθμίσεις">⚙</button><div class="ttl" id="ttl" style="white-space:nowrap;cursor:pointer" aria-label="Πίσω"></div><span class="chip" id="totC" style="display:none;cursor:pointer;color:#7fd08a" data-notr></span><button class="b" id="nightB" aria-label="Νυχτερινό">🌙</button><span class="chip" id="gps">📍 GPS…</span></div>
 <div id="swb">‹</div><div id="sheet"><div id="sheetBody"></div></div>
 <div id="toast"></div>
 <div id="pick"><div class="pk" id="pk"></div></div>
@@ -645,7 +646,7 @@ async function installApp() {
 function settings() {
   sheet(`<h3>⚙ Ρυθμίσεις</h3><label>Callsign — μπαίνει αυτόματα στις φόρμες</label><input id="cs" value="${esc(me.callsign)}" placeholder="π.χ. ALPHA-1" autocapitalize="characters" maxlength="20">
   <label>Γλώσσα / Language</label><div class="row" data-notr><button class="b${window.LANG !== 'en' ? ' on' : ''}" data-lg="el">ΕΛΛΗΝΙΚΑ</button><button class="b${window.LANG === 'en' ? ' on' : ''}" data-lg="en">English</button></div>
-  <label>Εμφάνιση</label><div class="row" id="thm">${[['dark', 'ΣΚΟΥΡΟ'], ['light', 'ΑΝΟΙΧΤΟ'], ['auto', 'ΑΥΤΟΜΑΤΟ']].map(([k, t]) => `<button class="b${store.get('theme', 'dark') === k ? ' on' : ''}" data-th="${k}">${t}</button>`).join('')}</div>
+  <label>Εμφάνιση</label><div class="row" id="thm">${[['dark', 'ΣΚΟΥΡΟ'], ['light', 'ΑΝΟΙΧΤΟ'], ['auto', 'ΑΥΤΟΜΑΤΟ'], ['night', '🌙 ΝΥΧΤΑ']].map(([k, t]) => `<button class="b${store.get('theme', 'dark') === k ? ' on' : ''}" data-th="${k}">${t}</button>`).join('')}</div>
   <label>Μαγνητική απόκλιση (°, + = Ανατολική)</label><input id="dc" inputmode="decimal" value="${esc(String(store.get('decl', 5.5)))}"><div class="muted" style="font-size:12px;margin-top:4px">Για Ελλάδα περίπου +5,5°. Χρησιμοποιείται στα headings (μαγνητικά).</div>
   <label>Εγκατάσταση & offline</label><div class="muted" style="font-size:13px;line-height:1.5" id="offInfo">…</div>
   <div class="row" style="margin-top:6px">${instEv ? '<button class="b" id="sInst">⬇ Εγκατάσταση</button>' : ''}<button class="b" id="sMap">🗺 Χάρτης / offline περιοχή</button><button class="b warn" id="sClr">🗑 Διαγραφή χαρτών</button></div>
@@ -908,6 +909,62 @@ function ramrodSheet() {
   draw();
 }
 
+// TOT / TTT timer. The target time is stored, so the countdown keeps running in the top bar while other forms are open.
+let totAC = null, totLast = null;
+const totGet = () => store.get('tot', null);
+const p2 = n => String(Math.floor(n)).padStart(2, '0');
+const mmss = s => { s = Math.abs(Math.round(s)); return (s >= 3600 ? Math.floor(s / 3600) + ':' : '') + p2((s % 3600) / 60) + ':' + p2(s % 60); };
+const hhmm = t => { const d = new Date(t); return p2(d.getHours()) + p2(d.getMinutes()) + (d.getSeconds() ? ':' + p2(d.getSeconds()) : ''); };
+const hhmmZ = t => { const d = new Date(t); return p2(d.getUTCHours()) + p2(d.getUTCMinutes()) + 'Z'; };
+function totBeep(n, hi) {
+  if (store.get('totSnd', true) && totAC) try { for (let i = 0; i < n; i++) { const o = totAC.createOscillator(), g = totAC.createGain(), t = totAC.currentTime + i * 0.22; o.frequency.value = hi ? 1320 : 880; g.gain.setValueAtTime(0.35, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.18); o.connect(g).connect(totAC.destination); o.start(t); o.stop(t + 0.2); } } catch (e) {}
+  try { navigator.vibrate && navigator.vibrate(hi ? [300, 100, 300] : 150); } catch (e) {}
+}
+function totStart(t, kind, phrase) {
+  try { totAC = totAC || new (window.AudioContext || window.webkitAudioContext)(); totAC.resume && totAC.resume(); } catch (e) {}
+  store.set('tot', { t, kind, phrase }); totLast = null; wake(true); totTick();
+}
+function totTick() {
+  const T = totGet(), chip = $('totC');
+  if (!T) { if (chip) chip.style.display = 'none'; return; }
+  const left = (T.t - Date.now()) / 1000, G = window.LANG !== 'en';
+  if (left < -600) { store.set('tot', null); wake(false); return totTick(); }
+  if (chip) { chip.style.display = ''; chip.textContent = '⏱ ' + (left > 0 ? '−' : '+') + mmss(left); chip.classList.toggle('hot', left > 0 && left <= 10); }
+  const marks = [[60, 1, 0, '1 MIN'], [30, 1, 0, '30 SEC'], [10, 2, 0, '10 SEC'], [5, 1, 1, 'SPLASH'], [0, 3, 1, 'TOT']];
+  const s = Math.ceil(left);
+  for (const [m, n, hi, lab] of marks) if (s <= m && (totLast == null || totLast > m) && s > m - 3) { totBeep(n, hi); toast(lab); }
+  totLast = s;
+  const big = $('tBig');
+  if (big) {
+    big.textContent = (left > 0 ? 'T−' : 'T+') + mmss(left); big.className = 'tbig' + (left > 0 && left <= 10 ? ' hot' : left <= 0 ? ' past' : '');
+    $('tInfo').textContent = `${T.kind === 'ttt' ? 'TTT' : 'TOT'} ${new Date(T.t).toTimeString().slice(0, 8)} ${G ? 'τοπική' : 'local'} · ${hhmmZ(T.t)}` + (left <= 0 ? (G ? ' · από την ώρα στόχου' : ' · since target time') : '');
+    $('tPh').textContent = T.phrase || '';
+  }
+}
+setInterval(totTick, 250);
+function timerSheet() {
+  const G = window.LANG !== 'en', T = totGet();
+  sheet(`<h3>⏱ TOT / TTT</h3>
+  <div class="tbig" id="tBig" data-notr>--:--</div><div class="muted" id="tInfo" style="text-align:center;font-size:13px" data-notr>${G ? 'Δεν τρέχει χρονόμετρο' : 'No timer running'}</div><pre id="tPh" class="rpre" style="text-align:center;margin-top:8px" data-notr></pre>
+  <div class="card"><h4>TTT — Time To Target</h4><div class="muted" style="font-size:12px" data-notr>${G ? 'Λες «time to target X plus 00, ready, ready, HACK» και πατάς HACK τη στιγμή που λες HACK.' : 'Say “time to target X plus 00, ready, ready, HACK” and press HACK as you say HACK.'}</div>
+  <div class="row" style="margin-top:8px"><input id="tM" type="number" inputmode="numeric" min="0" max="99" value="${store.get('tttM', 3)}" placeholder="λεπτά"><input id="tS" type="number" inputmode="numeric" min="0" max="59" value="0" placeholder="δευτ."></div>
+  <button class="b on" id="tHack" style="width:100%">HACK</button></div>
+  <div class="card"><h4>TOT — Time On Target</h4><div class="muted" style="font-size:12px" data-notr>${G ? 'Ώρα πρόσκρουσης σε τοπική ώρα (ΩΩΛΛ). Αν έχει περάσει, πάει για αύριο.' : 'Impact time in local time (HHMM). If it has passed, it is set for tomorrow.'}</div>
+  <div class="row" style="margin-top:8px"><input id="tT" inputmode="numeric" maxlength="4" placeholder="π.χ. 1432" value="${esc(T && T.kind === 'tot' ? hhmm(T.t).slice(0, 4) : '')}"><button class="b on" id="tSet" style="flex:0 0 auto;margin:4px 0 12px">Ορισμός</button></div>
+  <div class="row"><button class="b" data-q="2">+2′</button><button class="b" data-q="5">+5′</button><button class="b" data-q="10">+10′</button><button class="b" data-q="15">+15′</button></div></div>
+  <div class="row"><button class="b" id="tSnd">${store.get('totSnd', true) ? '🔔 Ήχος: ΝΑΙ' : '🔕 Ήχος: ΟΧΙ'}</button><button class="b" id="tStop">⏹ Διακοπή</button></div>
+  <div class="muted" style="font-size:12px" data-notr>${G ? 'Ειδοποίηση στο 1′, 30″, 10″, SPLASH στα 5″ και στο 0. Το χρονόμετρο φαίνεται πάνω δεξιά και όταν ανοίγεις άλλες φόρμες. Στο iPhone ο ήχος δεν ακούγεται με τον διακόπτη σίγασης.' : 'Alerts at 1′, 30″, 10″, SPLASH at 5″ and at 0. The timer stays visible top right while you use other forms. On iPhone there is no sound when the silent switch is on.'}</div>
+  <button class="b" id="tBk" style="width:100%">← Πίσω</button>`);
+  $('tHack').onclick = () => { const m = Math.max(0, +$('tM').value || 0), s = Math.min(59, Math.max(0, +$('tS').value || 0)); if (!m && !s) return toast(G ? 'Βάλε χρόνο' : 'Enter a time'); store.set('tttM', m); totStart(Date.now() + (m * 60 + s) * 1000, 'ttt', `TIME TO TARGET ${m} PLUS ${p2(s)} — READY, READY, HACK`); };
+  const setTot = t => { totStart(t, 'tot', `TOT ${hhmm(t).slice(0, 4)} (${hhmmZ(t)})`); $('tT').value = hhmm(t).slice(0, 4); };
+  $('tSet').onclick = () => { const v = $('tT').value.replace(/\D/g, ''); if (!/^([01]\d|2[0-3])[0-5]\d$/.test(v)) return toast(G ? 'Γράψε ώρα ΩΩΛΛ, π.χ. 1432' : 'Enter time as HHMM, e.g. 1432'); const d = new Date(); d.setHours(+v.slice(0, 2), +v.slice(2), 0, 0); if (d < Date.now()) d.setDate(d.getDate() + 1); setTot(+d); };
+  $('sheetBody').querySelectorAll('[data-q]').forEach(b => b.onclick = () => { const d = new Date(Date.now() + b.dataset.q * 60000); d.setSeconds(0, 0); d.setMinutes(d.getMinutes() + 1); setTot(+d); });
+  $('tSnd').onclick = () => { store.set('totSnd', !store.get('totSnd', true)); timerSheet(); };
+  $('tStop').onclick = () => { store.set('tot', null); wake(false); totTick(); $('tBig').textContent = '--:--'; $('tBig').className = 'tbig'; $('tInfo').textContent = G ? 'Δεν τρέχει χρονόμετρο' : 'No timer running'; $('tPh').textContent = ''; };
+  $('tBk').onclick = () => menu('calc');
+  totTick();
+}
+
 let lastCat = null;
 function menu(cat) {
   lastCat = cat || null;
@@ -919,21 +976,21 @@ function menu(cat) {
     air: () => b('mCk2', '✈ Check-in αεροσκάφους', 'Τι λέει το αεροσκάφος: οπλισμός, playtime, abort code') + b('mCs', '✈ CAS 9-line', 'Game plan + 9-line') + b('mBd', '💥 BDA (SALT-R)', 'Αποτέλεσμα της προσβολής') + b('mAb', '✖ ABORT ABORT ABORT', 'Διακοπή εμπλοκής αμέσως'),
     heli: () => b('mC5', '🚁 RW CAS 5-line', 'Ελικόπτερο υπό JTAC') + b('mCc', '🚁 CCA — κάρτα NATO (παρατηρητής)', '5 γραμμές') + b('mCk', '🚁 CCA check-in από ελικόπτερο', 'Συγκέντρωση πληροφοριών αεροσκάφους') + b('mCl', '🚁 CCA — «Attack when ready»', 'That is your target…') + b('mCa', '🚁 Army attack aviation / SOF CFF', 'Κλήση πυρός σε ελικόπτερο') + b('mAb', '✖ ABORT ABORT ABORT', 'Διακοπή εμπλοκής αμέσως'),
     med: () => b('mCv', '🚑 MEDEVAC 9-line', 'Ασθενείς, εξοπλισμός, ασφάλεια, σήμανση') + b('mMi', '🩹 MIST AT', 'Τραυματίας: μηχανισμός, τραύματα, ζωτικά σημεία, θεραπεία'),
-    calc: () => b('tPol', '🧭 Στόχος με πυξίδα', 'Αζιμούθιο + απόσταση → MGRS στόχου') + b('tConv', '📏 Μετατροπές', 'Mils/μοίρες, MGRS/lat-long, απόσταση με mils') + b('tRam', '🔒 RAMROD', 'Κωδικοποίηση grid / συχνότητας, authentication, abort code'),
+    calc: () => b('tPol', '🧭 Στόχος με πυξίδα', 'Αζιμούθιο + απόσταση → MGRS στόχου') + b('tConv', '📏 Μετατροπές', 'Mils/μοίρες, MGRS/lat-long, απόσταση με mils') + b('tTot', '⏱ TOT / TTT', 'Χρονόμετρο ώρας πρόσκρουσης με ειδοποιήσεις') + b('tRam', '🔒 RAMROD', 'Κωδικοποίηση grid / συχνότητας, authentication, abort code'),
     ref: () => b('tBrv', '📖 Brevity', 'Λεξικό όρων με αναζήτηση: TALLY, CONTACT, CLEARED HOT…') + b('tLas', '⚡ Laser', 'Κωδικός PRF, ζώνες επίθεσης, κλήσεις laser handoff') + b('tRed', '⚠ REDs — αποστάσεις κινδύνου', 'Danger close ανά όπλο, κύκλος στον χάρτη'),
     rep: () => b('mSa', '🔎 SALUTE report', 'Αναφορά εχθρού: μέγεθος, δραστηριότητα, θέση, μονάδα, ώρα, εξοπλισμός') + b('mSp', '🔎 SPOTREP', 'Άμεση αναφορά εχθρού με εκτίμηση') + b('mSi', '📋 SITREP', 'Κατάσταση μονάδας: θέση, εχθρός, φίλιοι, απώλειες, εφοδιασμός') + b('mUx', '🚧 UXO 9-line', 'Μη εκραγέν πυρομαχικό / IED') + b('mBd', '💥 BDA (SALT-R)', 'Αποτέλεσμα πυρών: μέγεθος, δραστηριότητα, θέση, ώρα'),
   };
   const root = b('mOl', '🧭 Observer line-up', 'Προς JTAC: θέση, στάση, σήμανση, εξοπλισμός')
     + b('c_jfo', SUBCAT.jfo, 'Situation update, target brief, BDA')
     + b('c_art', SUBCAT.art, 'Call for Fire, διορθώσεις, end of mission') + b('c_air', SUBCAT.air, 'Check-in, CAS 9-line, BDA, abort') + b('c_heli', SUBCAT.heli, 'RW CAS 5-line, CCA NATO, check-in, attack') + b('c_med', SUBCAT.med, 'MEDEVAC 9-line, MIST') + b('c_rep', SUBCAT.rep, 'SALUTE, SPOTREP, SITREP, UXO, BDA')
-    + '<div class="grp" style="margin:14px 0 6px">Εργαλεία</div>' + b('mH', '⏱ Ιστορικό', 'Τα μηνύματα που έχεις ετοιμάσει') + b('mP', '📌 Σημεία', 'IP/BP και γνωστά σημεία για τις φόρμες') + b('c_calc', SUBCAT.calc, 'Στόχος με πυξίδα, μετατροπές, RAMROD') + b('c_ref', SUBCAT.ref, 'Brevity, laser, REDs') + (isApp() ? '' : b('mI', '⬇ Εγκατάσταση εφαρμογής', 'Βάλε το Support στο κινητό ή στο tablet σαν κανονική εφαρμογή'));
+    + '<div class="grp" style="margin:14px 0 6px">Εργαλεία</div>' + b('mH', '⏱ Ιστορικό', 'Τα μηνύματα που έχεις ετοιμάσει') + b('mP', '📌 Σημεία', 'IP/BP και γνωστά σημεία για τις φόρμες') + b('c_calc', SUBCAT.calc, 'Πυξίδα, μετατροπές, TOT/TTT, RAMROD') + b('c_ref', SUBCAT.ref, 'Brevity, laser, REDs') + (isApp() ? '' : b('mI', '⬇ Εγκατάσταση εφαρμογής', 'Βάλε το Support στο κινητό ή στο tablet σαν κανονική εφαρμογή'));
   sheet(`<div class="menu"><h3>${cat ? 'Support › ' + SUBCAT[cat] : '🎯 Support'}</h3>${cat ? SUB[cat]() + '<button class="b" id="mBack">← Πίσω</button>' : root}</div>`);
   if (!cat) document.body.classList.add('atmenu');
   const on = (id, f) => { if ($(id)) $(id).onclick = f; };
   Object.keys(SUBCAT).forEach(k => on('c_' + k, () => menu(k)));
   on('mBack', () => menu());
   on('mH', histSheet); on('mP', ptsSheet); on('mI', installApp); on('mS', settings);
-  on('mCv', casevacSheet); on('mSa', () => briefSheet('sal')); on('tPol', () => polarSheet()); on('tConv', convSheet); on('tBrv', () => brevSheet()); on('tLas', laserSheet); on('tRed', redsSheet); on('tRam', ramrodSheet); on('mSp', () => briefSheet('spr')); on('mSi', () => briefSheet('sit2')); on('mUx', () => briefSheet('uxo')); on('mMi', () => briefSheet('mist'));
+  on('mCv', casevacSheet); on('mSa', () => briefSheet('sal')); on('tPol', () => polarSheet()); on('tConv', convSheet); on('tBrv', () => brevSheet()); on('tLas', laserSheet); on('tRed', redsSheet); on('tRam', ramrodSheet); on('tTot', timerSheet); on('mSp', () => briefSheet('spr')); on('mSi', () => briefSheet('sit2')); on('mUx', () => briefSheet('uxo')); on('mMi', () => briefSheet('mist'));
   on('mCf', () => briefSheet('cff')); on('mAd', () => briefSheet('adj')); on('mEm', () => briefSheet('eom'));
   on('mCs', () => briefSheet('cas')); on('mOl', () => briefSheet('olu'));
   on('mSu', () => briefSheet('sit')); on('mJt', () => briefSheet('jtb')); on('mBd', () => briefSheet('bda')); on('mCk2', () => briefSheet('ack'));
@@ -1366,7 +1423,7 @@ function casevacSheet() {
   };
 }
 
-$('home').onclick = () => settings(); $('ttl').onclick = () => goBack();
+$('home').onclick = () => settings(); $('totC').onclick = timerSheet; $('nightB').onclick = () => { const t = store.get('theme', 'dark'); if (t === 'night') store.set('theme', store.get('theme0', 'dark')); else { store.set('theme0', t); store.set('theme', 'night'); } applyTheme(); if ($('thm')) $('thm').querySelectorAll('.b').forEach(x => x.classList.toggle('on', x.dataset.th === store.get('theme'))); }; $('ttl').onclick = () => goBack();
 // Custom picker (same style as the app, with icons) instead of the phone's native list
 function pickIcon(v, t) {
   if (v === '') return '✕'; if (v === '__map') return '🗺'; if (v === '__mgrs') return '▦'; if (v === '__o') return '✎';
