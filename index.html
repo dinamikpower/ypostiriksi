@@ -207,7 +207,7 @@ label.tg{display:block;margin:0;padding:0;text-transform:none;letter-spacing:0;f
 .leaflet-container{font:inherit}
 html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
 #sheet input,#sheet select,#sheet textarea{font-size:16px!important}
-body:not(.atmenu) #ttl:before{content:'‹ ';color:#7fd08a;font-weight:800}
+body:not(.atmenu) #ttl:before{content:'‹';color:#7fd08a;font:800 32px/1 system-ui,sans-serif;display:inline-block;padding:0 14px 4px 6px}
 #top #home .ic{width:22px;height:22px}
 #ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 56px);z-index:2400;width:38px;height:38px;margin-left:-19px;border-radius:50%;background:#000;border:1px solid #3c3c3c;display:flex;align-items:center;justify-content:center;color:#7fd08a;opacity:0;transform:translateY(-40px);transition:opacity .15s;pointer-events:none}
 #ptr svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
@@ -263,7 +263,7 @@ html.light #toast{background:#222e;color:#fff;border-color:#222}
 html.light .mvs b{color:#15181b}
 </style></head>
 <body>
-<div id="top"><button class="b" id="home" aria-label="Ρυθμίσεις">⚙</button><div class="ttl" id="ttl" style="white-space:nowrap;cursor:pointer">Support</div><span class="chip" id="gps">📍 GPS…</span></div>
+<div id="top"><button class="b" id="home" aria-label="Ρυθμίσεις">⚙</button><div class="ttl" id="ttl" style="white-space:nowrap;cursor:pointer" aria-label="Πίσω"></div><span class="chip" id="gps">📍 GPS…</span></div>
 <div id="swb">‹</div><div id="sheet"><div id="sheetBody"></div></div>
 <div id="toast"></div>
 <div id="pick"><div class="pk" id="pk"></div></div>
@@ -1072,7 +1072,7 @@ function casevacSheet() {
   };
 }
 
-$('home').onclick = () => settings(); $('ttl').onclick = () => menu();
+$('home').onclick = () => settings(); $('ttl').onclick = () => goBack();
 // Custom picker (same style as the app, with icons) instead of the phone's native list
 function pickIcon(v, t) {
   if (v === '') return '✕'; if (v === '__map') return '🗺'; if (v === '__mgrs') return '▦'; if (v === '__o') return '✎';
