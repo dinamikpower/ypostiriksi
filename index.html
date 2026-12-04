@@ -350,8 +350,9 @@ let cur = null, briefPick = null;
 const closeSheet = () => menu(), setMode = () => {};
 let tt; function toast(t, ms = 2600) { const e = $('toast'); e.textContent = '📍 ' + t; e.style.display = 'block'; clearTimeout(tt); tt = setTimeout(() => e.style.display = 'none', ms); }
 function sheet(h) { document.body.classList.remove('atmenu'); const sb = $('sheetBody'); sb.onchange = sb.oninput = null; sb.innerHTML = h; window.scrollTo(0, 0); }
-// Date-time group in Zulu, e.g. 041221ZDEC26
-const dtg = (d = new Date()) => String(d.getUTCDate()).padStart(2, '0') + String(d.getUTCHours()).padStart(2, '0') + String(d.getUTCMinutes()).padStart(2, '0') + 'Z' + ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'][d.getUTCMonth()] + String(d.getUTCFullYear()).slice(2);
+// Date-time group in local time with its military zone letter (Greece: B in winter, C in summer), e.g. 041233BDEC26
+const dtg = (d = new Date()) => { const o = -d.getTimezoneOffset() / 60, z = o === 0 ? 'Z' : o > 0 && o <= 12 && o % 1 === 0 ? 'ABCDEFGHIKLM'[o - 1] : o < 0 && o >= -12 && o % 1 === 0 ? 'NOPQRSTUVWXY'[-o - 1] : 'J';
+  return String(d.getDate()).padStart(2, '0') + String(d.getHours()).padStart(2, '0') + String(d.getMinutes()).padStart(2, '0') + z + ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'][d.getMonth()] + String(d.getFullYear()).slice(2); };
 const savedPts = () => store.get('pts', []);
 
 // GPS
