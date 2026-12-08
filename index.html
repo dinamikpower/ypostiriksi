@@ -63,6 +63,10 @@ button{cursor:pointer}
 #sheet input,#sheet select{width:100%;background:#2a2a2a;border:1px solid #3c3c3c;border-radius:12px;padding:12px;margin:4px 0 12px;min-height:46px}
 #sheet input[type=color]{padding:3px}
 #sheet label{font-size:12px;color:#9aa4b0}
+#sheet label.req{color:#ffb020;font-weight:700;border-left:3px solid #ffb020;padding-left:6px}
+#sheet label.req.bad{color:#ff5a4d;border-left-color:#ff5a4d}
+html.light #sheet label.req{color:#a86400;border-left-color:#d98300}
+html.light #sheet label.req.bad{color:#c62828;border-left-color:#c62828}
 .muted{color:#9aa4b0;font-size:13px;line-height:1.55}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .tool{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 4px;background:#2a2a2a;border:1px solid #3c3c3c;border-radius:14px;font-size:13px;text-align:center}
@@ -1666,7 +1670,7 @@ function briefSheet(key, draft, pickId, pickLL) {
   const mkList = () => savedPts().map(p => [p.n + ' · ' + p.g, p.n]).concat([['🗺 Από χάρτη…', '__map']]);
   const sel = (id, list) => `<div class="selw"><select id="${id}" data-o="1"><option value="">— select —</option>${list.map(o => { const [l, v] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(v)}">${esc(l)}</option>`; }).join('')}<option value="__o">Other…</option></select></div><input id="${id}_o" style="display:none" placeholder="type here">${list.some(o => Array.isArray(o) && o[1] === '__mgrs') ? `<div id="${id}_g" style="display:none"><div class="muted" style="font-size:11px;margin:6px 0 2px">Zone · Band · Column · Row (100 km)</div><div class="row mg"><select id="${id}_z">${Array.from({ length: 60 }, (_, i) => `<option>${i + 1}</option>`).join('')}</select><select id="${id}_b">${[...'CDEFGHJKLMNPQRSTUVWX'].map(c => `<option>${c}</option>`).join('')}</select><select id="${id}_c"></select><select id="${id}_r">${[...'ABCDEFGHJKLMNPQRSTUV'].map(c => `<option>${c}</option>`).join('')}</select></div><input id="${id}_d" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="ψηφία (39423 06158) ή όλο (34S GH 39423 06158)" style="margin-top:6px"></div>` : ''}`;
   const inp = ([t, l, o, ph], k) => {
-    const lab = `<label>${t.replace(/[*!~]/g, '')}${t.includes('*') ? ' ✱' : ''}${t.includes('!') ? ' ★' : ''}${t.includes('~') ? ' ★' : ''} · ${esc(l)}${t.includes('~') ? ' <span style="color:#8a94a0;text-transform:none">(αρκεί JTAC ή JFO)</span>' : ''}</label>`;
+    const lab = `<label${/[!~]/.test(t) ? ' class="req"' : ''}>${t.replace(/[*!~]/g, '')}${t.includes('*') ? ' ✱' : ''}${t.includes('!') ? ' ★' : ''}${t.includes('~') ? ' ★' : ''} · ${esc(l)}${t.includes('~') ? ' <span style="color:#8a94a0;text-transform:none">(αρκεί JTAC ή JFO)</span>' : ''}</label>`;
     if (o === '@me') return lab + `<input id="bf${k}" value="${esc(me.callsign)}">`;
     if (o === '@dtg') return lab + `<div class="row"><input id="bf${k}" data-wheel="dt" value="${esc(dtg())}" autocapitalize="characters" style="flex:1"><button class="b" style="flex:0 0 auto" onclick="var x=document.getElementById('bf${k}');x.value=dtg();delete x.dataset.v">Τώρα</button></div>`;
     if (o === '@hm') return lab + `<input id="bf${k}" data-wheel="hm" placeholder="${esc(ph || '')}">`;
@@ -1677,7 +1681,7 @@ function briefSheet(key, draft, pickId, pickLL) {
     if (Array.isArray(o)) return lab + sel('bf' + k, o);
     return lab + `<input id="bf${k}" placeholder="${esc(ph || '')}">`;
   };
-  sheet(`<h3>${B.title}</h3>${B.note ? `<div class="muted" style="font-size:11px;color:#e0a800;margin-bottom:4px">${esc(B.note)}</div>` : ''}<div class="muted" style="font-size:11px">Choose from the list or “Other…” for free text · ✱ = restriction (readback) · ★ = mandatory</div>${(() => { let last = ''; return B.f.map((f, k) => { const ln = f[0].replace(/[*!~]/g, '')[0], hd = B.lines && ln !== last ? (last = ln, `<div class="grp" style="margin-top:14px">${B.lines[ln]}</div>`) : ''; return hd + inp(f, k); }).join(''); })()}<button class="b on" id="ok" style="width:100%">Έτοιμο μήνυμα ➜</button>`);
+  sheet(`<h3>${B.title}</h3>${B.note ? `<div class="muted" style="font-size:11px;color:#e0a800;margin-bottom:4px">${esc(B.note)}</div>` : ''}<div class="muted" style="font-size:11px">Choose from the list or “Other…” for free text · ✱ = restriction (readback) · <span style="color:#ffb020;font-weight:700">★ = mandatory (orange)</span> · the rest optional</div>${(() => { let last = ''; return B.f.map((f, k) => { const ln = f[0].replace(/[*!~]/g, '')[0], hd = B.lines && ln !== last ? (last = ln, `<div class="grp" style="margin-top:14px">${B.lines[ln]}</div>`) : ''; return hd + inp(f, k); }).join(''); })()}<button class="b on" id="ok" style="width:100%">Έτοιμο μήνυμα ➜</button>`);
   const mgrsVal = id => { const d = ($(id + '_d').value || '').replace(/\D/g, ''); if (!d || d.length % 2) return ''; const h = d.length / 2; return `${$(id + '_z').value}${$(id + '_b').value} ${$(id + '_c').value}${$(id + '_r').value} ${d.slice(0, h)} ${d.slice(h)}`; };
   const COLS = ['ABCDEFGH', 'JKLMNPQR', 'STUVWXYZ'];
   const fillCols = id => { const z = +$(id + '_z').value, c = $(id + '_c'), keep = c.value; c.innerHTML = [...COLS[(z - 1) % 3]].map(x => `<option value="${x}">${x}</option>`).join(''); if (keep && c.querySelector(`option[value="${keep}"]`)) c.value = keep; };
@@ -1760,7 +1764,8 @@ function briefSheet(key, draft, pickId, pickLL) {
     if (any.length && !any.some(([[t, l, o], k]) => val(k, o))) miss.push(any.map(([[t, l]]) => l).join(' ή '));
     const badM = B.f.find(([t, l, o], k) => o === 'T' && $('bf' + k).value === '__mgrs' && !Geo.parseCoord(mgrsVal('bf' + k)));
     if (badM) { toast('Λάθος MGRS στο «' + badM[1] + '». Γράψε ζυγό αριθμό ψηφίων (π.χ. 39423 06158)', 5000); return; }
-    if (miss.length) { toast('Υποχρεωτικά (★) που λείπουν: ' + miss.join(' · '), 5000); return; }
+    document.querySelectorAll('#sheetBody label.req.bad').forEach(x => x.classList.remove('bad'));
+    if (miss.length) { B.f.forEach(([t, l, o], k) => { if ((t.includes('!') && !val(k, o)) || (t.includes('~') && !B.f.some(([t2, l2, o2], k2) => t2.includes('~') && val(k2, o2)))) { const e = $('bf' + k) || $('bf' + k + '_z'); const lb = e && e.closest('#sheetBody') && (function (n) { while (n && !(n.previousElementSibling && n.previousElementSibling.classList && n.previousElementSibling.classList.contains('req'))) n = n.parentElement; return n && n.previousElementSibling; })(e); if (lb) lb.classList.add('bad'); } }); toast('Υποχρεωτικά (★) που λείπουν: ' + miss.join(' · '), 5000); return; }
     let last = '';
     const text = B.rt ? B.head + '\n\n' + B.rt(k => val(k, B.f[k][2])) : B.head + '\n' + B.f.map(([t, l, o], k) => { const tag = t.replace(/[*!~]/g, ''), ln = tag[0], hd = B.lines && ln !== last ? (last = ln, '\n' + B.lines[ln] + '\n') : ''; return `${hd}${B.lines ? tag.slice(1) ? tag.slice(1) + ') ' : '' : B.noTag ? '' : tag + ') '}${l}: ${val(k, o) || '—'}`; }).join('\n');
     B.f.forEach(([t, l, o], k) => { if (o !== 'T') return; const g = val(k, o); if (PK.test(l) && !/friend/i.test(l)) procKeep('tgt', g); else if (OB.test(l)) procKeep('obs', g); });
