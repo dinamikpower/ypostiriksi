@@ -1255,7 +1255,7 @@ const ctxGet = () => { const c = store.get('ctx', null); if (!c || Date.now() - 
 function ctxSet(kind, grid) { const c = ctxGet(); c[kind] = grid; c.t = Date.now(); store.set('ctx', c); }
 function ctxBar() {
   const sb = $('sheetBody'); if (!sb || $('cxbar') || sb.querySelector('#cxT')) return;
-  const c = ctxGet(), G = window.LANG !== 'en', T = c.tgt && toLL(c.tgt); if (!T && !document.body.classList.contains('atmenu')) return;
+  const c = ctxGet(), G = window.LANG !== 'en', T = c.tgt && toLL(c.tgt); if (!T) return;
   const O = (c.obs && toLL(c.obs)) || (cur ? [cur.lat, cur.lon] : null);
   const d = document.createElement('button'); d.id = 'cxbar'; d.className = 'b'; d.setAttribute('data-notr', '');
   d.innerHTML = T ? `<span class="cxk">🎯 ${G ? 'Στόχος' : 'Target'}</span><span class="cxg">${esc(Geo.toMGRS(T[0], T[1]))}</span>${O ? `<span class="cxd">${fmtM(Geo.dist(O, T))} · ${pad3(magBrg(O, T))}°</span>` : ''}` : `<span class="cxk">🎯 ${G ? 'Όρισε στόχο' : 'Set target'}</span><span class="cxd">${G ? 'μία φορά, γεμίζει όλες τις φόρμες' : 'once, fills every form'}</span>`;
