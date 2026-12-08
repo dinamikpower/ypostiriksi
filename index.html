@@ -819,9 +819,9 @@ function brevSheet(cat, q) {
 }
 
 // Comms card: the callsigns and frequencies the user keeps, on this device only (never authentication codes).
-const COMMS_ROLES = ['JTAC', 'FDC', 'Aircraft', 'CCA / Helicopter', 'MEDEVAC', 'Command', 'Other'];
+const COMMS_ROLES = ['JTAC', 'JFO', 'FDC', 'Aircraft', 'CCA / Helicopter', 'MEDEVAC', 'Command', 'Other'];
 const commsGet = () => store.get('comms', []);
-const commsFind = l => { const r = /FDC/i.test(l) ? 'FDC' : /Aircraft/i.test(l) ? 'Aircraft' : /JTAC/i.test(l) ? 'JTAC' : /MEDEVAC/i.test(l) ? 'MEDEVAC' : null; const e = r && commsGet().find(x => x.r === r && x.c); return e ? e.c : ''; };
+const commsFind = l => { const r = /FDC/i.test(l) ? 'FDC' : /Aircraft/i.test(l) ? 'Aircraft' : /JTAC/i.test(l) ? 'JTAC' : /JFO/i.test(l) ? 'JFO' : /MEDEVAC/i.test(l) ? 'MEDEVAC' : null; const e = r && commsGet().find(x => x.r === r && x.c); return e ? e.c : ''; };
 function commsSheet() {
   const G = window.LANG !== 'en', L = commsGet(); lastCat = lastCat && lastCat !== 'pr' ? lastCat : 'ref';
   sheet(`<h3>📻 ${G ? 'Κάρτα επικοινωνιών' : 'Comms card'}</h3><div class="muted" style="font-size:12px;margin-bottom:8px" data-notr>${G ? 'Μένει μόνο σε αυτή τη συσκευή. Μην γράφεις κωδικούς authentication ή RAMROD εδώ. Τα callsigns μπαίνουν αυτόματα στις φόρμες (FDC, JTAC, Aircraft, MEDEVAC).' : 'Stays on this device only. Do not enter authentication or RAMROD codes here. Callsigns fill into the forms (FDC, JTAC, Aircraft, MEDEVAC).'}</div>
