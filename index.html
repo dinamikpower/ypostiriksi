@@ -1315,12 +1315,22 @@ function wgText(w, G) {
   return `${see}<br><br>${fr}<br><br>${asset}`;
 }
 function wgSheet() {
+  { const W0 = wgGet(), P0 = procStored(); if (W0 && P0 && W0.pid === P0.id && !W0.end) return wgResume(W0); }
   const G = window.LANG !== 'en', o = (id, t, sub) => `<button class="b" id="${id}" data-notr>${t}<div class="muted">${sub}</div></button>`;
   sheet(`<div class="menu"><h3>🎲 Wargames</h3><div class="muted" style="font-size:12px;margin-bottom:10px" data-notr>${G ? 'Εξάσκηση με τυχαίο σενάριο. Τρέχεις τη διαδικασία με χρονόμετρο και στο τέλος βλέπεις χρόνο, ακρίβεια στόχου και τι έλειψε. Τα μηνύματα σημειώνονται ως εξάσκηση.' : 'Practice with a random scenario. Run the procedure against the clock; the debrief shows time, target accuracy and what was missed. Messages are marked as practice.'}</div>
   ${o('wR', G ? '🎲 Τυχαίο σενάριο' : '🎲 Random scenario', G ? 'Οποιοδήποτε από τα παρακάτω' : 'Any of the below')}${o('w_jfo', '✈ CAS — JFO → JTAC', G ? 'Εντοπίζεις στόχο και τον δίνεις στον JTAC' : 'Locate the target and pass it to the JTAC')}${o('w_noj', G ? '✈ CAS χωρίς JTAC' : '✈ CAS without a JTAC', 'JFIRE')}${o('w_ccp', '🚁 CCA', G ? 'Ελικόπτερα σε 5′' : 'Helicopters in 5 min')}${o('w_cff', '🎯 Call for Fire', G ? 'Πυροβολικό 155 mm' : '155 mm artillery')}${o('w_med', '🚑 Τραυματίας', 'MARCH PAWS → MEDEVAC')}<button class="b" id="wB">← ${G ? 'Πίσω' : 'Back'}</button></div>`);
   Object.keys(WG_CAS_TYPES).forEach(k => $('w_' + k).onclick = () => wgBrief(wgMake(k)));
   $('wR').onclick = () => wgBrief(wgMake(rnd(Object.keys(WG_CAS_TYPES))));
   $('wB').onclick = () => menu();
+}
+// A wargame is already running: show its scenario again and continue exactly where it stopped.
+function wgResume(w) {
+  const G = window.LANG !== 'en', C = CHECKLISTS[w.type], P = procStored();
+  sheet(`<h3>🎲 ${G ? 'Σενάριο σε εξέλιξη' : 'Scenario in progress'} · <span data-notr>${G ? C[0] : C[1]}</span></h3><div class="pcard" data-notr>${wgText(w, G)}</div>
+  <div class="muted" style="font-size:12px;margin-bottom:10px" data-notr>${G ? `Βήμα ${Math.min(P.i + 1, C[4].length)}/${C[4].length}. Η διαδικασία συνεχίζει από εκεί που έμεινες, το χρονόμετρο δεν έχει σταματήσει.` : `Step ${Math.min(P.i + 1, C[4].length)}/${C[4].length}. The procedure continues where you left off; the clock is still running.`}</div>
+  <button class="b on" id="wC" style="width:100%">▶ ${G ? 'Συνέχεια' : 'Continue'}</button><div class="row"><button class="b warn" id="wD">🎲 ${G ? 'Νέο σενάριο (διακοπή)' : 'New scenario (abandon)'}</button><button class="b" id="wB">← ${G ? 'Πίσω' : 'Back'}</button></div>`);
+  $('wC').onclick = procResume; $('wB').onclick = () => menu();
+  $('wD').onclick = () => { wgEnd(); procSet(null); procLive = false; wgSheet(); };
 }
 function wgBrief(w) {
   const G = window.LANG !== 'en', C = CHECKLISTS[w.type];
@@ -1616,6 +1626,7 @@ const BRIEFS = {
     ['4', 'Target description', TDESC],
     ['4', 'Μέγεθος / δραστηριότητα / προστασία', null, 'π.χ. 100×50 m, σε κίνηση, ακάλυπτοι'],
     ['5', 'Type of adjustment', ['Area fire', 'Precision fire']],
+    ['5', 'Weapon (όπλο που θα βάλει)', ['Mortar', 'Howitzer / Gun', 'Rockets (MLRS)', 'Naval gun']],
     ['5', 'Trajectory', ['Low angle', 'High angle']],
     ['5', 'Ammunition', ['HE (εκρηκτικό)', 'Smoke', 'Illumination', 'WP']],
     ['5', 'Fuze', ['Quick', 'Delay', 'VT', 'Time']],
@@ -1756,6 +1767,18 @@ function briefSheet(key, draft, pickId, pickLL) {
   const PK = /target/i, OB = /my position|own location|observer|reporting unit and location/i;
   const PR = procGet(), PD = Object.assign({}, ctxGet(), PR && PR.pd);
   if (!draft) B.f.forEach(([t, l, o], k) => { if (o !== 'T') return; const g = PK.test(l) && !/friend/i.test(l) ? PD.tgt : OB.test(l) ? PD.obs : null; if (g) { setSel('bf' + k, g, 1); markAuto(k, true); } });
+  if (key === 'cff') {
+    // The weapon decides what is possible: mortars fire high angle only, naval guns low angle, rockets have no trajectory choice.
+    const WPN = {
+      'Mortar': { 10: ['High angle'], 11: ['HE (εκρηκτικό)', 'Smoke', 'Illumination', 'WP'], 12: ['Quick', 'Delay', 'VT', 'Time'] },
+      'Howitzer / Gun': { 10: ['Low angle', 'High angle'], 11: ['HE (εκρηκτικό)', 'Smoke', 'Illumination', 'WP'], 12: ['Quick', 'Delay', 'VT', 'Time'] },
+      'Rockets (MLRS)': { 10: ['N/A (rockets)'], 11: ['HE (εκρηκτικό)'], 12: ['Quick', 'Delay'] },
+      'Naval gun': { 10: ['Low angle'], 11: ['HE (εκρηκτικό)', 'Smoke', 'Illumination', 'WP'], 12: ['Quick', 'Delay', 'VT', 'Time'] } };
+    const setOpts = (id, list) => { const e = $(id); if (!e) return; const keep = e.value; e.innerHTML = '<option value="">— select —</option>' + list.map(o => `<option value="${esc(o)}">${esc(o)}</option>`).join('') + '<option value="__o">Other…</option>';
+      if (list.includes(keep)) e.value = keep; else if (list.length === 1) e.value = list[0]; else e.value = ''; if ($(id + '_o')) $(id + '_o').style.display = e.value === '__o' ? 'block' : 'none'; e.dataset.prev = e.value; };
+    const applyW = () => { const W = WPN[$('bf9') && $('bf9').value]; if (!W) return; Object.keys(W).forEach(k => setOpts('bf' + k, W[k])); };
+    if ($('bf9')) { $('bf9').addEventListener('change', applyW); applyW(); }
+  }
   $('sheetBody').onchange = recalc; $('sheetBody').oninput = e => { if (/_d$|_o$/.test(e.target.id)) recalc(); };
   recalc();
   $('ok').onclick = () => {
