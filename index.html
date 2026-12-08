@@ -1070,9 +1070,10 @@ const CHECKLISTS = {
     ['End of mission / BDA', 'End of mission / BDA', 'Τέλος αποστολής και αποτέλεσμα.', 'End of mission and result.', 'b:eom']]],
   tcc: ['🩹 Πρώτες βοήθειες (MARCH PAWS)', '🩹 First aid (MARCH PAWS)', 'Η σειρά του TCCC: πρώτα ό,τι σκοτώνει γρηγορότερα. Φάρμακα και επεμβατικές πράξεις μόνο αν έχεις εκπαιδευτεί και σύμφωνα με το πρωτόκολλο της μονάδας σου.', 'The TCCC order: what kills fastest comes first. Medication and invasive procedures only if trained and per your unit protocol.', TCC],
   med: ['🚑 Τραυματίας / MEDEVAC', '🚑 Casualty / MEDEVAC', 'Από τη στιγμή του τραυματισμού μέχρι την παράδοση του τραυματία.', 'From the moment of injury to handover of the casualty.', [
-    ...TCC,
+    ...TCC.slice(0, 4),
     ['MIST AT', 'MIST AT', 'Μηχανισμός, τραύματα, ζωτικά σημεία, θεραπεία. Γράψε την ώρα του TQ.', 'Mechanism, injuries, signs, treatment. Note the TQ time.', 'b:mist'],
     ['MEDEVAC 9-line', 'MEDEVAC 9-line', 'Θέση, συχνότητα, ασθενείς ανά προτεραιότητα, εξοπλισμός, ασφάλεια, σήμανση.', 'Location, frequency, patients by precedence, equipment, security, marking.', 'f:casevacSheet'],
+    ...TCC.slice(4),
     ['Προετοιμασία HLZ', 'Prepare the HLZ', 'Ασφάλεια, σήμανση (καπνός / IR), εμπόδια, άνεμος.', 'Security, marking (smoke / IR), obstacles, wind.', ''],
     ['Παράδοση', 'Handover', 'Δώσε το MIST AT στο ιατρικό προσωπικό, μαζί με την ώρα του TQ.', 'Give the MIST AT to the medical crew, including the TQ time.', '']]],
   pre: ['📋 Πριν την αποστολή', '📋 Before the mission', 'Pre-combat checks (JP 3-09.3).', 'Pre-combat checks (JP 3-09.3).', [
@@ -1138,7 +1139,8 @@ const PSAY = {
     7: { s: '“ABORT, ABORT, ABORT.”\n“{AC}, from the last impact, ___ metres ___ (direction).”', w: ['Αν τα πυρά πάνε προς φίλιους ή σε λάθος στόχο: ABORT ×3 αμέσως.', 'If fire goes towards friendlies or the wrong target: ABORT ×3 at once.'] },
     9: { s: '“{AC}, re-attack, same target.”\n“{AC}, end of mission. Cleared to depart BP. Thanks for the support.”' } }
 };
-PSAY.med = Object.assign({}, PSAY.tcc, PSAY.med);
+// MIST AT and the MEDEVAC 9-line come after M-A-R, so the later MARCH PAWS steps sit two places further on.
+PSAY.med = Object.assign({}, Object.fromEntries(Object.entries(PSAY.tcc).map(([k, v]) => [+k >= 4 ? +k + 2 : +k, v])), PSAY.med);
 function psayFill(t) { const P = procGet(), ac = P && P.pd && P.pd.ac; return esc(t).replace(/\{ME\}/g, esc(me.callsign) || '[callsign]').replace(/\{AC\}/g, ac ? esc(ac) : '[aircraft]').replace(/\{JTAC\}/g, '[JTAC]').replace(/\{FDC\}/g, '[FDC]'); }
 function psayHtml(key, i, open) {
   const x = (PSAY[key] || {})[i]; if (!x) return '';
