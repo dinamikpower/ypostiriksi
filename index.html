@@ -1061,10 +1061,8 @@ const CHECKLISTS = {
     ['BDA', 'BDA', 'Αποτέλεσμα της προσβολής στο ελικόπτερο και στον διοικητή.', 'Result of the attack to the helicopter and the commander.', 'b:bda'],
     ['Νέα επίθεση ή αποχώρηση', 'Re-attack or depart', 'Νέα επίθεση στον ίδιο ή άλλο στόχο, ή τέλος αποστολής και άδεια αποχώρησης από το BP.', 'Re-attack the same or another target, or end of mission and approval to leave the BP.', '']]],
   cff: ['🎯 Call for Fire', '🎯 Call for Fire', 'Πυροβολικό / όλμοι: από την κλήση μέχρι το τέλος αποστολής.', 'Artillery / mortars: from the call to end of mission.', [
-    ['Observer ID και warning order', 'Observer ID and warning order', 'Ποιος καλεί και τι αποστολή (adjust fire / fire for effect).', 'Who is calling and the type of mission (adjust fire / fire for effect).', 'b:cff'],
-    ['Θέση στόχου', 'Target location', 'Grid, polar ή shift από γνωστό σημείο.', 'Grid, polar or shift from a known point.', 'f:polarSheet'],
-    ['Περιγραφή και method of engagement', 'Description and method of engagement', 'Τι είναι ο στόχος, βλήμα, danger close αν ισχύει.', 'What the target is, ammunition, danger close if it applies.', 'b:cff'],
-    ['Method of fire and control', 'Method of fire and control', 'At my command, TOT, κ.λπ.', 'At my command, TOT, etc.', ''],
+    ['Εντοπισμός στόχου', 'Locate the target', 'Grid, polar ή shift από γνωστό σημείο.', 'Grid, polar or shift from a known point.', 'f:polarSheet'],
+    ['Μήνυμα Call for Fire', 'Call for Fire message', 'Observer ID, warning order, θέση, περιγραφή στόχου, method of engagement και method of fire & control (At my command, TOT κ.λπ.).', 'Observer ID, warning order, location, target description, method of engagement and method of fire and control (At my command, TOT, etc.).', 'b:cff'],
     ['Message to observer', 'Message to observer', 'Η FDC δίνει μονάδα, βολές, αριθμό στόχου. Κάνε readback.', 'The FDC gives the firing unit, rounds and target number. Read it back.', ''],
     ['SHOT / SPLASH', 'SHOT / SPLASH', 'Το SPLASH λέγεται 5″ πριν την πρόσκρουση. Παρατήρησε την πρόσκρουση.', 'SPLASH is called 5 seconds before impact. Observe the impact.', 'f:timerSheet'],
     ['Διορθώσεις', 'Adjustments', 'Left/Right, Add/Drop από τη γραμμή παρατηρητή–στόχου μέχρι να είσαι πάνω στον στόχο.', 'Left/Right, Add/Drop on the observer–target line until on target.', 'b:adj'],
@@ -1117,12 +1115,12 @@ const PSAY = {
     7: { s: '“{AC}, marking the target now with ___. Call CONTACT the mark.”' },
     8: { s: '“{AC}, from the mark, ___ metres ___ (direction). That is the target.”\n“ABORT, ABORT, ABORT.”', w: ['Χωρίς JTAC δεν δίνεις CLEARED HOT. Εσύ περιγράφεις, σημαίνεις και κάνεις ABORT αν κινδυνεύουν φίλιοι. Τη ρίψη την αποφασίζει το πλήρωμα.', 'Without a JTAC you do not give CLEARED HOT. You describe, mark and ABORT if friendlies are at risk. The aircrew decides to release.'] } },
   cff: {
-    1: { w: ['Έλεγξε το grid δύο φορές. Αν οι φίλιοι είναι πιο κοντά από 600 m (πυροβολικό/όλμοι) ή 750 m (ναυτικό), η αποστολή είναι DANGER CLOSE.', 'Check the grid twice. If friendlies are closer than 600 m (artillery/mortars) or 750 m (naval), the mission is DANGER CLOSE.'] },
-    3: { s: '“At my command.” / “When ready.” / “Time on target ___.”' },
-    4: { s: 'Διάβασε πίσω το MTO όπως το άκουσες. / Read the MTO back exactly as received.' },
-    5: { s: 'FDC: “Shot, over.” → “Shot, out.”\nFDC: “Splash, over.” → “Splash, out.”' },
-    6: { w: ['Σε danger close: οι πρώτες βολές μακριά από τους φίλιους και μετά μικρές διορθώσεις προς τα μέσα (Drop 100 → Drop 50). Ποτέ μεγάλο άλμα προς τους φίλιους.', 'Danger close: first rounds away from the friendlies, then small corrections inwards (Drop 100 → Drop 50). Never a big jump towards the friendlies.'] },
-    7: { s: '“{FDC}, this is {ME}, fire for effect. Over.”' } },
+    0: { w: ['Έλεγξε το grid δύο φορές. Αν οι φίλιοι είναι πιο κοντά από 600 m (πυροβολικό/όλμοι) ή 750 m (ναυτικό), η αποστολή είναι DANGER CLOSE.', 'Check the grid twice. If friendlies are closer than 600 m (artillery/mortars) or 750 m (naval), the mission is DANGER CLOSE.'] },
+    1: { s: '“At my command.” / “When ready.” / “Time on target ___.”' },
+    2: { s: 'Διάβασε πίσω το MTO όπως το άκουσες. / Read the MTO back exactly as received.' },
+    3: { s: 'FDC: “Shot, over.” → “Shot, out.”\nFDC: “Splash, over.” → “Splash, out.”' },
+    4: { w: ['Σε danger close: οι πρώτες βολές μακριά από τους φίλιους και μετά μικρές διορθώσεις προς τα μέσα (Drop 100 → Drop 50). Ποτέ μεγάλο άλμα προς τους φίλιους.', 'Danger close: first rounds away from the friendlies, then small corrections inwards (Drop 100 → Drop 50). Never a big jump towards the friendlies.'] },
+    5: { s: '“{FDC}, this is {ME}, fire for effect. Over.”' } },
   med: {
     12: { s: '“___ (aircraft), this is {ME}, HLZ marked by smoke. Identify colour.”\nΠιλότος / Pilot: “I see green smoke.” → “Green confirmed. Wind from ___.”', w: ['Μην πεις πρώτος το χρώμα του καπνού. Άφησε τον πιλότο να το αναγνωρίσει και μετά επιβεβαίωσε.', 'Do not say the smoke colour first. Let the pilot identify it, then confirm.'] } },
   tcc: {
