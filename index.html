@@ -1670,6 +1670,8 @@ const AUTO = {
 };
 function briefSheet(key, draft, pickId, pickLL) {
   const B = BRIEFS[key]; curForm = key;
+  // Inside a procedure, what was already chosen on this step comes back after looking at the scenario / overview.
+  if (!draft) { const P_ = procGet(), D_ = store.get('bfd', null); if (P_ && D_ && D_.key === key && D_.pid === P_.id && D_.i === P_.i) draft = D_.d; }
   const posList = () => {
     const out = []; if (cur) out.push(['My position · ' + Geo.toMGRS(cur.lat, cur.lon), Geo.toMGRS(cur.lat, cur.lon)]);
     const hostile = i => i.kind === 'marker' && (i.mk === 'hostile' || i.mk === 'spot' || /^n:h:/.test(i.mk || ''));
@@ -1779,7 +1781,8 @@ function briefSheet(key, draft, pickId, pickLL) {
     const applyW = () => { const W = WPN[$('bf9') && $('bf9').value]; if (!W) return; Object.keys(W).forEach(k => setOpts('bf' + k, W[k])); };
     if ($('bf9')) { $('bf9').addEventListener('change', applyW); applyW(); }
   }
-  $('sheetBody').onchange = recalc; $('sheetBody').oninput = e => { if (/_d$|_o$/.test(e.target.id)) recalc(); };
+  const bdSave = () => { const P_ = procGet(); if (P_) store.set('bfd', { key, pid: P_.id, i: P_.i, d: collect() }); };
+  $('sheetBody').onchange = () => { recalc(); bdSave(); }; $('sheetBody').oninput = e => { if (/_d$|_o$/.test(e.target.id)) recalc(); bdSave(); };
   recalc();
   $('ok').onclick = () => {
     const miss = B.f.filter(([t, l, o], k) => t.includes('!') && !val(k, o)).map(([t, l]) => t.replace('!', '') + ' ' + l);
