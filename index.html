@@ -1221,7 +1221,7 @@ function procSummary() {
   if ($('psC')) $('psC').onclick = async () => { try { if (navigator.share) await navigator.share({ text: all }); else { await navigator.clipboard.writeText(all); toast('Αντιγράφηκε'); } } catch (e) {} };
   $('psO').onclick = procOverview; $('psX').onclick = procEnd;
 }
-function procEnd() { const P = procGet(); const W = wgGet(); if (W && P && W.pid === P.id) wgEnd(); procSet(null); procLive = false; lastCat = null; if ($('abF')) $('abF').remove(); document.body.classList.remove('hasab'); if ($('pbar')) $('pbar').remove(); if ($('pbx')) $('pbx').remove(); menu(P && P.back ? P.back : undefined); }
+function procEnd() { const P = procGet(); const W = wgGet(); if (W && P && W.pid === P.id) { if (!W.shown) { W.shown = true; store.set('wg', W); return procSummary(); } wgEnd(); } procSet(null); procLive = false; lastCat = null; if ($('abF')) $('abF').remove(); document.body.classList.remove('hasab'); if ($('pbar')) $('pbar').remove(); if ($('pbx')) $('pbx').remove(); menu(P && P.back ? P.back : undefined); }
 function procBar() {
   const P = procGet(), sb = $('sheetBody'); if (!P || !sb || $('pbar')) return;
   const G = window.LANG !== 'en', C = CHECKLISTS[P.key], S = C[4], s = S[P.i] || S[S.length - 1];
