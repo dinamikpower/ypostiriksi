@@ -63,6 +63,7 @@ button{cursor:pointer}
 #sheet input,#sheet select{width:100%;background:#2a2a2a;border:1px solid #3c3c3c;border-radius:12px;padding:12px;margin:4px 0 12px;min-height:46px}
 #sheet input[type=color]{padding:3px}
 #sheet label{font-size:12px;color:#9aa4b0}
+#sheetBody:not(.showopt) .opt{display:none}
 #sheet label.req{color:#ffb020;font-weight:700;border-left:3px solid #ffb020;padding-left:6px}
 #sheet label.req.bad{color:#ff5a4d;border-left-color:#ff5a4d}
 html.light #sheet label.req{color:#a86400;border-left-color:#d98300}
@@ -817,6 +818,31 @@ function brevSheet(cat, q) {
   draw();
 }
 
+// Comms card: the callsigns and frequencies the user keeps, on this device only (never authentication codes).
+const COMMS_ROLES = ['JTAC', 'FDC', 'Aircraft', 'CCA / Helicopter', 'MEDEVAC', 'Command', 'Other'];
+const commsGet = () => store.get('comms', []);
+const commsFind = l => { const r = /FDC/i.test(l) ? 'FDC' : /Aircraft/i.test(l) ? 'Aircraft' : /JTAC/i.test(l) ? 'JTAC' : /MEDEVAC/i.test(l) ? 'MEDEVAC' : null; const e = r && commsGet().find(x => x.r === r && x.c); return e ? e.c : ''; };
+function commsSheet() {
+  const G = window.LANG !== 'en', L = commsGet(); lastCat = lastCat && lastCat !== 'pr' ? lastCat : 'ref';
+  sheet(`<h3>📻 ${G ? 'Κάρτα επικοινωνιών' : 'Comms card'}</h3><div class="muted" style="font-size:12px;margin-bottom:8px" data-notr>${G ? 'Μένει μόνο σε αυτή τη συσκευή. Μην γράφεις κωδικούς authentication ή RAMROD εδώ. Τα callsigns μπαίνουν αυτόματα στις φόρμες (FDC, JTAC, Aircraft, MEDEVAC).' : 'Stays on this device only. Do not enter authentication or RAMROD codes here. Callsigns fill into the forms (FDC, JTAC, Aircraft, MEDEVAC).'}</div>
+  <div class="card" data-notr><h4>${G ? 'Εγώ' : 'Me'}</h4><div class="res" style="text-align:left">${esc(me.callsign) || '—'}</div></div>
+  ${L.length ? L.map((e, i) => `<div class="li" data-i="${i}" data-notr><div class="grow"><div class="s">${esc(e.r)}</div><div class="t" style="font-size:18px">${esc(e.c) || '—'}</div><div class="s">${esc([e.f && e.f + ' MHz', e.x].filter(Boolean).join(' · '))}</div></div><button class="b" data-cp="${i}" aria-label="Copy">📋</button></div>`).join('') : `<div class="muted" data-notr>${G ? 'Δεν έχεις προσθέσει τίποτα ακόμα.' : 'Nothing added yet.'}</div>`}
+  <button class="b on" id="cmA" style="width:100%;margin-top:12px" data-notr>+ ${G ? 'Προσθήκη' : 'Add'}</button>`);
+  $('cmA').onclick = () => commsEdit(-1);
+  $('sheetBody').querySelectorAll('.li[data-i]').forEach(e => e.onclick = ev => { if (ev.target.closest('[data-cp]')) return; commsEdit(+e.dataset.i); });
+  $('sheetBody').querySelectorAll('[data-cp]').forEach(b => b.onclick = async () => { const e = L[+b.dataset.cp], t = [e.r, e.c, e.f && e.f + ' MHz', e.x].filter(Boolean).join(' — '); try { await navigator.clipboard.writeText(t); toast(G ? 'Αντιγράφηκε' : 'Copied'); } catch (x) {} });
+}
+function commsEdit(i) {
+  const G = window.LANG !== 'en', L = commsGet(), e = L[i] || { r: 'JTAC', c: '', f: '', x: '' };
+  sheet(`<h3>📻 ${i < 0 ? (G ? 'Νέα καταχώρηση' : 'New entry') : (G ? 'Επεξεργασία' : 'Edit')}</h3>
+  <label>${G ? 'Ρόλος' : 'Role'}</label><select id="cmR">${COMMS_ROLES.map(r => `<option${r === e.r ? ' selected' : ''}>${r}</option>`).join('')}</select>
+  <label>Callsign</label><input id="cmC" value="${esc(e.c)}" autocapitalize="characters" autocomplete="off">
+  <label>${G ? 'Συχνότητα (MHz)' : 'Frequency (MHz)'}</label><input id="cmF" inputmode="decimal" value="${esc(e.f)}" placeholder="π.χ. 251.500">
+  <label>${G ? 'Σημείωση' : 'Note'}</label><input id="cmX" value="${esc(e.x)}" placeholder="${G ? 'π.χ. εφεδρικό δίκτυο' : 'e.g. alternate net'}">
+  <div class="row" style="margin-top:12px"><button class="b on" id="cmS" data-notr>✓ ${G ? 'Αποθήκευση' : 'Save'}</button>${i >= 0 ? `<button class="b warn" id="cmD" data-notr>${G ? 'Διαγραφή' : 'Delete'}</button>` : ''}</div>`);
+  $('cmS').onclick = () => { const n = { r: $('cmR').value, c: $('cmC').value.trim().toUpperCase(), f: $('cmF').value.trim(), x: $('cmX').value.trim() }; const A = commsGet(); if (i < 0) A.push(n); else A[i] = n; store.set('comms', A); commsSheet(); };
+  if ($('cmD')) $('cmD').onclick = () => { const A = commsGet(); A.splice(i, 1); store.set('comms', A); commsSheet(); };
+}
 function laserSheet() {
   const G = window.LANG !== 'en';
   const side = store.get('lside', 'L');
@@ -1374,7 +1400,7 @@ function menu(cat) {
     heli: () => b('kC', '▶ Έναρξη CCA', 'Οδηγός βήμα-βήμα: check-in → BP → brief → attack → BDA') + b('mC5', '🚁 RW CAS 5-line', 'Ελικόπτερο υπό JTAC') + b('mCc', '🚁 CCA — κάρτα NATO (παρατηρητής)', '5 γραμμές') + b('mCk', '🚁 CCA check-in από ελικόπτερο', 'Συγκέντρωση πληροφοριών αεροσκάφους') + b('mCl', '🚁 CCA — «Attack when ready»', 'That is your target…') + b('mCa', '🚁 Army attack aviation / SOF CFF', 'Κλήση πυρός σε ελικόπτερο') + b('mAb', '✖ ABORT ABORT ABORT', 'Διακοπή εμπλοκής αμέσως'),
     med: () => b('kT', '▶ Πρώτες βοήθειες (MARCH PAWS)', 'Βήμα-βήμα: αιμορραγία → αεραγωγός → αναπνοή → κυκλοφορία → υποθερμία → PAWS') + b('kM', '▶ Έναρξη τραυματία / MEDEVAC', 'Οδηγός βήμα-βήμα: MARCH PAWS → MIST → 9-line → HLZ') + b('mCv', '🚑 MEDEVAC 9-line', 'Ασθενείς, εξοπλισμός, ασφάλεια, σήμανση') + b('mMi', '🩹 MIST AT', 'Τραυματίας: μηχανισμός, τραύματα, ζωτικά σημεία, θεραπεία'),
     calc: () => b('tPol', '🧭 Στόχος με πυξίδα', 'Αζιμούθιο + απόσταση → MGRS στόχου') + b('tConv', '📏 Μετατροπές', 'Mils/μοίρες, MGRS/lat-long, απόσταση με mils') + b('tTot', '⏱ TOT / TTT', 'Χρονόμετρο ώρας πρόσκρουσης με ειδοποιήσεις') + b('tRam', '🔒 RAMROD', 'Κωδικοποίηση grid / συχνότητας, authentication, abort code'),
-    ref: () => b('tChk', '✅ Checklist πριν την αποστολή', 'Pre-combat checks: γραφικά, σήμανση, laser, επικοινωνίες, εξοπλισμός') + b('tBrv', '📖 Brevity', 'Λεξικό όρων με αναζήτηση: TALLY, CONTACT, CLEARED HOT…') + b('tLas', '⚡ Laser', 'Κωδικός PRF, ζώνες επίθεσης, κλήσεις laser handoff') + b('tRed', '⚠ REDs — αποστάσεις κινδύνου', 'Danger close ανά όπλο, κύκλος στον χάρτη'),
+    ref: () => b('tChk', '✅ Checklist πριν την αποστολή', 'Pre-combat checks: γραφικά, σήμανση, laser, επικοινωνίες, εξοπλισμός') + b('tBrv', '📖 Brevity', 'Λεξικό όρων με αναζήτηση: TALLY, CONTACT, CLEARED HOT…') + b('tLas', '⚡ Laser', 'Κωδικός PRF, ζώνες επίθεσης, κλήσεις laser handoff') + b('tRed', '⚠ REDs — αποστάσεις κινδύνου', 'Danger close ανά όπλο, κύκλος στον χάρτη') + b('tCom', '📻 Κάρτα επικοινωνιών', 'Callsigns και συχνότητες που χρησιμοποιείς, σε μία οθόνη'),
     rep: () => b('mSa', '🔎 SALUTE report', 'Αναφορά εχθρού: μέγεθος, δραστηριότητα, θέση, μονάδα, ώρα, εξοπλισμός') + b('mSp', '🔎 SPOTREP', 'Άμεση αναφορά εχθρού με εκτίμηση') + b('mSi', '📋 SITREP', 'Κατάσταση μονάδας: θέση, εχθρός, φίλιοι, απώλειες, εφοδιασμός') + b('mUx', '🚧 UXO 9-line', 'Μη εκραγέν πυρομαχικό / IED') + b('mBd', '💥 BDA (SALT-R)', 'Αποτέλεσμα πυρών: μέγεθος, δραστηριότητα, θέση, ώρα'),
   };
   const q = (id, t, sub) => `<button class="b qb" id="${id}">${t}<div class="muted">${sub}</div></button>`;
@@ -1392,7 +1418,7 @@ function menu(cat) {
   Object.keys(SUBCAT).forEach(k => on('c_' + k, () => menu(k)));
   on('mBack', () => menu());
   on('mH', histSheet); on('mP', ptsSheet); on('mI', installApp); on('mS', settings);
-  on('mCv', casevacSheet); on('mSa', () => briefSheet('sal')); on('tPol', () => polarSheet()); on('tConv', convSheet); on('tBrv', () => brevSheet()); on('tLas', laserSheet); on('tRed', redsSheet); on('tRam', ramrodSheet); on('tChk', () => checklistSheet('pre', 'ref')); on('kJ', () => procStart('jfo', 'jfo')); on('kA', () => procStart('cas', 'air')); on('kN', () => procStart('noj', 'air')); on('kF', () => procStart('cff', 'art')); on('kM', () => procStart('med', 'med')); on('kC', () => procStart('ccp', 'heli')); on('kT', () => procStart('tcc', 'med'));
+  on('mCv', casevacSheet); on('mSa', () => briefSheet('sal')); on('tPol', () => polarSheet()); on('tConv', convSheet); on('tBrv', () => brevSheet()); on('tLas', laserSheet); on('tRed', redsSheet); on('tCom', commsSheet); on('tRam', ramrodSheet); on('tChk', () => checklistSheet('pre', 'ref')); on('kJ', () => procStart('jfo', 'jfo')); on('kA', () => procStart('cas', 'air')); on('kN', () => procStart('noj', 'air')); on('kF', () => procStart('cff', 'art')); on('kM', () => procStart('med', 'med')); on('kC', () => procStart('ccp', 'heli')); on('kT', () => procStart('tcc', 'med'));
   on('qA', airChoice); on('mW', wgSheet); on('qH', () => procStart('ccp', 'heli')); on('qF', () => procStart('cff', 'art')); on('qM', () => procStart('med', 'med')); on('tTot', timerSheet); on('mSp', () => briefSheet('spr')); on('mSi', () => briefSheet('sit2')); on('mUx', () => briefSheet('uxo')); on('mMi', () => briefSheet('mist'));
   on('mCf', () => briefSheet('cff')); on('mAd', () => briefSheet('adj')); on('mEm', () => briefSheet('eom'));
   on('mCs', () => briefSheet('cas')); on('mOl', () => briefSheet('olu'));
@@ -1692,9 +1718,10 @@ function briefSheet(key, draft, pickId, pickLL) {
     if (o === 'T') { const L_ = posList(); if (pickId === 'bf' + k && pickLL) L_.unshift(['Map point · ' + Geo.toMGRS(pickLL[0], pickLL[1]), Geo.toMGRS(pickLL[0], pickLL[1])]); return lab + sel('bf' + k, L_); }
     if (o === 'M') return lab + sel('bf' + k, mkList());
     if (Array.isArray(o)) return lab + sel('bf' + k, o);
-    return lab + `<input id="bf${k}" placeholder="${esc(ph || '')}">`;
+    return lab + `<input id="bf${k}" placeholder="${esc(ph || '')}" value="${esc(/callsign/i.test(l) ? commsFind(l) : '')}">`;
   };
-  sheet(`<h3>${B.title}</h3>${B.note ? `<div class="muted" style="font-size:11px;color:#e0a800;margin-bottom:4px">${esc(B.note)}</div>` : ''}<div class="muted" style="font-size:11px">Choose from the list or “Other…” for free text · ✱ = restriction (readback) · <span style="color:#ffb020;font-weight:700">★ = mandatory (orange)</span> · the rest optional</div>${(() => { let last = ''; return B.f.map((f, k) => { const ln = f[0].replace(/[*!~]/g, '')[0], hd = B.lines && ln !== last ? (last = ln, `<div class="grp" style="margin-top:14px">${B.lines[ln]}</div>`) : ''; return hd + inp(f, k); }).join(''); })()}<button class="b on" id="ok" style="width:100%">Έτοιμο μήνυμα ➜</button>`);
+  sheet(`<h3>${B.title}</h3>${B.note ? `<div class="muted" style="font-size:11px;color:#e0a800;margin-bottom:4px">${esc(B.note)}</div>` : ''}<div class="muted" style="font-size:11px">Choose from the list or “Other…” for free text · ✱ = restriction (readback) · <span style="color:#ffb020;font-weight:700">★ = mandatory (orange)</span> · the rest optional</div>${(() => { const n = B.f.filter(f => /[!~]/.test(f[0])).length ? B.f.filter(f => !(/[!~*]/.test(f[0]) || f[2] === '@me')).length : 0; return n ? `<button class="b" id="optT" data-notr style="width:100%;margin:8px 0 2px"></button>` : ''; })()}${(() => { let last = ''; const hasReq = B.f.some(f => /[!~]/.test(f[0])), basic = f => !hasReq || /[!~*]/.test(f[0]) || f[2] === '@me', lnOf = f => f[0].replace(/[*!~]/g, '')[0], lb = {}; B.f.forEach(f => { if (basic(f)) lb[lnOf(f)] = 1; });
+    return B.f.map((f, k) => { const ln = lnOf(f), hd = B.lines && ln !== last ? (last = ln, `<div class="grp" style="margin-top:14px">${B.lines[ln]}</div>`) : '', h2 = hd && !lb[ln] ? `<div class="opt">${hd}</div>` : hd; return h2 + (basic(f) ? inp(f, k) : `<div class="opt">${inp(f, k)}</div>`); }).join(''); })()}<button class="b on" id="ok" style="width:100%">Έτοιμο μήνυμα ➜</button>`);
   const mgrsVal = id => { const d = ($(id + '_d').value || '').replace(/\D/g, ''); if (!d || d.length % 2) return ''; const h = d.length / 2; return `${$(id + '_z').value}${$(id + '_b').value} ${$(id + '_c').value}${$(id + '_r').value} ${d.slice(0, h)} ${d.slice(h)}`; };
   const COLS = ['ABCDEFGH', 'JKLMNPQR', 'STUVWXYZ'];
   const fillCols = id => { const z = +$(id + '_z').value, c = $(id + '_c'), keep = c.value; c.innerHTML = [...COLS[(z - 1) % 3]].map(x => `<option value="${x}">${x}</option>`).join(''); if (keep && c.querySelector(`option[value="${keep}"]`)) c.value = keep; };
@@ -1782,6 +1809,9 @@ function briefSheet(key, draft, pickId, pickLL) {
     if ($('bf9')) { $('bf9').addEventListener('change', applyW); applyW(); }
   }
   const bdSave = () => { const P_ = procGet(); if (P_) store.set('bfd', { key, pid: P_.id, i: P_.i, d: collect() }); };
+  if ($('optT')) { const G_ = window.LANG !== 'en', sync = () => { const on = $('sheetBody').classList.contains('showopt'); $('optT').textContent = on ? (G_ ? '▴ Λιγότερα πεδία' : '▴ Fewer fields') : (G_ ? '▾ Περισσότερα πεδία (προαιρετικά)' : '▾ More fields (optional)'); };
+    $('sheetBody').classList.toggle('showopt', !!draft || store.get('optOpen', false)); sync();
+    $('optT').onclick = () => { const on = $('sheetBody').classList.toggle('showopt'); store.set('optOpen', on); sync(); }; }
   $('sheetBody').onchange = () => { recalc(); bdSave(); }; $('sheetBody').oninput = e => { if (/_d$|_o$/.test(e.target.id)) recalc(); bdSave(); };
   recalc();
   $('ok').onclick = () => {
