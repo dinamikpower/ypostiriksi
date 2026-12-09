@@ -1206,7 +1206,7 @@ let procLive = false;
 const procStored = () => { const P = store.get('proc', null); if (P && Date.now() - P.id > 12 * 3600e3) { store.set('proc', null); return null; } return P; };
 const procGet = () => procLive ? store.get('proc', null) : null, procSet = p => store.set('proc', p);
 function procResume() { const P = procStored(); if (!P) return menu(); procLive = true; procGo(P.i); }
-function procDrop() { wgEnd(); procSet(null); procLive = false; menu(); }
+function procDrop() { wgEnd(); CTXM = null; procSet(null); procLive = false; menu(); }
 let curForm = null;
 function procStart(key, back) { procLive = true; procSet({ key, i: 0, done: [], id: Date.now(), back: back || null, pd: {} }); procGo(0); }
 function procGo(i) {
@@ -1249,7 +1249,7 @@ function procSummary() {
   if ($('psC')) $('psC').onclick = async () => { try { if (navigator.share) await navigator.share({ text: all }); else { await navigator.clipboard.writeText(all); toast('Αντιγράφηκε'); } } catch (e) {} };
   $('psO').onclick = procOverview; $('psX').onclick = procEnd;
 }
-function procEnd() { const P = procGet(); const W = wgGet(); if (P && P.notes && Object.keys(P.notes).length && !(W && W.pid === P.id)) { const C = CHECKLISTS[P.key]; hSave('📝 ' + C[0], Object.keys(P.notes).map(k => C[4][k][0] + ': ' + P.notes[k]).join('\n')); } if (W && P && W.pid === P.id) { if (!W.shown) { W.shown = true; store.set('wg', W); return procSummary(); } wgEnd(); } procSet(null); procLive = false; lastCat = null; if ($('abF')) $('abF').remove(); document.body.classList.remove('hasab'); if ($('pbar')) $('pbar').remove(); if ($('pbx')) $('pbx').remove(); menu(P && P.back ? P.back : undefined); }
+function procEnd() { const P = procGet(); const W = wgGet(); if (P && P.notes && Object.keys(P.notes).length && !(W && W.pid === P.id)) { const C = CHECKLISTS[P.key]; hSave('📝 ' + C[0], Object.keys(P.notes).map(k => C[4][k][0] + ': ' + P.notes[k]).join('\n')); } if (W && P && W.pid === P.id) { if (!W.shown) { W.shown = true; store.set('wg', W); return procSummary(); } wgEnd(); } CTXM = null; procSet(null); procLive = false; lastCat = null; if ($('abF')) $('abF').remove(); document.body.classList.remove('hasab'); if ($('pbar')) $('pbar').remove(); if ($('pbx')) $('pbx').remove(); menu(P && P.back ? P.back : undefined); }
 function procBar() {
   const P = procGet(), sb = $('sheetBody'); if (!P || !sb || $('pbar')) return;
   const G = window.LANG !== 'en', C = CHECKLISTS[P.key], S = C[4], s = S[P.i] || S[S.length - 1];
@@ -1283,8 +1283,10 @@ function procAfter(form) {
 
 
 // Current target and observer position: set once, shown on top of every screen, filled into every form. Cleared after 12 h.
-const ctxGet = () => { const c = store.get('ctx', null); if (!c || Date.now() - (c.t || 0) > 12 * 3600e3) return {}; return c; };
-function ctxSet(kind, grid) { const c = ctxGet(); c[kind] = grid; c.t = Date.now(); store.set('ctx', c); }
+// The shared target/observer lives in memory only: nothing is kept on the device, and every launch starts empty.
+let CTXM = null; try { store.set('ctx', null); } catch (e) {}
+const ctxGet = () => { const c = CTXM; if (!c || Date.now() - (c.t || 0) > 12 * 3600e3) return {}; return c; };
+function ctxSet(kind, grid) { const c = ctxGet(); c[kind] = grid; c.t = Date.now(); CTXM = c; }
 function ctxBar() {
   const sb = $('sheetBody'); if (!sb || $('cxbar') || sb.querySelector('#cxT')) return;
   const c = ctxGet(), G = window.LANG !== 'en', T = c.tgt && toLL(c.tgt); if (!T) return;
@@ -1315,11 +1317,11 @@ function ctxSheet() {
   $('cxS').onclick = () => {
     const t = $('cxT').value.trim(), o = $('cxO').value.trim(), T = toLL(t), O = toLL(o);
     if (t && !T) return toast(G ? 'Λάθος MGRS στόχου' : 'Invalid target MGRS'); if (o && !O) return toast(G ? 'Λάθος MGRS θέσης' : 'Invalid position MGRS');
-    store.set('ctx', Object.assign({ t: Date.now() }, T ? { tgt: Geo.toMGRS(T[0], T[1]) } : {}, O ? { obs: Geo.toMGRS(O[0], O[1]) } : {}));
+    CTXM = (Object.assign({ t: Date.now() }, T ? { tgt: Geo.toMGRS(T[0], T[1]) } : {}, O ? { obs: Geo.toMGRS(O[0], O[1]) } : {}));
     const P_ = procGet(); if (P_) { P_.pd = P_.pd || {}; if (T) P_.pd.tgt = Geo.toMGRS(T[0], T[1]); else delete P_.pd.tgt; if (O) P_.pd.obs = Geo.toMGRS(O[0], O[1]); else delete P_.pd.obs; procSet(P_); }
     toast(G ? 'Αποθηκεύτηκε' : 'Saved'); back();
   };
-  $('cxX').onclick = () => { store.set('ctx', null); const P_ = procGet(); if (P_ && P_.pd) { delete P_.pd.tgt; delete P_.pd.obs; procSet(P_); } toast(G ? 'Καθαρίστηκε' : 'Cleared'); back(); };
+  $('cxX').onclick = () => { CTXM = null; const P_ = procGet(); if (P_ && P_.pd) { delete P_.pd.tgt; delete P_.pd.obs; procSet(P_); } toast(G ? 'Καθαρίστηκε' : 'Cleared'); back(); };
   $('cxB').onclick = back;
 }
 
@@ -1372,7 +1374,7 @@ function wgBrief(w) {
   <button class="b on" id="wS" style="width:100%">▶ ${G ? 'Έναρξη' : 'Start'}</button><div class="row"><button class="b" id="wN">🎲 ${G ? 'Άλλο σενάριο' : 'Another scenario'}</button><button class="b" id="wB">← ${G ? 'Πίσω' : 'Back'}</button></div>`);
   $('wN').onclick = () => wgBrief(wgMake(w.type)); $('wB').onclick = wgSheet;
   $('wS').onclick = () => {
-    w.saved = store.get('ctx', null); store.set('ctx', { obs: w.O, t: Date.now() });
+    w.saved = CTXM; CTXM = { obs: w.O, t: Date.now() };
     procStart(w.type, null); w.pid = procGet().id; w.start = Date.now(); store.set('wg', w); procGo(0);
   };
 }
@@ -1391,7 +1393,7 @@ function wgDebrief(P) {
   } else rows.push([/MEDEVAC/i.test(txt), `🚑 ${G ? 'MEDEVAC 9-line' : 'MEDEVAC 9-line'}: <b>${/MEDEVAC/i.test(txt) ? (G ? 'στάλθηκε' : 'sent') : (G ? 'δεν στάλθηκε' : 'not sent')}</b>`]);
   return `<div class="wgd" data-notr><div class="t">🎲 Debrief</div>${rows.map(([ok, h]) => `<div class="r ${ok ? 'ok' : 'no'}">${ok ? '✓' : '✕'} <span>${h}</span></div>`).join('')}</div>`;
 }
-function wgEnd() { const w = wgGet(); if (!w) return; store.set('ctx', w.saved || null); store.set('wg', null); }
+function wgEnd() { const w = wgGet(); if (!w) return; CTXM = w.saved || null; store.set('wg', null); }
 let lastCat = null;
 function menu(cat) {
   if (lastCat === 'pr' && procGet()) return procOverview();
