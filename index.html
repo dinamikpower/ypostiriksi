@@ -1468,6 +1468,9 @@ const DISTM = ['50 m', '100 m', '150 m', '200 m', '300 m', '500 m', '750 m', '10
 const MARKS = ['No mark', 'Smoke', 'IR strobe', 'IR pointer', 'Laser (code in Other)', 'Tracer', 'Flare', 'VS-17 panel', 'Mirror', 'Chemlight', 'Beacon'];
 const TDESC = ['Infantry', 'Light vehicles', 'Armor', 'Artillery / mortar', 'Anti-aircraft', 'Building', 'Firing position / bunker', 'Depot / installation', 'Vessel', 'Helicopter / aircraft', 'Multiple targets'];
 const LR = ['None', ...[10, 20, 30, 50, 100, 200].flatMap(n => ['Left ' + n, 'Right ' + n])], AD = ['None', ...[10, 20, 30, 50, 100, 200, 400].flatMap(n => ['Add ' + n, 'Drop ' + n])];
+// Aircraft / helicopter weapons exactly as the REDs table lists them (same source), so the two never disagree.
+const AC_ORD = []; // filled once ref.js has loaded
+addEventListener('load', () => AC_ORD.push(...new Set((window.REDS || []).filter(r => r[0] === 'Αεροσκάφος' || r[0] === 'Ελικόπτερο').map(r => r[1]))));
 const CTRL = ['Type 1', 'Type 2', 'Type 3'], ORD = ['Any available', 'Gun', 'Rockets', 'Missile (Hellfire/PGM)', 'Guided bomb', 'Unguided bomb'];
 const BRIEFS = {
   cas: { title: '✈ CAS 9-line', head: 'CAS 9-LINE', mk: 'CAS TARGET', tgt: 8, f: [
@@ -1614,7 +1617,7 @@ const BRIEFS = {
     ['C', 'Mission number', null, 'if required'],
     ['C!', 'Number and type of aircraft', null, 'e.g. 2 × A-10C'],
     ['C', 'Position and altitude', null, 'e.g. CP Alpha, FL150'],
-    ['C!', 'Ordnance', null, 'e.g. 4 × GBU-12, 30 mm'],
+    ['C!', 'Ordnance', AC_ORD],
     ['C!', 'Playtime / time on station', ['10 min', '20 min', '30 min', '45 min', '60 min', '90 min']],
     ['C', 'Capabilities', 'chk:FAC(A)|Targeting pod|NVG|Laser designator|Laser spot tracker|IR pointer|Link 16|Video downlink'],
     ['C', 'VDL code', null, 'if any'],
