@@ -183,7 +183,7 @@
     '8. Εθνικότητα / κατάσταση (ένα ή περισσότερα)': '8. Patient nationality and status (one or more)',
     'Φίλιος στρατιωτικός': 'Friendly military', 'Φίλιος πολίτης': 'Friendly civilian', 'Μη φίλιος στρατιωτικός': 'Non-friendly military',
     'Μη φίλιος πολίτης': 'Non-friendly civilian', 'Αιχμάλωτος (EPW)': 'Enemy prisoner of war (EPW)',
-    '9. NBC μόλυνση': '9. NBC contamination', 'Πυρηνική': 'Nuclear', 'Βιολογική': 'Biological', 'Χημική': 'Chemical',
+    '9. CBRN μόλυνση': '9. CBRN contamination', 'Ραδιολογική': 'Radiological', 'Πυρηνική': 'Nuclear', 'Βιολογική': 'Biological', 'Χημική': 'Chemical',
     'Προεπισκόπηση': 'Preview', 'Σημείο παραλαβής MEDEVAC': 'MEDEVAC pickup site',
     'Λείπει η τοποθεσία (γραμμή 1)': 'Location missing (line 1)', 'Βάλε τουλάχιστον έναν ασθενή στη γραμμή 3': 'Add at least one patient in line 3',
     'Περιγραφή σήμανσης (π.χ. IR strobe)': 'Marking description (e.g. IR strobe)',
