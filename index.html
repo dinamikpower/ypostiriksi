@@ -625,6 +625,27 @@ function chatText(text) {
   return out.join('\n');
 }
 // Result
+// Readback check: compare what the aircraft / JTAC read back with what you passed (lines 4, 6 and the restrictions).
+const RBK = { cas: [[6, 'Line 4'], [8, 'Line 6'], [15, 'Final attack heading'], [16, 'ACA'], [17, 'Danger close'], [18, 'TOT / TTT']],
+  jtb: [[2, 'Line 4'], [4, 'Line 6'], [12, 'Final attack heading'], [13, 'ACA'], [14, 'Danger close'], [15, 'TOT / TTT']] };
+function readbackSheet(title, lines, back) {
+  const G = window.LANG !== 'en', st = lines.map(() => 0);
+  const draw = () => {
+    const bad = lines.filter((l, i) => st[i] === 2), ok = st.every(x => x === 1);
+    $('rbL').innerHTML = lines.map((l, i) => `<div class="card" data-notr style="margin:6px 0"><div style="font-size:12px;color:#8a94a0">${esc(l[0])}</div><div style="font-size:17px;font-weight:700;margin:2px 0 6px;word-break:break-word">${esc(l[1])}</div><div class="row"><button class="b${st[i] === 1 ? ' on' : ''}" data-i="${i}" data-v="1">✔ ${G ? 'Σωστό' : 'Correct'}</button><button class="b${st[i] === 2 ? ' on' : ''}" data-i="${i}" data-v="2" style="${st[i] === 2 ? 'background:#ff3b30;border-color:#ff3b30;color:#fff' : ''}">✖ ${G ? 'Λάθος' : 'Wrong'}</button></div></div>`).join('');
+    $('rbR').innerHTML = bad.length ? `<div class="rd" data-notr style="font-size:18px;min-height:0">${bad.map(l => `“Negative, ${esc(l[0])} is ${esc(l[1])}.”`).join('<br>')}</div>` : ok ? `<div class="rd" data-notr style="font-size:20px;min-height:0">“Readback correct.”</div>` : `<div class="muted" style="font-size:12px">${G ? 'Σύγκρινε όσα διάβασε πίσω ο άλλος με τις τιμές πάνω. Πάτα Σωστό ή Λάθος σε κάθε γραμμή.' : 'Compare what was read back with the values above. Tap Correct or Wrong on every line.'}</div>`;
+  };
+  sheet(`<h3>✔ ${G ? 'Έλεγχος readback' : 'Readback check'}</h3><div class="muted" style="font-size:12px;margin-bottom:6px" data-notr>${esc(title)}</div><div id="rbL"></div><div id="rbR" style="margin:10px 0"></div><button class="b" id="rbBk" style="width:100%">← ${G ? 'Πίσω' : 'Back'}</button>`);
+  $('rbL').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; st[+b.dataset.i] = +b.dataset.v; draw(); };
+  $('rbBk').onclick = back;
+  draw();
+}
+
+function readbackStep() {
+  const P = procGet();
+  if (!P || !P.rb) { toast(window.LANG !== 'en' ? 'Δεν έχει σταλεί ακόμα το 9-line' : '9-line not sent yet'); return procCard(); }
+  readbackSheet(P.rb.t, P.rb.rl, () => procCard());
+}
 function showResult(title, text, edit) {
   sheet(`<h3>${esc(title)}</h3>${fireCard(text)}<details id="raw" style="margin-top:8px"><summary class="muted" style="font-size:12px">Κείμενο όπως θα αντιγραφεί</summary><pre id="out">${esc(text)}</pre></details>
   <div class="row" style="margin:10px 0"><button class="b on" id="rCopy">📋 Αντιγραφή</button>${navigator.share ? '<button class="b" id="rShare">➤ Αποστολή</button>' : ''}</div>
@@ -929,6 +950,16 @@ function laserSheet() {
   code();
 }
 
+// In a Call for Fire the weapon field narrows the RED list to what that weapon can actually fire.
+function redList(key) {
+  const w = key === 'cff' && $('bf9') ? $('bf9').value : '', W = redW();
+  const f = {
+    'Mortar': r => r[0] === 'Όλμοι',
+    'Howitzer / Gun': r => r[0] === 'Πυροβολικό' && !/227 mm/.test(r[1]) || r[0] === 'Κατευθυνόμενα (επιφ.)' && /^(155|120) mm/.test(r[1]),
+    'Rockets (MLRS)': r => /227 mm|GMLRS|ATACMS/.test(r[1]),
+    'Naval gun': r => r[0] === 'Ναυτικό' && /gun/.test(r[1]) }[w];
+  return f ? REDS.filter(r => f(r) || (W && W[1] === r[1])) : REDS;
+}
 const RGR = ['Όλμοι', 'Πυροβολικό', 'Κατευθυνόμενα (επιφ.)', 'Ναυτικό', 'Αεροσκάφος', 'Ελικόπτερο'];
 const redW = () => { const n = store.get('red', ''); return REDS.find(r => r[1] === n) || null; };
 function redsSheet() {
@@ -1082,7 +1113,7 @@ const CHECKLISTS = {
     ['Game plan', 'Game plan', 'Type of control, method of attack, οπλισμός / αποτέλεσμα.', 'Type of control, method of attack, ordnance / effects.', 'b:cas'],
     ['CAS brief (9-line)', 'CAS brief (9-line)', 'Οι 9 γραμμές.', 'The 9 lines.', 'b:cas'],
     ['Remarks / restrictions', 'Remarks / restrictions', 'Final attack headings, laser, danger close, SEAD, TOT/TTT.', 'Final attack headings, laser, danger close, SEAD, TOT/TTT.', ''],
-    ['Readbacks', 'Readbacks', 'Γραμμές 4, 6 και restrictions. Σύγκρινέ τα με αυτά που έδωσες.', 'Lines 4, 6 and restrictions. Check them against what you passed.', ''],
+    ['Readbacks', 'Readbacks', 'Γραμμές 4, 6 και restrictions. Σύγκρινέ τα με αυτά που έδωσες.', 'Lines 4, 6 and restrictions. Check them against what you passed.', 'f:readbackStep'],
     ['Correlation', 'Correlation', 'Βεβαιώσου ότι το αεροσκάφος βλέπει τον σωστό στόχο και τους φίλιους.', 'Make sure the aircraft has the correct target and the friendlies.', ''],
     ['Attack', 'Attack', 'IN → CLEARED HOT / CONTINUE DRY / ABORT. Χρονόμετρο για TOT/TTT.', 'IN → CLEARED HOT / CONTINUE DRY / ABORT. Timer for TOT/TTT.', 'f:timerSheet'],
     ['Assess', 'Assess effectiveness', 'Πέτυχε το αποτέλεσμα; Νέα επίθεση ή διορθώσεις.', 'Was the effect achieved? Re-attack or corrections.', ''],
@@ -1196,7 +1227,7 @@ function psayHtml(key, i, open) {
   const G = window.LANG !== 'en';
   return (x.w ? `<div class="pw" data-notr>⚠ ${G ? x.w[0] : x.w[1]}</div>` : '') + (x.s ? `<details class="psd"${open ? ' open' : ''} data-notr><summary>📻 ${G ? 'Τι λες στον ασύρματο' : 'What to say on the radio'}</summary><div class="psay">${psayFill(x.s)}</div></details>` : '');
 }
-const CL_FN = { ramrodSheet: () => ramrodSheet(), polarSheet: () => polarSheet(), redsSheet: () => redsSheet(), laserSheet: () => laserSheet(), timerSheet: () => timerSheet(), casevacSheet: () => casevacSheet(), ptsSheet: () => ptsSheet(), settings: () => settings() };
+const CL_FN = { readbackStep: () => readbackStep(), ramrodSheet: () => ramrodSheet(), polarSheet: () => polarSheet(), redsSheet: () => redsSheet(), laserSheet: () => laserSheet(), timerSheet: () => timerSheet(), casevacSheet: () => casevacSheet(), ptsSheet: () => ptsSheet(), settings: () => settings() };
 function checklistMenu(back) {
   const G = window.LANG !== 'en';
   sheet(`<h3>✅ Checklists</h3><div class="muted" style="font-size:12px;margin-bottom:10px" data-notr>${G ? 'Η σειρά κάθε διαδικασίας βήμα-βήμα. Τσεκάρεις όσα έκανες, και από κάθε βήμα ανοίγει η σωστή φόρμα.' : 'Each procedure step by step. Tick what you have done; each step opens the right form.'}</div><div class="menu">${Object.entries(CHECKLISTS).map(([k, c]) => { const d = store.get('cl_' + k, []).length, n = c[4].length; return `<button class="b" data-cl="${k}" data-notr>${G ? c[0] : c[1]}<div class="muted">${d ? `${d}/${n} ✓` : `${n} ${G ? 'βήματα' : 'steps'}`}</div></button>`; }).join('')}<button class="b" id="clBk">← Πίσω</button></div>`);
@@ -1819,7 +1850,8 @@ function briefSheet(key, draft, pickId, pickLL) {
     if (I && T) rows.push(`IP/BP → στόχος: <b>${C.ipHdg}</b> μαγν. · <b>${fmtM(Geo.dist(I, T))}</b> (${(Geo.dist(I, T) / 1852).toFixed(1)} nm)`);
     if (O && T && A.fill && Object.values(A.fill).includes('friend')) rows.push(`Φίλιοι από στόχο: <b>${C.friend[0]} ${C.friend[1]}</b>`);
     const W = redW(), dc = W ? W[2] : key === 'cff' ? 600 : 0, rd = W ? W[4] : 0, dOT = O && T ? Geo.dist(O, T) : null;
-    rows.push(`<div class="selw" style="margin:6px 0 2px"><select id="redSel"><option value="">REDs: διάλεξε όπλο για τον κύκλο κινδύνου</option>${REDS.map(r => `<option value="${esc(r[1])}" ${W && W[1] === r[1] ? 'selected' : ''}>${esc(r[1])} · ${r[0]} · DC ${r[2]} m</option>`).join('')}</select></div>`);
+    rows.push(`<div class="selw" style="margin:6px 0 2px"><select id="redSel"><option value="">REDs: διάλεξε όπλο για τον κύκλο κινδύνου</option>${redList(key).map(r => `<option value="${esc(r[1])}" ${W && W[1] === r[1] ? 'selected' : ''}>${esc(r[1])} · ${r[0]} · DC ${r[2]} m</option>`).join('')}</select></div>`);
+    if (key === 'cff' && W) rows.push(`<span class="x" data-notr>RED (0,1%) ${esc(W[1])}: ${esc(W[3])} m — ${window.LANG !== 'en' ? 'ανά βεληνεκές· πάρε την τιμή από τη FDC' : 'by range; get the value from the FDC'}</span>`);
     if (dOT != null && rd && dOT < rd) rows.push(`<span class="dc">⚠ ${fmtM(dOT)} — μέσα στο RED του ${esc(W[1])} (${rd} m)</span>`);
     if (dOT != null && dc && dOT < dc) rows.push(`<span class="dc">⚠ Κάτω από ${dc} m — DANGER CLOSE</span>`);
     const rg = W ? (rd > dc ? [[dc, 'DC ' + dc + ' m', 1], [rd, 'RED ' + rd + ' m']] : rd === dc ? [[dc, 'DC / RED ' + dc + ' m', 1]] : [[dc, 'DC ' + dc + ' m', 1], [rd, 'RED ' + rd + ' m']]) : key === 'cff' ? [[600, '600 m · danger close', 1]] : [[500, '500 m'], [1000, '1 km']];
@@ -1843,7 +1875,23 @@ function briefSheet(key, draft, pickId, pickLL) {
     const setOpts = (id, list) => { const e = $(id); if (!e) return; const keep = e.value; e.innerHTML = '<option value="">— select —</option>' + list.map(o => `<option value="${esc(o)}">${esc(o)}</option>`).join('') + '<option value="__o">Other…</option>';
       if (list.includes(keep)) e.value = keep; else if (list.length === 1) e.value = list[0]; else e.value = ''; if ($(id + '_o')) $(id + '_o').style.display = e.value === '__o' ? 'block' : 'none'; e.dataset.prev = e.value; };
     const applyW = () => { const W = WPN[$('bf9') && $('bf9').value]; if (!W) return; Object.keys(W).forEach(k => setOpts('bf' + k, W[k])); };
-    if ($('bf9')) { $('bf9').addEventListener('change', applyW); applyW(); }
+    if ($('bf9')) { $('bf9').addEventListener('change', () => { applyW(); recalc(); }); applyW(); }
+    // Danger close: show the distances for the chosen weapon (RED tables, 0.1 % Pi, ATP 3-09.32) under the field.
+    const dcI = B.f.findIndex(f => f[1] === 'Danger close'), dcF = $('bf' + dcI) && $('bf' + dcI).closest('.fld');
+    if (dcF) {
+      const hint = document.createElement('div'); hint.id = 'dcHint'; hint.setAttribute('data-notr', ''); hint.style.cssText = 'font-size:12px;color:#8a94a0;margin:2px 0 8px'; dcF.after(hint);
+      const CAT = { 'Mortar': r => r[0] === 'Όλμοι', 'Howitzer / Gun': r => r[0] === 'Πυροβολικό' || r[0] === 'Κατευθυνόμενα (επιφ.)', 'Rockets (MLRS)': r => /M26A2|GMLRS|HIMARS/.test(r[1]), 'Naval gun': r => r[0] === 'Ναυτικό' };
+      const drawDC = () => {
+        const G_ = window.LANG !== 'en', w = $('bf9') && $('bf9').value, f = CAT[w], R_ = window.REDS || [];
+        const L = f ? R_.filter(f) : [];
+        if (!L.length) { hint.innerHTML = G_ ? 'Danger close: 600 m πυροβολικό/όλμοι, 750 m ναυτικό. Διάλεξε όπλο για τις αποστάσεις RED.' : 'Danger close: 600 m artillery/mortars, 750 m naval. Pick a weapon to see the RED distances.'; return; }
+        const keep = hint.dataset.sel, cur = L.find(r => r[1] === keep) || L[0];
+        hint.innerHTML = `${G_ ? 'Danger close' : 'Danger close'} ≤ <b>${cur[2]} m</b> ${G_ ? 'από τους φίλιους' : 'from friendlies'}. RED (0,1 % Pi, ${G_ ? 'όρθιος' : 'standing'}): <select id="dcR" style="max-width:100%">${L.map(r => `<option${r === cur ? ' selected' : ''}>${esc(r[1])}</option>`).join('')}</select><div style="margin-top:2px">${esc(cur[3])} m</div>`;
+        $('dcR').onchange = e => { hint.dataset.sel = e.target.value; drawDC(); };
+      };
+      if ($('bf9')) $('bf9').addEventListener('change', () => { hint.dataset.sel = ''; drawDC(); });
+      drawDC();
+    }
   }
   const bdSave = () => { const P_ = procGet(); if (P_) store.set('bfd', { key, pid: P_.id, i: P_.i, d: collect() }); };
   if ($('optT')) { const G_ = window.LANG !== 'en', sync = () => { const on = $('sheetBody').classList.contains('showopt'); $('optT').textContent = on ? (G_ ? '▴ Λιγότερα πεδία' : '▴ Fewer fields') : (G_ ? '▾ Περισσότερα πεδία (προαιρετικά)' : '▾ More fields (optional)'); };
@@ -1863,7 +1911,12 @@ function briefSheet(key, draft, pickId, pickLL) {
     const text = B.rt ? B.head + '\n\n' + B.rt(k => val(k, B.f[k][2])) : B.head + '\n' + B.f.map(([t, l, o], k) => { const tag = t.replace(/[*!~]/g, ''), ln = tag[0], hd = B.lines && ln !== last ? (last = ln, '\n' + B.lines[ln] + '\n') : ''; return `${hd}${B.lines ? tag.slice(1) ? tag.slice(1) + ') ' : '' : B.noTag ? '' : tag + ') '}${l}: ${val(k, o) || '—'}`; }).join('\n');
     B.f.forEach(([t, l, o], k) => { if (o !== 'T') return; const g = val(k, o); if (PK.test(l) && !/friend/i.test(l)) procKeep('tgt', g); else if (OB.test(l)) procKeep('obs', g); });
     B.f.forEach(([t, l, o], k) => { if (/^Aircraft callsign/i.test(l)) { const c = val(k, o); const P = procGet(); if (P && c) { P.pd = P.pd || {}; P.pd.ac = c; procSet(P); } } });
-    const d = collect(); hSave(B.title, text); showResult(B.title, text, () => briefSheet(key, d)); procAfter(key);
+    const d = collect(); hSave(B.title, text);
+    const rl = RBK[key] ? RBK[key].map(([k, n]) => [n, val(k, B.f[k][2])]).filter(x => x[1]) : [];
+    { const P_ = procGet(); if (P_ && rl.length) { P_.rb = { t: B.title, rl }; procSet(P_); } }
+    const showRes = () => { showResult(B.title, text, () => briefSheet(key, d));
+      if (rl.length && $('rRadio')) { const rb = document.createElement('button'); rb.className = 'b'; rb.id = 'rbOpen'; rb.style.cssText = 'width:100%;margin:0 0 10px'; rb.setAttribute('data-notr', ''); rb.textContent = window.LANG !== 'en' ? '✔ Έλεγχος readback' : '✔ Readback check'; rb.onclick = () => readbackSheet(B.title, rl, () => { showRes(); procAfter(key); }); $('rRadio').before(rb); } };
+    showRes(); procAfter(key);
   };
 }
 
