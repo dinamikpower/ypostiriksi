@@ -294,6 +294,16 @@ html.light #cxbar .cxk{color:#8a5a00}#cfm{position:fixed;inset:0;z-index:3000;ba
 #pbar{position:sticky;top:0;z-index:20;margin:-2px 0 8px;padding:5px 8px}#pbar>.b{min-height:40px;flex-basis:48px}#pbar>.b.pbn{flex-basis:36px;min-height:36px}
 .ffw{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}.ffw>.grp,.ffw>.opt:not(.fld){grid-column:1/-1}
 }
+
+/* Notch / rounded corners in landscape: keep everything out of the side safe areas. */
+#top{padding-left:max(12px,env(safe-area-inset-left))!important;padding-right:max(12px,env(safe-area-inset-right))!important}
+#sheetBody{padding-left:max(14px,calc(env(safe-area-inset-left) + 8px))!important;padding-right:max(14px,calc(env(safe-area-inset-right) + 8px))!important}
+#abF{left:max(12px,env(safe-area-inset-left))!important;right:max(12px,env(safe-area-inset-right))!important}
+#cfm{padding-left:max(16px,env(safe-area-inset-left))!important;padding-right:max(16px,env(safe-area-inset-right))!important}
+#rail{right:max(10px,calc(env(safe-area-inset-right) + 6px))!important}
+#mbar{left:max(8px,env(safe-area-inset-left))!important;right:max(8px,env(safe-area-inset-right))!important}
+#dock{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+#pick{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
 </style></head>
 <body>
 <div id="top"><button class="b" id="home" aria-label="Ρυθμίσεις">⚙</button><div class="ttl" id="ttl" style="white-space:nowrap;cursor:pointer" aria-label="Πίσω"></div><span class="chip" id="totC" style="display:none;cursor:pointer;color:#7fd08a" data-notr></span><span class="chip" id="gps">📍 GPS…</span></div>
