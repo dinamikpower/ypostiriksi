@@ -7,6 +7,7 @@
   if (L !== 'en') return;
 
   const D = {
+    'Πυξίδα, μετατροπές, TOT': 'Compass, conversions, TOT', 'Checklist, brevity, επικοινωνίες': 'Checklist, brevity, comms', 'Μηνύματα που ετοίμασες': 'Messages you prepared', 'IP/BP, γνωστά σημεία': 'IP/BP, known points', 'Σενάριο, χρονόμετρο, debrief': 'Scenario, timer, debrief', 'Σαν κανονική εφαρμογή': 'Like a regular app', '⬇ Εγκατάσταση': '⬇ Install', 'Κάρτα επικοινωνιών': 'Comms card', 'Callsigns και συχνότητες που χρησιμοποιείς, σε μία οθόνη': 'Callsigns and frequencies you use, on one screen',
     '▶ Έναρξη Call for Fire': '▶ Start Call for Fire',
     'Οδηγός βήμα-βήμα: κλήση → διορθώσεις → end of mission': 'Step-by-step guide: call → adjust → end of mission',
     '▶ Έναρξη JFO → JTAC': '▶ Start JFO → JTAC',
