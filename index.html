@@ -306,6 +306,24 @@ html.light #cxbar .cxk{color:#8a5a00}#cfm{position:fixed;inset:0;z-index:3000;ba
 #pick{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
 </style></head>
 <body>
+<div id="gate" style="position:fixed;inset:0;z-index:2147483647;background:#24282c;color:#e8ecf0;display:none;align-items:center;justify-content:center;padding:24px;font-family:-apple-system,system-ui,sans-serif"><div style="width:100%;max-width:320px;text-align:center"><div style="font-size:22px;font-weight:700;margin-bottom:6px">Support</div><div style="font-size:13px;color:#8a94a0;margin-bottom:14px">Κωδικός πρόσβασης / Passcode</div><input id="gatePin" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" style="width:100%;box-sizing:border-box;font-size:18px;padding:12px;border-radius:10px;border:1px solid #4a525a;background:#1b1e21;color:#e8ecf0;text-align:center"><div id="gateErr" style="min-height:18px;margin:8px 0;font-size:13px;color:#ff6b6b"></div><button id="gateGo" style="width:100%;font-size:17px;padding:12px;border-radius:10px;border:0;background:#3b82f6;color:#fff;font-weight:600">Άνοιγμα</button></div></div>
+<script>
+(function () {
+  var H = '8b9c5fbe447c53347836fda445dfcf1762559e4c49441286fdbb07303b2a0be9', K = 'ypk_ok', g = document.getElementById('gate');
+  var sha = function (t) { return crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)).then(function (b) { return Array.from(new Uint8Array(b)).map(function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }); };
+  try { if (localStorage.getItem(K) === H) return; } catch (e) {}
+  g.style.display = 'flex'; document.documentElement.style.overflow = 'hidden';
+  var pin = document.getElementById('gatePin'), err = document.getElementById('gateErr'), tries = 0;
+  var go = function () {
+    sha('ypostiriksi:' + pin.value.trim().toLowerCase()).then(function (h) {
+      if (h === H) { try { localStorage.setItem(K, H); } catch (e) {} g.remove(); document.documentElement.style.overflow = ''; return; }
+      tries++; pin.value = ''; err.textContent = 'Λάθος κωδικός'; if (tries >= 3) { var b = document.getElementById('gateGo'); b.disabled = true; setTimeout(function () { b.disabled = false; }, Math.min(30000, 2000 * tries * tries)); }
+    }).catch(function () { err.textContent = 'Απαιτείται ασφαλής σύνδεση (https)'; });
+  };
+  document.getElementById('gateGo').onclick = go; pin.onkeydown = function (e) { if (e.key === 'Enter') go(); };
+  setTimeout(function () { pin.focus(); }, 50);
+})();
+</script>
 <div id="top"><button class="b" id="home" aria-label="Ρυθμίσεις">⚙</button><div class="ttl" id="ttl" style="white-space:nowrap;cursor:pointer" aria-label="Πίσω"></div><span class="chip" id="totC" style="display:none;cursor:pointer;color:#7fd08a" data-notr></span><span class="chip" id="gps">📍 GPS…</span></div>
 <div id="swb">‹</div><div id="sheet"><div id="sheetBody"></div></div>
 <div id="toast"></div>
