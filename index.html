@@ -890,6 +890,30 @@ function convSheet() {
 
 // ===== Reference: brevity, laser, REDs (data in ref.js) =====
 const BCATS = ['Όλα', 'Γενικά', 'Σήμανση', 'Laser', 'IR', 'Video', 'Αισθητήρες', 'DACAS', 'EW'];
+function abbrSheet(cat, q) {
+  cat = cat || 'all';
+  const G = window.LANG !== 'en', mine = () => store.get('abbr', []);
+  sheet(`<h3>🔤 ${G ? 'Συντομογραφίες' : 'Abbreviations'}</h3><div class="muted" style="font-size:12px">${G ? 'Αγγλικά: JFO Course Lexicon (NATO). Ελληνικά: όσα χρησιμοποιούνται στα checklist σχεδίασης. Πρόσθεσε τις δικές σου.' : 'English: JFO Course Lexicon (NATO). Greek: terms used in the planning checklists. Add your own.'}</div>
+  <input id="aq" type="search" placeholder="${G ? 'Αναζήτηση, π.χ. FSCL, ΔΜ, fire' : 'Search, e.g. FSCL, fire'}" value="${esc(q || '')}" autocapitalize="off" style="margin-top:8px">
+  <div class="seg wrap" id="ac">${[['all', G ? 'Όλα' : 'All'], ['en', 'English'], ['el', 'Ελληνικά'], ['my', G ? 'Δικές μου' : 'Mine']].map(([k, t]) => `<button class="b ${k === cat ? 'on' : ''}" data-c="${k}">${t}</button>`).join('')}</div>
+  <div id="al"></div>
+  <details style="margin-top:10px"><summary class="muted" style="font-size:13px">＋ ${G ? 'Πρόσθεσε δική σου συντομογραφία' : 'Add your own'}</summary><div style="margin-top:6px"><input id="aA" placeholder="${G ? 'Συντομογραφία' : 'Abbreviation'}" autocapitalize="characters"><input id="aE" placeholder="${G ? 'Τι σημαίνει' : 'Meaning'}" style="margin-top:6px"><button class="b on" id="aAdd" style="width:100%;margin-top:6px">${G ? 'Προσθήκη' : 'Add'}</button></div></details>
+  <button class="b" id="aBk" style="width:100%;margin-top:10px">← ${G ? 'Πίσω' : 'Back'}</button>`);
+  const draw = () => {
+    const s = $('aq').value.trim().toLowerCase(), c = $('ac').querySelector('.on').dataset.c;
+    const M = mine().map((r, i) => ({ a: r[0], e: r[1], g: '', k: 'my', i }));
+    let L = [].concat(c === 'all' || c === 'my' ? M : [], c === 'all' || c === 'el' ? (window.ABBR_EL || []).map(r => ({ a: r[0], e: r[1], g: '', k: 'el' })) : [], c === 'all' || c === 'en' ? (window.ABBR_EN || []).map(r => ({ a: r[0], e: r[1], g: r[2], k: 'en' })) : []);
+    if (s) { L = L.filter(r => (r.a + ' ' + r.e + ' ' + r.g).toLowerCase().includes(s)); L.sort((x, y) => (x.a.toLowerCase().startsWith(s) ? 0 : 1) - (y.a.toLowerCase().startsWith(s) ? 0 : 1)); }
+    const more = L.length > 120; L = L.slice(0, 120);
+    $('al').innerHTML = L.length ? L.map(r => `<div class="card bw" data-notr><div class="bt">${esc(r.a)}<span class="bk">${r.k === 'my' ? (G ? 'δική μου' : 'mine') : r.k === 'el' ? 'ΕΛ' : 'EN'}</span>${r.k === 'my' ? `<button class="b" data-d="${r.i}" style="float:right;min-height:0;padding:0 8px" aria-label="Διαγραφή">✕</button>` : ''}</div><div class="bd">${esc(r.e)}</div>${r.g ? `<div class="bg">${esc(r.g)}</div>` : ''}</div>`).join('') + (more ? `<div class="muted" style="font-size:12px;margin-top:6px">${G ? 'Δείχνω τα πρώτα 120. Γράψε στην αναζήτηση για να στενέψεις.' : 'Showing the first 120. Type to narrow down.'}</div>` : '') : `<div class="muted" style="margin:10px 0">${G ? 'Δεν βρέθηκε.' : 'Nothing found.'}</div>`;
+  };
+  $('aq').oninput = draw;
+  $('ac').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; $('ac').querySelectorAll('.b').forEach(x => x.classList.toggle('on', x === b)); draw(); };
+  $('al').onclick = e => { const d = e.target.closest('[data-d]'); if (!d) return; const m = mine(); m.splice(+d.dataset.d, 1); store.set('abbr', m); draw(); };
+  $('aAdd').onclick = () => { const a = $('aA').value.trim(), m = $('aE').value.trim(); if (!a || !m) return toast(G ? 'Γράψε και τα δύο' : 'Fill in both'); const L = mine(); L.push([a, m]); store.set('abbr', L); $('aA').value = ''; $('aE').value = ''; toast(G ? 'Προστέθηκε' : 'Added'); $('ac').querySelectorAll('.b').forEach(x => x.classList.toggle('on', x.dataset.c === 'my')); draw(); };
+  $('aBk').onclick = () => menu('ref');
+  draw();
+}
 function brevSheet(cat, q) {
   cat = cat || 'Όλα';
   sheet(`<h3>📖 Brevity</h3><div class="muted" style="font-size:12px">Όροι από το ATP 3-09.32 (JFIRE), παράρτημα B. * = μπορεί να διαφέρει από NATO · ** = όχι λέξη NATO</div>
@@ -1513,7 +1537,7 @@ function menu(cat) {
     med: () => b('kT', '▶ Πρώτες βοήθειες (MARCH PAWS)', 'Βήμα-βήμα: αιμορραγία → αεραγωγός → αναπνοή → κυκλοφορία → υποθερμία → PAWS') + b('kM', '▶ Έναρξη τραυματία / MEDEVAC', 'Οδηγός βήμα-βήμα: MARCH PAWS → MIST → 9-line → HLZ') + b('mCv', '🚑 MEDEVAC 9-line', 'Ασθενείς, εξοπλισμός, ασφάλεια, σήμανση') + b('mMi', '🩹 MIST AT', 'Τραυματίας: μηχανισμός, τραύματα, ζωτικά σημεία, θεραπεία'),
     plan: () => b('kP1', '▶ ΣΔΙΛΑ (MDMP) — 24+ ώρες', 'Λήψη αποστολής → ανάλυση → ΤΕ → σύγκριση → έγκριση → ΔΓΕΠ') + b('kP2', '▶ Οργάνωση μάχης (TLP) — 12+ ώρες', 'Αρχικό σχέδιο, rock drill, ΔΓΕΠ') + b('kP3', '▶ Ταχεία σχεδίαση (ULP) — 1–12 ώρες', 'ΑΕΚΕΔΧ, brainstorming, ΔΓΕΠ') + b('rP3', '📋 Π3Ε', 'Έδαφος, καιρός, πολιτικό περιβάλλον, εχθρός') + b('rDg', '📄 ΔΓΕΠ — τυπική μορφή', 'Οι 5 παράγραφοι και τα παραρτήματα') + b('rDh', '📄 Διαταγή επιχειρήσεων — σκελετός', 'Δομή μόνο, χωρίς περιεχόμενο'),
     calc: () => b('tPol', '🧭 Στόχος με πυξίδα', 'Αζιμούθιο + απόσταση → MGRS στόχου') + b('tConv', '📏 Μετατροπές', 'Mils/μοίρες, MGRS/lat-long, απόσταση με mils') + b('tTot', '⏱ TOT / TTT', 'Χρονόμετρο ώρας πρόσκρουσης με ειδοποιήσεις') + b('tRam', '🔒 RAMROD', 'Κωδικοποίηση grid / συχνότητας, authentication, abort code'),
-    ref: () => b('tChk', '✅ Checklist πριν την αποστολή', 'Pre-combat checks: γραφικά, σήμανση, laser, επικοινωνίες, εξοπλισμός') + b('tBrv', '📖 Brevity', 'Λεξικό όρων με αναζήτηση: TALLY, CONTACT, CLEARED HOT…') + b('tLas', '⚡ Laser', 'Κωδικός PRF, ζώνες επίθεσης, κλήσεις laser handoff') + b('tRed', '⚠ REDs — αποστάσεις κινδύνου', 'Danger close ανά όπλο, κύκλος στον χάρτη') + b('tCom', '📻 Κάρτα επικοινωνιών', 'Callsigns και συχνότητες που χρησιμοποιείς, σε μία οθόνη'),
+    ref: () => b('tAbb', '🔤 Συντομογραφίες', 'Αγγλικά (NATO lexicon) και ελληνικά, με αναζήτηση και δικές σου') + b('tChk', '✅ Checklist πριν την αποστολή', 'Pre-combat checks: γραφικά, σήμανση, laser, επικοινωνίες, εξοπλισμός') + b('tBrv', '📖 Brevity', 'Λεξικό όρων με αναζήτηση: TALLY, CONTACT, CLEARED HOT…') + b('tLas', '⚡ Laser', 'Κωδικός PRF, ζώνες επίθεσης, κλήσεις laser handoff') + b('tRed', '⚠ REDs — αποστάσεις κινδύνου', 'Danger close ανά όπλο, κύκλος στον χάρτη') + b('tCom', '📻 Κάρτα επικοινωνιών', 'Callsigns και συχνότητες που χρησιμοποιείς, σε μία οθόνη'),
     rep: () => b('mSa', '🔎 SALUTE report', 'Αναφορά εχθρού: μέγεθος, δραστηριότητα, θέση, μονάδα, ώρα, εξοπλισμός') + b('mSp', '🔎 SPOTREP', 'Άμεση αναφορά εχθρού με εκτίμηση') + b('mSi', '📋 SITREP', 'Κατάσταση μονάδας: θέση, εχθρός, φίλιοι, απώλειες, εφοδιασμός') + b('mUx', '🚧 UXO 9-line', 'Μη εκραγέν πυρομαχικό / IED') + b('mBd', '💥 BDA (SALT-R)', 'Αποτέλεσμα πυρών: μέγεθος, δραστηριότητα, θέση, ώρα'),
   };
   const grp = (el, en) => `<div class="grp" style="margin:14px 0 6px">${window.LANG !== 'en' ? el : en}</div>`;
@@ -1534,7 +1558,7 @@ function menu(cat) {
   Object.keys(SUBCAT).forEach(k => on('c_' + k, () => menu(k)));
   on('mBack', () => menu());
   on('mH', histSheet); on('mP', ptsSheet); on('mI', installApp); on('mS', settings);
-  on('mCv', casevacSheet); on('mSa', () => briefSheet('sal')); on('tPol', () => polarSheet()); on('tConv', convSheet); on('tBrv', () => brevSheet()); on('tLas', laserSheet); on('tRed', redsSheet); on('tCom', commsSheet); on('tRam', ramrodSheet); on('tChk', () => checklistSheet('pre', 'ref')); on('kJ', () => procStart('jfo', 'jfo')); on('kA', () => procStart('cas', 'air')); on('kN', () => procStart('noj', 'air')); on('kF', () => procStart('cff', 'art')); on('kP1', () => procStart('pmd', 'plan')); on('kP2', () => procStart('ptl', 'plan')); on('kP3', () => procStart('pul', 'plan')); on('rP3', () => { lastCat = 'plan'; planRef('p3e'); }); on('rDg', () => { lastCat = 'plan'; planRef('dgep'); }); on('rDh', () => { lastCat = 'plan'; planRef('dgh'); }); on('kM', () => procStart('med', 'med')); on('kC', () => procStart('ccp', 'heli')); on('kT', () => procStart('tcc', 'med'));
+  on('mCv', casevacSheet); on('mSa', () => briefSheet('sal')); on('tPol', () => polarSheet()); on('tConv', convSheet); on('tBrv', () => brevSheet()); on('tAbb', () => abbrSheet()); on('tLas', laserSheet); on('tRed', redsSheet); on('tCom', commsSheet); on('tRam', ramrodSheet); on('tChk', () => checklistSheet('pre', 'ref')); on('kJ', () => procStart('jfo', 'jfo')); on('kA', () => procStart('cas', 'air')); on('kN', () => procStart('noj', 'air')); on('kF', () => procStart('cff', 'art')); on('kP1', () => procStart('pmd', 'plan')); on('kP2', () => procStart('ptl', 'plan')); on('kP3', () => procStart('pul', 'plan')); on('rP3', () => { lastCat = 'plan'; planRef('p3e'); }); on('rDg', () => { lastCat = 'plan'; planRef('dgep'); }); on('rDh', () => { lastCat = 'plan'; planRef('dgh'); }); on('kM', () => procStart('med', 'med')); on('kC', () => procStart('ccp', 'heli')); on('kT', () => procStart('tcc', 'med'));
   on('qA', airChoice); on('mW', wgSheet); on('qH', () => procStart('ccp', 'heli')); on('qF', () => procStart('cff', 'art')); on('qM', () => procStart('med', 'med')); on('tTot', timerSheet); on('mSp', () => briefSheet('spr')); on('mSi', () => briefSheet('sit2')); on('mUx', () => briefSheet('uxo')); on('mMi', () => briefSheet('mist'));
   on('mCf', () => briefSheet('cff')); on('mAd', () => briefSheet('adj')); on('mEm', () => briefSheet('eom'));
   on('mCs', () => briefSheet('cas')); on('mOl', () => briefSheet('olu'));
@@ -2135,5 +2159,5 @@ let instEv = null; addEventListener('beforeinstallprompt', e => { e.preventDefau
 addEventListener('appinstalled', () => { instEv = null; toast('Το Support εγκαταστάθηκε'); if (document.body.classList.contains('atmenu')) menu(); });
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
-<script src="ref.js"></script><script src="i18n.js"></script>
+<script src="ref.js"></script><script src="abbr.js"></script><script src="i18n.js"></script>
 </body></html>

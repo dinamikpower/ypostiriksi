@@ -1,5 +1,5 @@
-const C = 'ypostiriksi-v82', TILES = 'ypo-tiles';
-const FILES = ['./', './index.html', './manifest.webmanifest', './icons.js', './icon.svg', './icon-180.png', './icon-192.png', './icon-512.png', './lib/leaflet.js', './lib/leaflet.css', './qr.js','./i18n.js','./ref.js'];
+const C = 'ypostiriksi-v83', TILES = 'ypo-tiles';
+const FILES = ['./', './index.html', './manifest.webmanifest', './icons.js', './icon.svg', './icon-180.png', './icon-192.png', './icon-512.png', './lib/leaflet.js', './lib/leaflet.css', './qr.js','./i18n.js','./ref.js','./abbr.js'];
 const TILE_HOSTS = /arcgisonline\.com|opentopomap\.org/;
 
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(FILES))); self.skipWaiting(); });

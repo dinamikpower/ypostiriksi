@@ -7,6 +7,8 @@
   if (L !== 'en') return;
 
   const D = {
+  '🔤 Συντομογραφίες': '🔤 Abbreviations',
+  'Αγγλικά (NATO lexicon) και ελληνικά, με αναζήτηση και δικές σου': 'English (NATO lexicon) and Greek, searchable, with your own',
   '🗂 Σχεδίαση': '🗂 Planning',
   'ΣΔΙΛΑ, οργάνωση μάχης, ταχεία σχεδίαση, ΔΓΕΠ': 'MDMP, troop leading, rapid planning, order',
   '▶ ΣΔΙΛΑ (MDMP) — 24+ ώρες': '▶ MDMP — 24+ hours',
