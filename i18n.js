@@ -7,6 +7,19 @@
   if (L !== 'en') return;
 
   const D = {
+  '🗂 Σχεδίαση': '🗂 Planning',
+  'ΣΔΙΛΑ, οργάνωση μάχης, ταχεία σχεδίαση, ΔΓΕΠ': 'MDMP, troop leading, rapid planning, order',
+  '▶ ΣΔΙΛΑ (MDMP) — 24+ ώρες': '▶ MDMP — 24+ hours',
+  'Λήψη αποστολής → ανάλυση → ΤΕ → σύγκριση → έγκριση → ΔΓΕΠ': 'Receive mission → analysis → COAs → compare → approve → order',
+  '▶ Οργάνωση μάχης (TLP) — 12+ ώρες': '▶ Troop leading procedures (TLP) — 12+ hours',
+  'Αρχικό σχέδιο, rock drill, ΔΓΕΠ': 'Initial plan, rock drill, order',
+  '▶ Ταχεία σχεδίαση (ULP) — 1–12 ώρες': '▶ Rapid planning (ULP) — 1–12 hours',
+  'ΑΕΚΕΔΧ, brainstorming, ΔΓΕΠ': 'METT, brainstorming, order',
+  'Έδαφος, καιρός, πολιτικό περιβάλλον, εχθρός': 'Terrain, weather, civil environment, enemy',
+  '📄 ΔΓΕΠ — τυπική μορφή': '📄 Order — standard format',
+  'Οι 5 παράγραφοι και τα παραρτήματα': 'The 5 paragraphs and annexes',
+  '📄 Διαταγή επιχειρήσεων — σκελετός': '📄 Operation order — outline',
+  'Δομή μόνο, χωρίς περιεχόμενο': 'Structure only, no content',
     'Πυξίδα, μετατροπές, TOT': 'Compass, conversions, TOT', 'Checklist, brevity, επικοινωνίες': 'Checklist, brevity, comms', 'Μηνύματα που ετοίμασες': 'Messages you prepared', 'IP/BP, γνωστά σημεία': 'IP/BP, known points', 'Σενάριο, χρονόμετρο, debrief': 'Scenario, timer, debrief', 'Σαν κανονική εφαρμογή': 'Like a regular app', '⬇ Εγκατάσταση': '⬇ Install', 'Κάρτα επικοινωνιών': 'Comms card', 'Callsigns και συχνότητες που χρησιμοποιείς, σε μία οθόνη': 'Callsigns and frequencies you use, on one screen',
     '▶ Έναρξη Call for Fire': '▶ Start Call for Fire',
     'Οδηγός βήμα-βήμα: κλήση → διορθώσεις → end of mission': 'Step-by-step guide: call → adjust → end of mission',
